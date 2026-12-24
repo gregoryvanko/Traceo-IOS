@@ -19,6 +19,8 @@ import UIKit
 
     private(set) var entries: [Entry] = []
     let pending: PendingPlaces
+    /// Traces que le serveur n'a pas encore reçues.
+    let drafts: TrackDrafts
     @ObservationIgnored let store = OfflineStore.standard()
     /// Randonnée suivie en ce moment : elle n'est pas effacée sous les yeux.
     @ObservationIgnored var isFollowed: (String) -> Bool = { _ in false }
@@ -29,6 +31,7 @@ import UIKit
 
     init(session: Session, userID: String, network: URLSession) {
         (self.session, self.userID, self.network) = (session, userID, network)
+        drafts = TrackDrafts(root: .applicationSupportDirectory.appending(path: "track-drafts", directoryHint: .isDirectory), userID: userID)
         pending = PendingPlaces(file: .applicationSupportDirectory.appending(path: "pending-places.json"), service: .init { fields, point, key in
             let answer = try await session.guarded { try await $0.createPlace(fields, at: point, key: key) }
             return (answer.sheet, answer.isKnown)
@@ -69,6 +72,7 @@ import UIKit
     func clear() async {
         entries = []
         pending.clear()
+        drafts.removeAll()
         let store = store
         await Task.detached { store.deleteAll() }.value
     }

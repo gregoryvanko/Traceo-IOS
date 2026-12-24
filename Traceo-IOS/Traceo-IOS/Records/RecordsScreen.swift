@@ -10,13 +10,14 @@ struct RecordsScreen: View {
     let showMap: () -> Void
     @Environment(\.horizontalSizeClass) private var width
     @State private var choice: RecordItem?
+    private let listWidth = 380.0
 
     var body: some View {
         if width == .regular {
             NavigationSplitView(columnVisibility: .constant(.all)) {
                 RecordsList(model: model, map: map, importer: importer, choice: choice, showMap: showMap) { choice = $0 }
                     .toolbar(removing: .sidebarToggle)
-                    .navigationSplitViewColumnWidth(380)
+                    .navigationSplitViewColumnWidth(listWidth)
             } detail: {
                 if let choice {
                     RecordPreview(item: choice) { open(choice) }.id(choice.id)
@@ -25,6 +26,8 @@ struct RecordsScreen: View {
                 }
             }
             .navigationSplitViewStyle(.balanced)
+            // En portrait, la colonne s'arrête sous la barre d'onglets : son fond continue derrière.
+            .background(alignment: .leading) { Color(uiColor: .secondarySystemBackground).frame(width: listWidth).ignoresSafeArea() }
         } else {
             NavigationStack { RecordsList(model: model, map: map, importer: importer, choice: nil, showMap: showMap, choose: open) }
         }
@@ -219,7 +222,7 @@ private struct RecordsList: View {
         .refreshable { await load() }
         // À chaque arrivée sur la page, et à chaque changement d'onglet ou de tri.
         .task(id: "\(model.section) \(model.sort)") { await load() }
-        .sheet(isPresented: $isCreationShown) { HikeDetailsSheet(model: map, onCreated: showMap) }
+        .sheet(isPresented: $isCreationShown) { HelpFirst(topic: .hike) { HikeDetailsSheet(model: map, onCreated: showMap) } }
         .confirmationDialog("Supprimer la randonnée « \(deleted?.title ?? "") » ?", isPresented: Binding { deleted != nil } set: { if !$0 { deleted = nil } }, titleVisibility: .visible, presenting: deleted) { hike in
             Button("Supprimer définitivement", role: .destructive) { Task { await model.delete(hike, on: map) } }
         } message: { _ in

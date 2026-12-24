@@ -131,6 +131,7 @@ struct HikeCard: View {
                 menu(focus)
             }
             Button(isFollowing ? "Quitter le suivi" : "Fermer", systemImage: "xmark") { close() }
+                .keyboardShortcut(.cancelAction)
                 .labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)

@@ -5,5 +5,6 @@ import SwiftUI
         WindowGroup {
             RootView()
         }
+        .commands { TraceoCommands() }
     }
 }

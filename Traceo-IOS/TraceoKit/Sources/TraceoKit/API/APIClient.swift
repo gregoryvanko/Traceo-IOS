@@ -83,6 +83,19 @@ public struct APIClient: Sendable {
 
     public func accountSummary() async throws -> AccountSummary { try await call("GET", "account/summary") }
 
+    /// T-07 : archive ZIP de toutes les données du compte ; une par minute au plus.
+    public func exportAccount(language: String) async throws -> DownloadedFile {
+        let (data, response) = try await answer("GET", "account/export", query: ["lang": language], timeout: 300)
+        return DownloadedFile(name: fileName(response, type: "zip", default: "traceo.zip"), data: data)
+    }
+
+    public func accountFootprint() async throws -> AccountFootprint { try await call("GET", "account/footprint") }
+
+    /// `login` : le pseudo retapé, contrôlé aussi par le serveur.
+    public func deleteAccount(login: String) async throws { try await send("POST", "account/delete", body: ["login": login], timeout: 60) }
+
+    public func markHelpSeen(_ topic: HelpTopic) async throws { try await send("POST", "account/help-seen", body: ["help": topic.rawValue]) }
+
     // MARK: Carte
 
     /// Description des tuiles du fond « Randonnée » (HTTPS seulement).
@@ -152,10 +165,8 @@ public struct APIClient: Sendable {
         var query = ["format": format.rawValue, "lang": language]
         if let stage { query["stage"] = String(stage) }
         let (data, response) = try await answer("GET", "hikes/\(id)/gpx", query: query)
-        // Le nom vient du serveur : jamais un chemin.
-        let name = response.suggestedFilename.map { URL(filePath: $0).lastPathComponent } ?? ""
-        let isArchive = stage == nil && format == .files
-        return DownloadedFile(name: name.hasSuffix(isArchive ? ".zip" : ".gpx") ? name : isArchive ? "traceo.zip" : "traceo.gpx", data: data)
+        let type = stage == nil && format == .files ? "zip" : "gpx"
+        return DownloadedFile(name: fileName(response, type: type, default: "traceo.\(type)"), data: data)
     }
 
     // MARK: Hors ligne
@@ -351,6 +362,12 @@ public struct APIClient: Sendable {
         let (data, response) = try await exchange(method, path, query: query, content: content, timeout: timeout)
         try check(data, response)
         return (data, response)
+    }
+
+    /// Le nom vient du serveur : jamais un chemin, ni un autre type de fichier.
+    private func fileName(_ response: HTTPURLResponse, type: String, default name: String) -> String {
+        let given = response.suggestedFilename.map { URL(filePath: $0).lastPathComponent } ?? ""
+        return given.hasSuffix(".\(type)") ? given : name
     }
 
     private func exchange(_ method: String, _ path: String, query: [String: String], content: (data: Data, type: String)?, timeout: Double?) async throws -> (Data, HTTPURLResponse) {

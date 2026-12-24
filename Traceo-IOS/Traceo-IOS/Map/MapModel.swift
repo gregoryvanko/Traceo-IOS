@@ -129,6 +129,8 @@ enum CameraMove {
     private(set) var foundPlace: FoundPlace?
     /// Message passager, effacé quand la carte bouge.
     var notice: String?
+    /// Aide ouverte d'elle-même, la première fois (T-17).
+    var help: HelpTopic?
 
     // MARK: Filtres, gardés d'un lancement à l'autre
 
@@ -383,6 +385,7 @@ enum CameraMove {
                 let opened = try await session.guarded { try await $0.openHike(hike.id) }
                 guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
                 present(opened, line: hike.line, framed: false)
+                await recover(opened)
                 if hike.line.isEmpty { show(opened.profile.points.map(\.coordinate)) }
             } catch {
                 guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
@@ -411,6 +414,16 @@ enum CameraMove {
         if framed { frameFocus() }
     }
 
+    /// L'app a été fermée avant que le serveur ne reçoive tout : la trace gardée reprend sa place, annulable.
+    private func recover(_ opened: OpenedHike) async {
+        guard let draft = await offline.drafts.draft(of: opened.hike.id) else { return }
+        guard opened.hike.canEdit else { return offline.drafts.remove(opened.hike.id) }
+        guard selection?.hikeID == opened.hike.id, let editor = focus?.editor, editor.track == Track(opened.hike) else { return }
+        if draft.track == editor.track { return offline.drafts.remove(opened.hike.id) }
+        editor.commit(draft.track)
+        notice = String(localized: "Vos dernières modifications n'avaient pas été enregistrées : elles sont reprises. Annuler, en édition, revient à la trace du serveur.")
+    }
+
     private func makeEditor(_ opened: OpenedHike) -> TrackEditor {
         let session = session, id = opened.hike.id
         let editor = TrackEditor(opened, service: .init { from, to in
@@ -418,6 +431,11 @@ enum CameraMove {
         } save: { track in
             try await session.guarded { try await $0.saveTrack(track, ofHike: id, language: Language.current) }
         })
+        let drafts = offline.drafts
+        editor.onDraft = { [weak editor] track in
+            guard let track, let title = editor?.opened.hike.title else { return drafts.remove(id) }
+            drafts.keep(TrackDraft(id: id, title: title, track: track))
+        }
         editor.onSaved = { [weak self, weak editor] bivouacsChanged in
             guard let self, let editor else { return }
             if bivouacsChanged || unsaved[id] != nil { reload() }
@@ -588,6 +606,7 @@ enum CameraMove {
     func startCreating(_ kind: Place.Kind) {
         notice = nil
         placing = Placing(creating: kind)
+        if session.needsHelp(.place) { help = .place }
     }
 
     func startMoving(_ focus: PlaceFocus) {
@@ -652,6 +671,9 @@ enum CameraMove {
             }
         }
         await connected()
+        if following == nil, notice == nil, let draft = await offline.drafts.all().first {
+            notice = String(localized: "Des modifications de « \(draft.title) » n'ont pas été enregistrées : ouvrez cette randonnée pour les reprendre.")
+        }
     }
 
     /// Traceo répond de nouveau.

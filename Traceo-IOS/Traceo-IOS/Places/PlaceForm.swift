@@ -162,6 +162,7 @@ struct PlacingBar: View {
             HStack(spacing: 12) {
                 Button { model.stopPlacing() } label: { Text(.init("Renoncer", defaultValue: "Annuler")).frame(maxWidth: .infinity, minHeight: 32) }
                     .buttonStyle(.bordered)
+                    .keyboardShortcut(.cancelAction)
                 Button {
                     guard let point = model.aim() else { return }
                     Task { if await placing.confirm(point) { model.stopPlacing() } }
@@ -169,6 +170,7 @@ struct PlacingBar: View {
                     Group { if placing.isWorking { ProgressView() } else { Text("Placer ici").bold() } }.frame(maxWidth: .infinity, minHeight: 32)
                 }
                 .buttonStyle(.glassProminent)
+                .keyboardShortcut(.defaultAction)
             }
         }
         .disabled(placing.isWorking)

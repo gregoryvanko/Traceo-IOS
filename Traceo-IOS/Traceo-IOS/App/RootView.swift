@@ -30,14 +30,14 @@ private struct UnreachableScreen: View {
         } description: {
             Text("Vous restez connecté à \(session.server.display). Vérifiez votre réseau, puis réessayez.")
         } actions: {
-            Button("Réessayer") { Task { await session.resume() } }.buttonStyle(.borderedProminent)
+            Button("Réessayer") { Task { await session.resume() } }.buttonStyle(.borderedProminent).tint(Color(uiColor: .traceoBlue))
             Button("Se déconnecter", role: .destructive) { Task { await session.logOut() } }
         }
     }
 }
 
 struct MainTabs: View {
-    private enum Section: Hashable { case map, records, account, search }
+    enum Section: Hashable { case map, records, account, search }
 
     let user: User
     @Environment(Session.self) private var session
@@ -47,6 +47,11 @@ struct MainTabs: View {
     @State private var records: RecordsModel
     @Environment(\.scenePhase) private var phase
     @State private var profiles = ProfileNavigator()
+    @State private var isCreationShown = false
+    /// À montrer à l'arrivée, l'un après l'autre.
+    @State private var greeting: Greeting?
+
+    private enum Greeting: Identifiable { case legal, help; var id: Self { self } }
 
     init(user: User, session: Session) {
         self.user = user
@@ -85,7 +90,21 @@ struct MainTabs: View {
             }
         }
         .modifier(GPXImportPresenter(importer: importer) { section = .map })
-        .task { await map.start() }
+        .task {
+            await map.start()
+            if await session.legalTextsChanged() { greeting = .legal } else { offerHelp() }
+        }
+        .sheet(item: $greeting, onDismiss: offerHelp) { greeting in
+            switch greeting {
+            case .legal: LegalChangeSheet()
+            case .help: HelpSheet(topic: .map)
+            }
+        }
+        .sheet(isPresented: $isCreationShown) { HelpFirst(topic: .hike) { HikeDetailsSheet(model: map) { section = .map } } }
+        .focusedSceneValue(\.mainActions, MainActions(show: { if !isBusy { section = $0 } }, createHike: isBusy ? nil : { isCreationShown = true }) {
+            section = .map
+            map.locate()
+        })
         .onChange(of: session.connection.isOnline) { if session.connection.isOnline { Task { await map.connected() } } }
         .onChange(of: phase) { if phase == .active, !session.connection.isOnline { session.connection.check() } }
         // Un fichier reçu pendant un suivi attend sa fin.
@@ -95,10 +114,19 @@ struct MainTabs: View {
             Task { if await importer.send(file) { section = .map } }
         }
         .alert("Bienvenue sur Traceo", isPresented: Binding { session.welcome != nil } set: { if !$0 { session.welcome = nil } }) {
-            Button("OK") {}
+            Button("OK") { session.welcome = nil; offerHelp() }
         } message: {
             Text(session.welcome ?? "")
         }
+    }
+
+    /// Édition, choix d'un endroit ou suivi : la carte garde l'écran.
+    private var isBusy: Bool { map.following != nil || map.placing != nil || map.focus?.isEditing == true }
+
+    /// L'aide de la carte, une fois par compte, quand rien d'autre n'est ouvert.
+    private func offerHelp() {
+        guard greeting == nil, session.welcome == nil, section == .map, map.selection == nil, !isBusy, session.needsHelp(.map) else { return }
+        greeting = .help
     }
 
     private func showSaved() {

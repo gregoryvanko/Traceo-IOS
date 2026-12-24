@@ -125,14 +125,16 @@ struct TrackTests {
 
     @Test func `coupure : rien n'est perdu, le message part avec elle`() async throws {
         let server = Server(), editor = try editor(server)
+        var kept: Track?
+        editor.onDraft = { kept = $0 }
         server.saveError = .network
         editor.commit(editor.track.adding(at(0), mode: .free))
         await editor.flush()
-        #expect(editor.saveState == .failed && editor.notice == .saveFailed && !editor.isSaved)
+        #expect(editor.saveState == .failed && editor.notice == .saveFailed && !editor.isSaved && kept == editor.track)
         editor.commit(editor.track.adding(at(1), mode: .free))
         server.saveError = nil
         try await wait { editor.isSaved }
-        #expect(editor.saveState == .saved && editor.notice == nil && server.saved.last?.waypoints.count == 2)
+        #expect(editor.saveState == .saved && editor.notice == nil && server.saved.last?.waypoints.count == 2 && kept == nil)
     }
 
     @Test func `refus : pas de nouvel essai avant la prochaine modification`() async throws {

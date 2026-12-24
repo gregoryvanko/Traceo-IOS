@@ -7,6 +7,7 @@ struct EditBar: View {
     let focus: HikeFocus
     let editor: TrackEditor
     let model: MapModel
+    @Environment(\.dynamicTypeSize) private var textSize
     /// Point à convertir en bivouac, dont la fiche est à remplir.
     @State private var bivouac: PlaceDraft?
 
@@ -28,7 +29,8 @@ struct EditBar: View {
     // MARK: Outils
 
     @ViewBuilder private var tools: some View {
-        HStack(spacing: 12) {
+        let isLarge = textSize.isAccessibilitySize
+        (isLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))) {
             if editor.track.waypoints.count < 2 {
                 Text(editor.track.waypoints.isEmpty ? "Touchez la carte pour poser le départ." : "Touchez la carte pour continuer la trace.")
                     .font(.subheadline)
@@ -77,6 +79,8 @@ struct EditBar: View {
             }
             .accessibilityLabel("Autres actions")
         }
+        // Icônes et choix ont une place fixe.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     @ViewBuilder private var saveState: some View {
@@ -163,7 +167,7 @@ struct EditBar: View {
             }
             .foregroundStyle(isOn ? .white : .primary)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(isOn ? Color.accentColor : Color.primary.opacity(0.06), in: .rect(cornerRadius: 12))
+            .background(isOn ? Color(uiColor: .traceoBlue) : Color.primary.opacity(0.06), in: .rect(cornerRadius: 12))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

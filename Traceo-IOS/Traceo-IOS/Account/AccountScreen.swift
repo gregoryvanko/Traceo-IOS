@@ -11,6 +11,7 @@ struct AccountScreen: View {
     @State private var verificationMessage: String?
     @State private var isConfirmingLogOut = false
     @State private var isSending = false
+    @State private var unsaved = 0
     @Environment(OfflineLibrary.self) private var offline
 
     var body: some View {
@@ -40,12 +41,15 @@ struct AccountScreen: View {
                     Button("Langue") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                     LegalLinks(server: session.server)
                 }
+                Section { NavigationLink { HelpList() } label: { Label("Aide", systemImage: "questionmark.circle") } }
+                AccountDataSection(user: user)
                 Section {
                     Button("Se déconnecter", role: .destructive) {
                         // Les points en attente partent d'abord, s'ils le peuvent (C-24).
                         isSending = true
                         Task {
                             await offline.pending.sync()
+                            unsaved = await offline.drafts.all().count
                             isSending = false
                             isConfirmingLogOut = true
                         }
@@ -75,6 +79,7 @@ struct AccountScreen: View {
     private var losses: String {
         var parts: [String] = []
         if !offline.pending.list.isEmpty { parts.append(String(localized: "Bivouacs et POI pas encore envoyés, qui seront perdus : \(offline.pending.list.count).")) }
+        if unsaved > 0 { parts.append(String(localized: "Randonnées dont les dernières modifications ne sont pas enregistrées, qui seront perdues : \(unsaved).")) }
         if !offline.entries.isEmpty { parts.append(String(localized: "Randonnées enregistrées qui seront effacées de l'appareil : \(offline.entries.count).")) }
         return parts.joined(separator: " ")
     }

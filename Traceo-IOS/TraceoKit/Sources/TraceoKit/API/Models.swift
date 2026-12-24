@@ -9,10 +9,14 @@ public struct User: Codable, Equatable, Sendable {
     /// Absente pour l'administrateur.
     public let email: String?
     public let emailVerified: Bool
+    /// Aides déjà ouvertes par ce compte (T-17).
+    public let helpSeen: [String]?
+    /// Version des conditions acceptées à l'inscription.
+    public let cguVersion: String?
 
     public var isAdmin: Bool { role == .admin }
     /// Ce que l'appareil garde pour ouvrir l'app sans réseau : pas d'adresse e-mail.
-    public var identity: User { User(id: id, login: login, role: role, email: nil, emailVerified: emailVerified) }
+    public var identity: User { User(id: id, login: login, role: role, email: nil, emailVerified: emailVerified, helpSeen: helpSeen, cguVersion: cguVersion) }
     /// Sans adresse vérifiée, pas de réinitialisation du mot de passe (T-16).
     public var needsEmailVerification: Bool { !isAdmin && email != nil && !emailVerified }
 }
@@ -45,6 +49,22 @@ public struct AccountSummary: Decodable, Equatable, Sendable {
     public let pois: Int
     public let pending: Int
     public let favorites: Int
+    public let reviews: Int
+}
+
+/// Aides (T-17), identifiants du serveur.
+public enum HelpTopic: String, CaseIterable, Sendable { case map, hike, place }
+
+/// Ce que la suppression d'un compte efface, et ce qui reste sans son pseudo.
+public struct AccountFootprint: Decodable, Equatable, Sendable {
+    public let hikes: Int
+    public let bivouacs: Int
+    public let pois: Int
+    /// Randonnées d'autres utilisateurs qui perdraient un de ses bivouacs.
+    public let otherHikes: Int
+    /// Points communautaires gardés.
+    public let kept: Int
+    public let keptHikes: Int
     public let reviews: Int
 }
 

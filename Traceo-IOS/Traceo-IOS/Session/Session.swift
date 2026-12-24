@@ -28,6 +28,8 @@ import TraceoKit
     /// En suivi, une session expirée ne ferme rien : elle attend la fin.
     @ObservationIgnored var holdsExpiry = false { didSet { if !holdsExpiry, isExpired { expire() } } }
     @ObservationIgnored private var isExpired = false
+    /// Aides ouvertes depuis le lancement.
+    @ObservationIgnored private var helpSeen: Set<HelpTopic> = []
 
     @ObservationIgnored private let tokens = TokenStore()
     @ObservationIgnored private let defaults = UserDefaults.standard
@@ -122,6 +124,41 @@ import TraceoKit
         try? await client.logOut()
     }
 
+    /// `false` tant que l'aide n'a jamais été ouverte par ce compte (T-17) ; sans serveur, on ne sait pas.
+    func needsHelp(_ topic: HelpTopic) -> Bool {
+        guard let user, !isUnverified, connection.isOnline else { return false }
+        return !helpSeen.contains(topic) && !(user.helpSeen ?? []).contains(topic.rawValue)
+    }
+
+    func helpShown(_ topic: HelpTopic) {
+        guard helpSeen.insert(topic).inserted, user?.helpSeen?.contains(topic.rawValue) != true else { return }
+        Task { try? await guarded { try await $0.markHelpSeen(topic) } }
+    }
+
+    /// CGU-04, PC-03 : les textes ont changé depuis la dernière visite sur cet appareil.
+    func legalTextsChanged() async -> Bool {
+        guard let user, let info = try? await api.legal() else { return false }
+        let current = [info.terms.version, info.privacy.version]
+        let key = "legal.\(server.url.absoluteString)"
+        if let seen = defaults.stringArray(forKey: key) { if seen == current { return false } }
+        // Rien de noté ici : le compte vient d'accepter ces conditions, ou n'en a pas (administrateur).
+        else if user.cguVersion == nil || user.cguVersion == info.terms.version {
+            defaults.set(current, forKey: key)
+            return false
+        }
+        defaults.set(current, forKey: key)
+        return true
+    }
+
+    /// T-07 : sans retour possible. `login` : pseudo retapé.
+    func deleteAccount(login: String) async throws {
+        try await guarded { try await $0.deleteAccount(login: login) }
+        FollowMemory.saved = nil
+        holdsExpiry = false
+        forget()
+        notice = String(localized: "Votre compte et vos données ont été supprimés.")
+    }
+
     func refreshUser() async throws {
         let user = try await guarded { try await $0.me() }
         if self.user != nil { opened(user) }
@@ -151,6 +188,7 @@ import TraceoKit
         api = api.with(token: nil)
         welcome = nil
         savedUser = nil
+        helpSeen = []
         (isUnverified, isExpired) = (false, false)
         state = .signedOut
     }
@@ -225,6 +263,9 @@ func message(for error: any Error) -> String {
         case "GPX_INVALID": return String(localized: "Ce fichier n'est pas un GPX valide.")
         case "GPX_EMPTY": return String(localized: "Ce fichier ne contient ni trace ni route.")
         case "GPX_TOO_LARGE": return String(localized: "Ce fichier a trop de points (500 points de passage au plus).")
+        case "EXPORT_TOO_FREQUENT": return String(localized: "Vous venez de demander un export. Réessayez dans une minute.")
+        case "LOGIN_MISMATCH": return String(localized: "Le pseudo tapé n'est pas le vôtre.")
+        case "CANNOT_DELETE_ADMIN": return String(localized: "Le compte administrateur ne peut pas être supprimé.")
         case "TOO_MANY_REQUESTS": return String(localized: "Trop de demandes en peu de temps. Réessayez dans une minute.")
         default: break
         }

@@ -113,6 +113,7 @@ struct AuthScreen: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Color(uiColor: .traceoBlue))
                 .controlSize(.large)
                 .disabled(!canSubmit)
                 .accessibilityIdentifier("submit")

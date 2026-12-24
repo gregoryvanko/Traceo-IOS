@@ -99,3 +99,45 @@ struct CommunityTests {
         #expect(try ServerAddress("localhost:3000").link(to: .hike("h")).absoluteString == "http://localhost:3000/#hike=h")
     }
 }
+
+struct AccountTests {
+    private func client(_ expected: String, _ answer: String, headers: [String: String] = [:], body: [String: String]? = nil) -> APIClient {
+        APIClient(server: .standard, token: "t") { request in
+            let url = request.url!
+            #expect("\(request.httpMethod!) \(url.path())\(url.query().map { "?\($0)" } ?? "")" == expected)
+            #expect(request.httpBody.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } == body)
+            return (Data(answer.utf8), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: headers)!)
+        }
+    }
+
+    @Test func `export, empreinte, suppression et aides du compte`() async throws {
+        let file = try await client("GET /api/account/export?lang=fr", "zip", headers: ["Content-Disposition": "attachment; filename=\"traceo-lea.zip\""]).exportAccount(language: "fr")
+        #expect(file.name == "traceo-lea.zip" && file.data == Data("zip".utf8))
+        let odd = try await client("GET /api/account/export?lang=en", "zip", headers: ["Content-Disposition": "attachment; filename=\"../x.sh\""]).exportAccount(language: "en")
+        #expect(odd.name == "traceo.zip")
+        let footprint = try await client("GET /api/account/footprint", #"{"hikes":1,"bivouacs":2,"pois":3,"otherHikes":4,"kept":5,"keptHikes":6,"reviews":7}"#).accountFootprint()
+        #expect(footprint == AccountFootprint(hikes: 1, bivouacs: 2, pois: 3, otherHikes: 4, kept: 5, keptHikes: 6, reviews: 7))
+        try await client("POST /api/account/delete", "{}", body: ["login": "Lea"]).deleteAccount(login: "Lea")
+        try await client("POST /api/account/help-seen", #"{"helpSeen":["map"]}"#, body: ["help": "map"]).markHelpSeen(.map)
+        // Un compte gardé par une version précédente se relit.
+        let old = try JSONDecoder().decode(User.self, from: Data(#"{"id":"u","login":"lea","role":"user","emailVerified":true}"#.utf8))
+        #expect(old.helpSeen == nil && old.identity == old)
+    }
+
+    @Test func `trace gardée tant que le serveur ne l'a pas reçue`() async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let track = Track().adding(Coordinate(latitude: 50, longitude: 4), mode: .routed).adding(Coordinate(latitude: 50.1, longitude: 4.2), mode: .free)
+        let drafts = TrackDrafts(root: root, userID: "u"), draft = TrackDraft(id: "h", title: "Tour", track: track)
+        drafts.keep(draft)
+        #expect(await drafts.draft(of: "h") == draft)
+        #expect(await TrackDrafts(root: root, userID: "u").all() == [draft])
+        #expect(await TrackDrafts(root: root, userID: "autre").all().isEmpty)
+        drafts.keep(draft)
+        drafts.remove("h")
+        #expect(await drafts.draft(of: "h") == nil)
+        drafts.keep(draft)
+        drafts.removeAll()
+        #expect(await drafts.all().isEmpty)
+    }
+}

@@ -58,7 +58,7 @@ struct RatingBadge: View {
     var body: some View {
         if let average = summary.average, summary.count > 0 {
             HStack(spacing: 3) {
-                Image(systemName: "star.fill").imageScale(.small).foregroundStyle(Color(uiColor: .traceoBlue))
+                Image(systemName: "star.fill").imageScale(.small).foregroundStyle(Color.accentColor)
                 Text("\(average.formatted(.number.precision(.fractionLength(0...1)))) (\(summary.count.formatted()))").monospacedDigit()
             }
             .fixedSize()
@@ -164,7 +164,7 @@ private struct Stars: View {
     var body: some View {
         HStack(spacing: 1) {
             ForEach(1...5, id: \.self) { value in
-                Image(systemName: value <= rating ? "star.fill" : "star").foregroundStyle(value <= rating ? Color(uiColor: .traceoBlue) : .secondary)
+                Image(systemName: value <= rating ? "star.fill" : "star").foregroundStyle(value <= rating ? Color.accentColor : .secondary)
             }
         }
         .imageScale(.small)
@@ -197,7 +197,7 @@ private struct ReviewForm: View {
                             Image(systemName: value <= draft.rating ?? 0 ? "star.fill" : "star").font(.title).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
                         }
                         .buttonStyle(.borderless)
-                        .tint(Color(uiColor: .traceoBlue))
+                        .tint(Color.accentColor)
                         .accessibilityLabel("\(value) sur 5")
                         .accessibilityAddTraits(value == draft.rating ? .isSelected : [])
                     }

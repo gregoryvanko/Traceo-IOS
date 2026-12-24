@@ -46,6 +46,9 @@ import Observation
     /// Après un enregistrement réussi.
     @ObservationIgnored public var onSaved: ((_ bivouacsChanged: Bool) -> Void)?
 
+    /// Copie de l'appareil, tant que le serveur n'a pas tout reçu ; `nil` : plus rien à garder.
+    @ObservationIgnored public var onDraft: ((Track?) -> Void)?
+
     private static let maxParallelRoutes = 3
 
     public init(_ opened: OpenedHike, service: Service) {
@@ -193,10 +196,12 @@ import Observation
         timer?.cancel()
         isDirty = false
         saveState = .saved
+        onDraft?(nil)
     }
 
     private func save() async {
         isDirty = false
+        onDraft?(track.resolved(resolve))
         do {
             let answer = try await service.save(track.resolved(resolve))
             renewed.merge(answer.created.filter { $0.key != $0.value }) { $1 }
@@ -206,18 +211,20 @@ import Observation
             refresh()
             let snapped = track.snapped(to: bivouacs, resolve: resolve)
             if snapped != track { commit(snapped) }
-            if !isDirty { saveState = .saved }
+            if !isDirty { saveState = .saved; onDraft?(nil) }
             onSaved?(former != Set(opened.hike.bivouacs.map(Signature.init)) || !answer.created.isEmpty)
         } catch {
             let isFirst = saveState != .failed
             isDirty = true
             saveState = .failed
             switch error as? APIError {
-            case .server(_, "HIKE_NOT_FOUND", _): notice = .hikeGone; isDirty = false
+            case .server(_, "HIKE_NOT_FOUND", _): notice = .hikeGone; isDirty = false; onDraft?(nil)
             case .server(_, "PUBLISH_WITHOUT_TRACK", _): notice = .publicEmpty
             // Trace refusée : la prochaine modification relancera l'enregistrement.
             case .server(400, _, _), .server(413, _, _): notice = .tooLarge
-            case .server(let status, _, _) where status == 401 || status == 403: isDirty = false
+            // Session expirée : le brouillon attend la reconnexion.
+            case .server(401, _, _): isDirty = false
+            case .server(403, _, _): isDirty = false; onDraft?(nil)
             default:
                 if isFirst { notice = .saveFailed }
                 scheduleSave(after: service.retryDelay)

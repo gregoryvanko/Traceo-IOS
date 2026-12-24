@@ -236,8 +236,15 @@ public struct Track: Equatable, Sendable {
 }
 
 /// Corps de PUT /api/hikes/:id/track.
-extension Track: Encodable {
+extension Track: Codable {
     private enum Keys: String, CodingKey { case waypoints, segments, finalStage }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: Keys.self)
+        waypoints = try values.decode([Hike.Waypoint].self, forKey: .waypoints)
+        segments = try values.decode([Hike.Segment].self, forKey: .segments)
+        finalStage = try values.decode(StageText.self, forKey: .finalStage)
+    }
 
     public func encode(to encoder: any Encoder) throws {
         var values = encoder.container(keyedBy: Keys.self)

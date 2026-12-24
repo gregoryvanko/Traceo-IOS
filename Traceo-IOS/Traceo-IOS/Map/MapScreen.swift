@@ -39,15 +39,19 @@ struct MapScreen: View {
             .ignoresSafeArea()
             // Tout ce qui se tape est en haut. Sans cela, l'iPad tourné pendant qu'un autre onglet est
             // affiché garde ici la place d'un clavier déjà refermé.
-            .overlay { controls.ignoresSafeArea(.keyboard) }
+            .overlay {
+                // Les fonds de carte sont clairs : en mode sombre, un verre sombre posé dessus serait illisible.
+                controls.environment(\.colorScheme, .light).dynamicTypeSize(...DynamicTypeSize.accessibility2).ignoresSafeArea(.keyboard)
+            }
             .sheet(isPresented: Binding { isListShown && !isWide } set: { if !$0 { isListShown = false } }) {
                 OnMapList(model: model, isPresented: $isListShown, closesOnChoice: true)
                     .presentationDetents([.medium, .large])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
-            .sheet(isPresented: $isCreationShown) { HikeDetailsSheet(model: model) }
+            .sheet(isPresented: $isCreationShown) { HelpFirst(topic: .hike) { HikeDetailsSheet(model: model) } }
             .modifier(PlaceActions(focus: model.placeFocus))
             .modifier(PlacingForms(model: model))
+            .sheet(item: Bindable(model).help) { HelpSheet(topic: $0) }
             .sheet(item: Bindable(model).offlineRequest) { OfflineSheet(request: $0, library: model.offline) }
             .environment(\.isFollowing, isFollowing)
             .toolbarVisibility(isToolShown || isFollowing ? .hidden : .automatic, for: .tabBar)
@@ -102,8 +106,9 @@ struct MapScreen: View {
                         PlaceSearch(model: model).frame(maxWidth: 420)
                         Spacer(minLength: 0)
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
-                messages
+                Group { messages }.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Spacer(minLength: 0)
                 HStack {
                     Spacer()
@@ -112,12 +117,12 @@ struct MapScreen: View {
                 bottomCard
                 Text(model.background.attribution)
                     .font(.caption2)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     .foregroundStyle(.black)
                     .tint(Color(uiColor: .traceoBlue))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(.white.opacity(0.8), in: .rect(cornerRadius: 4))
-                    .environment(\.colorScheme, .light)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.bottom, Self.legalLinkHeight)
             }
@@ -232,6 +237,7 @@ struct MapScreen: View {
             layerButtons
             if !isToolShown { createButton }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var createButton: some View {
@@ -245,7 +251,7 @@ struct MapScreen: View {
         } label: {
             Image(systemName: "plus").font(.title2.weight(.semibold)).foregroundStyle(.white).frame(width: 48, height: 48).contentShape(.circle)
         }
-        .glassEffect(.regular.tint(.accentColor).interactive(), in: .circle)
+        .glassEffect(.regular.tint(Color(uiColor: .traceoBlue)).interactive(), in: .circle)
         .accessibilityLabel(isFollowing ? "Ajouter un bivouac ou un POI" : "Créer")
     }
 

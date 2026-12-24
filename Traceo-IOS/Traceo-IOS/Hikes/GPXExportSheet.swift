@@ -1,14 +1,8 @@
 import SwiftUI
 import TraceoKit
-import UIKit
 
 /// A-64 : toute la randonnée, en trois formats, ou une seule étape ; puis la feuille de partage d'iOS.
 struct GPXExportSheet: View {
-    private struct SharedFile: Identifiable {
-        let url: URL
-        var id: URL { url }
-    }
-
     let id: String
     let title: String
     /// Vide : la randonnée n'est pas encore ouverte, on ne propose pas d'étape seule.
@@ -57,9 +51,7 @@ struct GPXExportSheet: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } } }
-            .sheet(item: $file) { shared in
-                ShareSheet(url: shared.url) { file = nil }.presentationDetents([.medium, .large])
-            }
+            .sharing($file)
         }
         .presentationDetents([.medium, .large])
     }
@@ -83,29 +75,10 @@ struct GPXExportSheet: View {
             do {
                 let (id, format, stage) = (id, format, stage)
                 guard let answer = try await fetch(id, format, stage) else { return problem = String(localized: "Sans réseau, seule une randonnée enregistrée sur l'appareil peut être exportée.") }
-                // Un seul export gardé à la fois ; iOS vide ce dossier de lui-même.
-                let folder = URL.temporaryDirectory.appending(path: "export", directoryHint: .isDirectory)
-                try? FileManager.default.removeItem(at: folder)
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                let url = folder.appending(path: answer.name)
-                try answer.data.write(to: url, options: .completeFileProtection)
-                file = SharedFile(url: url)
+                file = try SharedFile(answer)
             } catch {
                 problem = message(for: error)
             }
         }
     }
-}
-
-private struct ShareSheet: UIViewControllerRepresentable {
-    let url: URL
-    let onEnd: () -> Void
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-        controller.completionWithItemsHandler = { _, _, _, _ in onEnd() }
-        return controller
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

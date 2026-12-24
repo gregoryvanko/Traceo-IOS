@@ -48,6 +48,7 @@ struct PlaceCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let sheet = focus.sheet, !sheet.isReadOnly, !isFollowing || focus.place.queue != nil { menu(sheet) }
             Button("Fermer", systemImage: "xmark") { model.closePlace() }
+                .keyboardShortcut(.cancelAction)
                 .labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
@@ -113,7 +114,7 @@ struct PlaceDetails: View {
         if !facts.isEmpty {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) {
                 ForEach(facts, id: \.symbol) { fact in
-                    Label { Text(fact.text) } icon: { Image(systemName: fact.symbol).foregroundStyle(fact.isYes ? Color(uiColor: .traceoBlue) : .secondary) }
+                    Label { Text(fact.text) } icon: { Image(systemName: fact.symbol).foregroundStyle(fact.isYes ? Color.accentColor : .secondary) }
                         .foregroundStyle(fact.isYes ? .primary : .secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 10)
@@ -141,7 +142,7 @@ struct PlaceDetails: View {
             } icon: { Image(systemName: "exclamationmark.circle.fill") }.foregroundStyle(.red)
         } else {
             Label("Gardé sur cet appareil seulement. Il sera envoyé dès que Traceo répondra ; vous pourrez alors ajouter des photos.", systemImage: "arrow.up.circle.fill")
-                .foregroundStyle(Color(uiColor: .traceoBlue))
+                .foregroundStyle(Color.accentColor)
         }
     }
 

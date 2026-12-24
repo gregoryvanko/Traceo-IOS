@@ -18,6 +18,13 @@ struct StatsRow: View {
                 HStack(spacing: 0) { main }
                 if hasRange { range }
             }
+            // Très grands caractères : un chiffre par ligne.
+            VStack(alignment: .leading, spacing: 4) {
+                distance
+                ascent
+                descent
+                if hasRange { range }
+            }
         }
         .font(.subheadline.weight(.medium).monospacedDigit())
         .lineLimit(1)
@@ -27,13 +34,17 @@ struct StatsRow: View {
     private var hasRange: Bool { showsRange && stats.minElevation != nil }
 
     @ViewBuilder private var main: some View {
-        let hasElevation = stats.minElevation != nil
-        figure("arrow.left.and.right", Figures.km(Double(stats.distance)), "Distance")
+        distance
         Spacer(minLength: 8)
-        figure("arrow.up", hasElevation ? Figures.meters(Double(stats.ascent)) : "–", "Dénivelé positif")
+        ascent
         Spacer(minLength: 8)
-        figure("arrow.down", hasElevation ? Figures.meters(Double(stats.descent)) : "–", "Dénivelé négatif")
+        descent
     }
+
+    private var distance: some View { figure("arrow.left.and.right", Figures.km(Double(stats.distance)), "Distance") }
+    private var ascent: some View { figure("arrow.up", climb(Double(stats.ascent)), "Dénivelé positif") }
+    private var descent: some View { figure("arrow.down", climb(Double(stats.descent)), "Dénivelé négatif") }
+    private func climb(_ meters: Double) -> String { stats.minElevation != nil ? Figures.meters(meters) : "–" }
 
     @ViewBuilder private var range: some View {
         if let low = stats.minElevation, let high = stats.maxElevation {
@@ -123,7 +134,7 @@ struct StageRow: View {
         Button(action: toggle) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: symbol)
-                    .foregroundStyle(stage.stop == .bivouac ? Color(uiColor: .traceoBlue) : .primary)
+                    .foregroundStyle(stage.stop == .bivouac ? Color.accentColor : .primary)
                     .frame(width: 24, height: 22)
                     .accessibilityLabel(end)
                 VStack(alignment: .leading, spacing: 4) {
