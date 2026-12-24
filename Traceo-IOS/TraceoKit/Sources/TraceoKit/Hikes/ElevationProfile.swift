@@ -54,7 +54,7 @@ public struct ElevationProfile: Sendable {
     }
 
     /// Haversine, avec le rayon de track-stats.js.
-    private static func meters(_ a: Coordinate, _ b: Coordinate) -> Double {
+    static func meters(_ a: Coordinate, _ b: Coordinate) -> Double {
         let rad = Double.pi / 180
         let dLat = (b.latitude - a.latitude) * rad, dLon = (b.longitude - a.longitude) * rad
         let h = pow(sin(dLat / 2), 2) + cos(a.latitude * rad) * cos(b.latitude * rad) * pow(sin(dLon / 2), 2)

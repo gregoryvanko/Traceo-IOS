@@ -76,6 +76,22 @@
         }
       }
     },
+    "Actions sur l'étape %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions for stage %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions sur l'étape %lld"
+          }
+        }
+      }
+    },
     "Administrateur" : {
       "localizations" : {
         "en" : {
@@ -182,6 +198,38 @@
         }
       }
     },
+    "Ajouter un point sous le réticule" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a point under the crosshair"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un point sous le réticule"
+          }
+        }
+      }
+    },
+    "Ajouter une étape depuis un GPX" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a stage from a GPX"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une étape depuis un GPX"
+          }
+        }
+      }
+    },
     "Altitude" : {
       "localizations" : {
         "en" : {
@@ -198,6 +246,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimum and maximum elevation"
+          }
+        }
+      }
+    },
+    "Annuler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
           }
         }
       }
@@ -248,6 +312,22 @@
         }
       }
     },
+    "Aucun chemin trouvé entre ces deux points : le segment est tracé en ligne droite (en pointillés rouges)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No path found between these two points: the segment is drawn as a straight line (dotted red)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun chemin trouvé entre ces deux points : le segment est tracé en ligne droite (en pointillés rouges)."
+          }
+        }
+      }
+    },
     "Aucun favori" : {
       "localizations" : {
         "en" : {
@@ -290,6 +370,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hikes"
+          }
+        }
+      }
+    },
+    "Autres actions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More actions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres actions"
           }
         }
       }
@@ -400,6 +496,22 @@
         }
       }
     },
+    "Boucler : revenir au départ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the loop: back to the start"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boucler : revenir au départ"
+          }
+        }
+      }
+    },
     "Carte" : {
       "localizations" : {
         "en" : {
@@ -416,6 +528,150 @@
         }
       }
     },
+    "Ce bivouac est partagé : il ne peut pas être déplacé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This bivouac is shared: it cannot be moved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce bivouac est partagé : il ne peut pas être déplacé."
+          }
+        }
+      }
+    },
+    "Ce fichier a trop de points (500 points de passage au plus)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has too many points (500 waypoints at most)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier a trop de points (500 points de passage au plus)."
+          }
+        }
+      }
+    },
+    "Ce fichier contient %lld traces." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file contains %lld tracks."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier contient %lld traces."
+          }
+        }
+      }
+    },
+    "Ce fichier est trop gros (25 Mo au plus)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is too large (25 MB at most)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier est trop gros (25 Mo au plus)."
+          }
+        }
+      }
+    },
+    "Ce fichier n'a pas pu être lu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file could not be read."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n'a pas pu être lu."
+          }
+        }
+      }
+    },
+    "Ce fichier n'est pas un GPX valide." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is not a valid GPX."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n'est pas un GPX valide."
+          }
+        }
+      }
+    },
+    "Ce fichier ne contient ni trace ni route." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file contains no track or route."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne contient ni trace ni route."
+          }
+        }
+      }
+    },
+    "Ce point" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This point"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce point"
+          }
+        }
+      }
+    },
+    "Ce point est partagé : le modifier passe par une demande à l'administrateur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This point is shared: changing it goes through a request to the administrator."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce point est partagé : le modifier passe par une demande à l'administrateur."
+          }
+        }
+      }
+    },
     "Ce pseudo est déjà pris." : {
       "localizations" : {
         "en" : {
@@ -428,6 +684,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce pseudo est déjà pris."
+          }
+        }
+      }
+    },
+    "Ce segment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This segment"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce segment"
           }
         }
       }
@@ -480,6 +752,22 @@
         }
       }
     },
+    "Cette randonnée est celle d'un autre : elle se consulte, sans modification." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This hike belongs to someone else: you can view it, not change it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette randonnée est celle d'un autre : elle se consulte, sans modification."
+          }
+        }
+      }
+    },
     "Cette randonnée n'a pas encore de trace." : {
       "localizations" : {
         "en" : {
@@ -502,6 +790,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette randonnée n'est plus disponible."
+          }
+        }
+      }
+    },
+    "Cette trace dépasse la taille maximale (500 points de passage, environ 1 000 km). Annulez ou supprimez des points." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This track exceeds the maximum size (500 waypoints, about 1,000 km). Undo or delete some points."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette trace dépasse la taille maximale (500 points de passage, environ 1 000 km). Annulez ou supprimez des points."
           }
         }
       }
@@ -606,6 +910,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Content"
+          }
+        }
+      }
+    },
+    "Créer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer"
           }
         }
       }
@@ -718,6 +1038,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dans un filtre, le minimum dépasse le maximum."
+          }
+        }
+      }
+    },
+    "Description (facultative)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description (facultative)"
           }
         }
       }
@@ -854,6 +1190,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrements"
+          }
+        }
+      }
+    },
+    "Enregistrement…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement…"
+          }
+        }
+      }
+    },
+    "Enregistrer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
           }
         }
       }
@@ -1050,6 +1418,70 @@
         }
       }
     },
+    "Import en cours…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import en cours…"
+          }
+        }
+      }
+    },
+    "Import impossible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cannot import"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import impossible"
+          }
+        }
+      }
+    },
+    "Importer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer"
+          }
+        }
+      }
+    },
+    "Importer un GPX" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import a GPX"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer un GPX"
+          }
+        }
+      }
+    },
     "Inscription" : {
       "localizations" : {
         "en" : {
@@ -1066,6 +1498,38 @@
         }
       }
     },
+    "Insérer un point ici" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert a point here"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insérer un point ici"
+          }
+        }
+      }
+    },
+    "Inverser le sens" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse direction"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverser le sens"
+          }
+        }
+      }
+    },
     "J'accepte les conditions générales d'utilisation et j'ai lu la politique de confidentialité." : {
       "localizations" : {
         "en" : {
@@ -1078,6 +1542,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "J'accepte les conditions générales d'utilisation et j'ai lu la politique de confidentialité."
+          }
+        }
+      }
+    },
+    "La description est trop longue (5 000 caractères au plus)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The description is too long (5,000 characters at most)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La description est trop longue (5 000 caractères au plus)."
           }
         }
       }
@@ -1130,6 +1610,22 @@
         }
       }
     },
+    "Le calcul d'itinéraire ne répond pas : les segments en attente sont tracés en ligne droite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route calculation is not responding: pending segments are drawn as straight lines."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le calcul d'itinéraire ne répond pas : les segments en attente sont tracés en ligne droite."
+          }
+        }
+      }
+    },
     "Le mot de passe doit contenir au moins 8 caractères." : {
       "localizations" : {
         "en" : {
@@ -1142,6 +1638,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le mot de passe doit contenir au moins 8 caractères."
+          }
+        }
+      }
+    },
+    "Le nom est obligatoire (120 caractères au plus)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name is required (120 characters at most)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom est obligatoire (120 caractères au plus)."
           }
         }
       }
@@ -1194,12 +1706,60 @@
         }
       }
     },
+    "Le titre est obligatoire (120 caractères au plus)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A title is required (120 characters at most)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le titre est obligatoire (120 caractères au plus)."
+          }
+        }
+      }
+    },
+    "Les fusionner : une trace devient une étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge them: each track becomes a stage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fusionner : une trace devient une étape"
+          }
+        }
+      }
+    },
     "Les randonnées, bivouacs et POI d'autres personnes que vous gardez en favoris apparaîtront ici." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hikes, bivouacs and POIs from other people that you keep as favourites will appear here."
+          }
+        }
+      }
+    },
+    "Ligne droite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straight line"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne droite"
           }
         }
       }
@@ -1258,6 +1818,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Highlight this stage"
+          }
+        }
+      }
+    },
+    "Modifier l'étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit stage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier l'étape"
+          }
+        }
+      }
+    },
+    "Modifier la trace" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit track"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la trace"
           }
         }
       }
@@ -1322,6 +1914,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mot de passe oublié ?"
+          }
+        }
+      }
+    },
+    "Nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
+    },
+    "Nom de l'étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de l'étape"
+          }
+        }
+      }
+    },
+    "Nom du bivouac (partagé avec les randonnées qui l'utilisent)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouac name (shared with the hikes that use it)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du bivouac (partagé avec les randonnées qui l'utilisent)"
+          }
+        }
+      }
+    },
+    "Non enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré"
+          }
+        }
+      }
+    },
+    "Non enregistré : le serveur ne répond pas. Nouvel essai automatique." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: the server is not responding. Retrying automatically."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré : le serveur ne répond pas. Nouvel essai automatique."
+          }
+        }
+      }
+    },
+    "Note (facultative)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (facultative)"
+          }
+        }
+      }
+    },
+    "Nouveau bivouac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New bivouac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau bivouac"
+          }
+        }
+      }
+    },
+    "Nouveaux segments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New segments"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveaux segments"
+          }
+        }
+      }
+    },
+    "Nouvelle randonnée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New hike"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle randonnée"
           }
         }
       }
@@ -1422,6 +2158,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore publics"
+          }
+        }
+      }
+    },
+    "Point %lld sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point %1$lld sur %2$lld"
           }
         }
       }
@@ -1534,6 +2286,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour changer de serveur, déconnectez-vous d'abord."
+          }
+        }
+      }
+    },
+    "Pour y arriver" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting there"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour y arriver"
           }
         }
       }
@@ -1670,6 +2438,22 @@
         }
       }
     },
+    "Randonnée importée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hike imported."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnée importée."
+          }
+        }
+      }
+    },
     "Randonnée impossible à charger." : {
       "localizations" : {
         "en" : {
@@ -1692,6 +2476,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Randonnées"
+          }
+        }
+      }
+    },
+    "Recalculer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recalculate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recalculer"
           }
         }
       }
@@ -1812,6 +2612,38 @@
         }
       }
     },
+    "Rétablir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir"
+          }
+        }
+      }
+    },
+    "Réticule" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crosshair"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réticule"
+          }
+        }
+      }
+    },
     "Rôle" : {
       "localizations" : {
         "en" : {
@@ -1840,6 +2672,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Satellite (Esri)"
+          }
+        }
+      }
+    },
+    "Saut (transport)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump (transport)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saut (transport)"
           }
         }
       }
@@ -1892,6 +2740,38 @@
         }
       }
     },
+    "Segment %lld sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segment %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segment %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Sentiers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trails"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentiers"
+          }
+        }
+      }
+    },
     "Serveur" : {
       "localizations" : {
         "en" : {
@@ -1904,6 +2784,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveur"
+          }
+        }
+      }
+    },
+    "Ses bivouacs sont conservés." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its bivouacs are kept."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses bivouacs sont conservés."
+          }
+        }
+      }
+    },
+    "Ses points sont retirés ; la randonnée part de la fin de cette étape. En mode édition, « Annuler » la rétablit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its points are removed; the hike starts where this stage ended. In edit mode, “Undo” brings it back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses points sont retirés ; la randonnée part de la fin de cette étape. En mode édition, « Annuler » la rétablit."
+          }
+        }
+      }
+    },
+    "Ses points sont retirés ; la randonnée s'arrête à la fin de l'étape précédente. En mode édition, « Annuler » la rétablit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its points are removed; the hike ends where the previous stage ended. In edit mode, “Undo” brings it back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses points sont retirés ; la randonnée s'arrête à la fin de l'étape précédente. En mode édition, « Annuler » la rétablit."
+          }
+        }
+      }
+    },
+    "Ses points sont retirés ; un saut (en pointillé, hors distance et D+) relie l'étape précédente à la suivante. En mode édition, « Annuler » la rétablit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its points are removed; a jump (dashed, not counted in distance or ascent) joins the previous stage to the next one. In edit mode, “Undo” brings it back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses points sont retirés ; un saut (en pointillé, hors distance et D+) relie l'étape précédente à la suivante. En mode édition, « Annuler » la rétablit."
+          }
+        }
+      }
+    },
+    "Seulement « %@ » (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only “%1$@” (%2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement « %1$@ » (%2$@)"
           }
         }
       }
@@ -1950,6 +2910,150 @@
         }
       }
     },
+    "Simple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simple"
+          }
+        }
+      }
+    },
+    "Suppression impossible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cannot delete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression impossible"
+          }
+        }
+      }
+    },
+    "Supprimer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        }
+      }
+    },
+    "Supprimer ce point" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this point"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer ce point"
+          }
+        }
+      }
+    },
+    "Supprimer définitivement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete permanently"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer définitivement"
+          }
+        }
+      }
+    },
+    "Supprimer l'étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete stage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l'étape"
+          }
+        }
+      }
+    },
+    "Supprimer l'étape « %@ » ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete stage “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l'étape « %@ » ?"
+          }
+        }
+      }
+    },
+    "Supprimer la randonnée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete hike"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la randonnée"
+          }
+        }
+      }
+    },
+    "Supprimer la randonnée « %@ » ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the hike “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la randonnée « %@ » ?"
+          }
+        }
+      }
+    },
     "Sur la carte" : {
       "localizations" : {
         "en" : {
@@ -1966,12 +3070,44 @@
         }
       }
     },
+    "Terminer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer"
+          }
+        }
+      }
+    },
     "Titre" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title"
+          }
+        }
+      }
+    },
+    "Titre et description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title and description"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titre et description"
           }
         }
       }
@@ -1988,6 +3124,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Topographique (OpenTopoMap)"
+          }
+        }
+      }
+    },
+    "Touchez la carte pour continuer la trace." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the map to continue the track."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez la carte pour continuer la trace."
+          }
+        }
+      }
+    },
+    "Touchez la carte pour poser le départ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the map to set the start."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez la carte pour poser le départ."
           }
         }
       }
@@ -2014,6 +3182,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The whole hike"
+          }
+        }
+      }
+    },
+    "Trace %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trace %lld"
           }
         }
       }
@@ -2092,6 +3276,22 @@
         }
       }
     },
+    "Un bivouac existe déjà à moins de 50 m : « %@ » est repris." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bivouac already exists less than 50 m away: “%@” is used instead."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bivouac existe déjà à moins de 50 m : « %@ » est repris."
+          }
+        }
+      }
+    },
     "Un e-mail vient d'être envoyé. Réessayez dans une minute." : {
       "localizations" : {
         "en" : {
@@ -2150,6 +3350,22 @@
         }
       }
     },
+    "Un point du même type existe déjà à moins de 50 m." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A point of the same type already exists less than 50 m away."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un point du même type existe déjà à moins de 50 m."
+          }
+        }
+      }
+    },
     "Une erreur est survenue. Réessayez dans un instant." : {
       "localizations" : {
         "en" : {
@@ -2162,6 +3378,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une erreur est survenue. Réessayez dans un instant."
+          }
+        }
+      }
+    },
+    "Une randonnée publique doit avoir un titre et une description." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A public hike needs a title and a description."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une randonnée publique doit avoir un titre et une description."
+          }
+        }
+      }
+    },
+    "Une randonnée publique doit garder une trace : ce changement n'est pas enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A public hike must keep a track: this change is not saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une randonnée publique doit garder une trace : ce changement n'est pas enregistré."
           }
         }
       }
@@ -2298,6 +3546,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous restez connecté à %@. Vérifiez votre réseau, puis réessayez."
+          }
+        }
+      }
+    },
+    "Vous seul le voyez d'abord. Il devient ensuite visible de tous, après le délai fixé par votre serveur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only you can see it at first. It then becomes visible to everyone, after the delay set by your server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous seul le voyez d'abord. Il devient ensuite visible de tous, après le délai fixé par votre serveur."
           }
         }
       }
@@ -2448,12 +3712,60 @@
         }
       }
     },
+    "« %@ » est enregistrée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est enregistrée."
+          }
+        }
+      }
+    },
+    "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not saved yet: it will be sent as soon as the server responds. Keep the app open."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte."
+          }
+        }
+      }
+    },
     "Étape %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stage %lld"
+          }
+        }
+      }
+    },
+    "Étape ajoutée depuis le GPX." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage added from the GPX file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape ajoutée depuis le GPX."
           }
         }
       }

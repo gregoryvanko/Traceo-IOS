@@ -5,13 +5,15 @@ import TraceoKit
 /// sur la carte ; sur iPad, un aperçu d'abord, à côté de la liste.
 struct RecordsScreen: View {
     let map: MapModel
+    let importer: GPXImporter
     let showMap: () -> Void
     @Environment(\.horizontalSizeClass) private var width
     @State private var model: RecordsModel
     @State private var choice: RecordItem?
 
-    init(session: Session, map: MapModel, showMap: @escaping () -> Void) {
+    init(session: Session, map: MapModel, importer: GPXImporter, showMap: @escaping () -> Void) {
         self.map = map
+        self.importer = importer
         self.showMap = showMap
         _model = State(initialValue: RecordsModel(session: session))
     }
@@ -19,7 +21,7 @@ struct RecordsScreen: View {
     var body: some View {
         if width == .regular {
             NavigationSplitView(columnVisibility: .constant(.all)) {
-                RecordsList(model: model, choice: choice) { choice = $0 }
+                RecordsList(model: model, map: map, importer: importer, choice: choice, showMap: showMap) { choice = $0 }
                     .toolbar(removing: .sidebarToggle)
                     .navigationSplitViewColumnWidth(380)
             } detail: {
@@ -31,7 +33,7 @@ struct RecordsScreen: View {
             }
             .navigationSplitViewStyle(.balanced)
         } else {
-            NavigationStack { RecordsList(model: model, choice: nil, choose: open) }
+            NavigationStack { RecordsList(model: model, map: map, importer: importer, choice: nil, showMap: showMap, choose: open) }
         }
     }
 
@@ -125,6 +127,15 @@ enum RecordItem: Identifiable, Equatable {
         }
     }
 
+    func delete(_ hike: HikeSummary, on map: MapModel) async {
+        do {
+            try await map.delete(hike.id)
+            content[.hikes]?.items.removeAll { $0.id == "h\(hike.id)" }
+        } catch {
+            problem = message(for: error)
+        }
+    }
+
     private func myPlaces() async throws -> Content {
         let answer = try await session.guarded { try await $0.myPlaces() }
         return Content(items: answer.items.map { .place($0.place, isMine: true, hikeCount: $0.place.kind == .bivouac ? $0.hikeCount : nil) }, isTruncated: answer.isTruncated)
@@ -133,9 +144,14 @@ enum RecordItem: Identifiable, Equatable {
 
 private struct RecordsList: View {
     @Bindable var model: RecordsModel
+    let map: MapModel
+    let importer: GPXImporter
     let choice: RecordItem?
+    let showMap: () -> Void
     let choose: (RecordItem) -> Void
     @State private var exported: HikeSummary?
+    @State private var isCreationShown = false
+    @State private var deleted: HikeSummary?
 
     var body: some View {
         List {
@@ -166,10 +182,26 @@ private struct RecordsList: View {
         .navigationTitle("Mes enregistrements")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $model.search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Chercher par nom"))
-        .toolbar { ToolbarItem(placement: .primaryAction) { options } }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                options
+                if model.section == .hikes {
+                    Menu("Créer", systemImage: "plus") {
+                        Button("Nouvelle randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath") { isCreationShown = true }
+                        Button("Importer un GPX", systemImage: "square.and.arrow.down") { importer.pick() }
+                    }
+                }
+            }
+        }
         .refreshable { await model.load() }
         // À chaque arrivée sur la page, et à chaque changement d'onglet ou de tri.
         .task(id: "\(model.section) \(model.sort)") { await model.load() }
+        .sheet(isPresented: $isCreationShown) { HikeDetailsSheet(model: map, onCreated: showMap) }
+        .confirmationDialog("Supprimer la randonnée « \(deleted?.title ?? "") » ?", isPresented: Binding { deleted != nil } set: { if !$0 { deleted = nil } }, titleVisibility: .visible, presenting: deleted) { hike in
+            Button("Supprimer définitivement", role: .destructive) { Task { await model.delete(hike, on: map) } }
+        } message: { _ in
+            Text("Ses bivouacs sont conservés.")
+        }
         .sheet(item: $exported) { GPXExportSheet(id: $0.id, title: $0.title, stages: []) }
     }
 
@@ -201,8 +233,13 @@ private struct RecordsList: View {
         .buttonStyle(.plain)
         .listRowBackground(item.id == choice?.id ? Color.accentColor.opacity(0.18) : nil)
         .accessibilityAddTraits(item.id == choice?.id ? .isSelected : [])
-        .contextMenu { exportButton(item) }
-        .swipeActions { exportButton(item).tint(.accentColor) }
+        .contextMenu { exportButton(item); deleteButton(item) }
+        .swipeActions { deleteButton(item).tint(.red); exportButton(item).tint(.accentColor) }
+    }
+
+    @ViewBuilder private func deleteButton(_ item: RecordItem) -> some View {
+        // Pas de rôle « destructif » : la ligne disparaîtrait avant la confirmation.
+        if case .hike(let hike, true) = item { Button("Supprimer", systemImage: "trash") { deleted = hike } }
     }
 
     @ViewBuilder private func exportButton(_ item: RecordItem) -> some View {

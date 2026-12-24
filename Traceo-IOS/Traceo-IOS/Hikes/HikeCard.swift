@@ -7,11 +7,25 @@ struct HikeCard: View {
 
     let hike: SelectedHike
     let model: MapModel
+    let importer: GPXImporter
     /// `nil` : panneau latéral, qui montre tout.
     var level: Binding<Level>?
     /// Hauteur au plus, quand tout est montré.
     var maxHeight: Double?
-    @State private var isExportShown = false
+    @State private var sheet: Sheet?
+    @State private var isDeletionAsked = false
+    @State private var problem: String?
+
+    private enum Sheet: Identifiable {
+        case export, details, stage(Stage)
+        var id: String {
+            switch self {
+            case .export: "export"
+            case .details: "details"
+            case .stage(let stage): "stage\(stage.index)"
+            }
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,7 +38,7 @@ struct HikeCard: View {
                     figures
                     chart
                     if let focus = hike.focus, let stage = focus.stage {
-                        StageRow(stage: stage, isChosen: true) { choose(stage) }.padding(12)
+                        StageRow(stage: stage, isChosen: true, actions: actions(focus)) { choose(stage) }.padding(12)
                     }
                 case .stages: details
                 }
@@ -35,8 +49,26 @@ struct HikeCard: View {
         .frame(maxHeight: heightLimit)
         .clipShape(.rect(cornerRadius: 24))
         .glassEffect(in: .rect(cornerRadius: 24))
-        .sheet(isPresented: $isExportShown) {
-            if let opened = hike.focus?.opened { GPXExportSheet(id: hike.id, title: hike.title, stages: opened.stages) }
+        .sheet(item: $sheet) { sheet in
+            if let focus = hike.focus {
+                switch sheet {
+                case .export: GPXExportSheet(id: hike.id, title: hike.title, stages: focus.opened.stages)
+                case .details: HikeDetailsSheet(model: model, hike: focus.opened.hike)
+                case .stage(let stage): StageSheet(stage: stage, focus: focus, model: model)
+                }
+            }
+        }
+        .confirmationDialog("Supprimer la randonnée « \(hike.title) » ?", isPresented: $isDeletionAsked, titleVisibility: .visible) {
+            Button("Supprimer définitivement", role: .destructive) {
+                Task { do { try await model.delete(hike.id) } catch { problem = message(for: error) } }
+            }
+        } message: {
+            Text("Ses bivouacs sont conservés.")
+        }
+        .alert("Suppression impossible", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
+            Button("OK") {}
+        } message: {
+            Text(problem ?? "")
         }
     }
 
@@ -74,11 +106,18 @@ struct HikeCard: View {
                 .lineLimit(2)
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if hike.focus?.opened.stages.isEmpty == false {
-                Button("Exporter en GPX", systemImage: "square.and.arrow.up") { isExportShown = true }
-                    .labelStyle(.iconOnly)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
+            if let focus = hike.focus {
+                if focus.editor == nil {
+                    if !focus.opened.stages.isEmpty { exportButton.labelStyle(.iconOnly).frame(width: 44, height: 44).contentShape(.rect) }
+                } else {
+                    if !focus.isEditing {
+                        Button("Modifier la trace", systemImage: "pencil") { withAnimation(.snappy) { focus.isEditing = true } }
+                            .labelStyle(.iconOnly)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    menu(focus)
+                }
             }
             Button("Fermer", systemImage: "xmark") { model.deselect() }
                 .labelStyle(.iconOnly)
@@ -88,6 +127,34 @@ struct HikeCard: View {
         .padding(.leading, 16)
         .padding(.trailing, 6)
         if let level { content.contentShape(.rect).gesture(resize(level)) } else { content.padding(.top, 8) }
+    }
+
+    private var exportButton: some View {
+        Button("Exporter en GPX", systemImage: "square.and.arrow.up") {
+            Task {
+                await hike.focus?.editor?.flush() // le fichier vient du serveur
+                sheet = .export
+            }
+        }
+    }
+
+    private func menu(_ focus: HikeFocus) -> some View {
+        Menu {
+            Button("Titre et description", systemImage: "character.cursor.ibeam") { sheet = .details }
+            Button("Ajouter une étape depuis un GPX", systemImage: "square.and.arrow.down") { importer.pick(into: hike.id) }
+            if !focus.opened.stages.isEmpty { exportButton }
+            Divider()
+            Button("Supprimer la randonnée", systemImage: "trash", role: .destructive) { isDeletionAsked = true }
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect)
+        }
+        .accessibilityLabel("Autres actions")
+    }
+
+    /// Ce que l'on peut faire d'une étape ; rien en lecture.
+    private func actions(_ focus: HikeFocus) -> StageActions? {
+        guard focus.editor != nil else { return nil }
+        return StageActions(count: focus.opened.stages.count) { sheet = .stage($0) } remove: { focus.remove($0) }
     }
 
     // MARK: Contenu
@@ -125,7 +192,7 @@ struct HikeCard: View {
                 if let focus = hike.focus {
                     VStack(spacing: 16) {
                         HikeIntroduction(hike: focus.opened.hike)
-                        StageList(focus: focus) { shown() }
+                        StageList(focus: focus, actions: actions(focus)) { shown() }
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)

@@ -71,8 +71,16 @@ struct HikeIntroduction: View {
     }
 }
 
+/// Modifier ou supprimer une étape (A-43, A-47).
+struct StageActions {
+    let count: Int
+    let edit: (Stage) -> Void
+    let remove: (Stage) -> Void
+}
+
 struct StageList: View {
     let focus: HikeFocus
+    var actions: StageActions?
     /// Après le choix d'une étape.
     var onChoose: () -> Void = {}
 
@@ -83,7 +91,7 @@ struct StageList: View {
                 Text("Cette randonnée n'a pas encore de trace.").font(.subheadline).foregroundStyle(.secondary)
             }
             ForEach(focus.opened.stages) { stage in
-                StageRow(stage: stage, isChosen: focus.stage == stage) {
+                StageRow(stage: stage, isChosen: focus.stage == stage, actions: actions) {
                     focus.toggle(stage)
                     onChoose()
                 }
@@ -96,7 +104,9 @@ struct StageList: View {
 struct StageRow: View {
     let stage: Stage
     let isChosen: Bool
+    var actions: StageActions?
     let toggle: () -> Void
+    @State private var isRemovalAsked = false
 
     var body: some View {
         Button(action: toggle) {
@@ -107,6 +117,8 @@ struct StageRow: View {
                     .accessibilityLabel(end)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(stage.displayName).font(.body.weight(.semibold))
+                        // Place du menu, posé par-dessus.
+                        .padding(.trailing, actions == nil ? 0 : 32)
                     if let bivouac = stage.bivouac { Text(bivouac.displayName).font(.subheadline).foregroundStyle(.secondary) }
                     StatsRow(stats: stage.stats, showsRange: false)
                     if !stage.note.isEmpty { Text(stage.note).font(.subheadline).foregroundStyle(.secondary) }
@@ -121,6 +133,29 @@ struct StageRow: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
         .accessibilityHint("Mettre l'étape en évidence")
+        .overlay(alignment: .topTrailing) {
+            if let actions {
+                Menu {
+                    Button("Modifier l'étape", systemImage: "pencil") { actions.edit(stage) }
+                    // Une seule étape : rien à supprimer (A-47).
+                    if actions.count > 1 { Button("Supprimer l'étape", systemImage: "trash", role: .destructive) { isRemovalAsked = true } }
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect)
+                }
+                .accessibilityLabel("Actions sur l'étape \(stage.index + 1)")
+            }
+        }
+        .confirmationDialog("Supprimer l'étape « \(stage.displayName) » ?", isPresented: $isRemovalAsked, titleVisibility: .visible) {
+            Button("Supprimer l'étape", role: .destructive) { actions?.remove(stage) }
+        } message: {
+            Text(consequence)
+        }
+    }
+
+    private var consequence: LocalizedStringKey {
+        if stage.index == 0 { return "Ses points sont retirés ; la randonnée part de la fin de cette étape. En mode édition, « Annuler » la rétablit." }
+        if stage.index + 1 == actions?.count { return "Ses points sont retirés ; la randonnée s'arrête à la fin de l'étape précédente. En mode édition, « Annuler » la rétablit." }
+        return "Ses points sont retirés ; un saut (en pointillé, hors distance et D+) relie l'étape précédente à la suivante. En mode édition, « Annuler » la rétablit."
     }
 
     private var symbol: String {

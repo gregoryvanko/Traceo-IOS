@@ -152,19 +152,77 @@ public struct APIClient: Sendable {
         return DownloadedFile(name: name.hasSuffix(isArchive ? ".zip" : ".gpx") ? name : isArchive ? "traceo.zip" : "traceo.gpx", data: data)
     }
 
+    // MARK: Création et modification
+
+    private struct HikeAnswer: Decodable { let hike: Hike }
+
+    public func createHike(title: String, description: String) async throws -> OpenedHike {
+        OpenedHike(try await (call("POST", "hikes", body: ["title": title, "description": description]) as HikeAnswer).hike)
+    }
+
+    public func updateHike(_ id: String, title: String, description: String) async throws -> Hike {
+        try await (call("PATCH", "hikes/\(id)", body: ["title": title, "description": description]) as HikeAnswer).hike
+    }
+
+    public func deleteHike(_ id: String) async throws { try await send("DELETE", "hikes/\(id)") }
+
+    public func saveTrack(_ track: Track, ofHike id: String, language: String) async throws -> SavedTrack {
+        try await call("PUT", "hikes/\(id)/track", query: ["lang": language], body: track, timeout: 60)
+    }
+
+    /// Un segment sur les sentiers.
+    public func route(from: Coordinate, to: Coordinate) async throws -> [TrackPoint] {
+        struct Point: Encodable { let lat, lon: Double; init(_ point: Coordinate) { (lat, lon) = (point.latitude, point.longitude) } }
+        struct Answer: Decodable { let coordinates: [TrackPoint] }
+        return try await (call("POST", "route", body: ["from": Point(from), "to": Point(to)]) as Answer).coordinates
+    }
+
+    /// Point de la trace converti en bivouac. `isReused` : un bivouac à moins de 50 m est repris à la place.
+    public func createBivouac(at point: Coordinate, name: String, description: String) async throws -> (place: Place, isReused: Bool) {
+        struct Body: Encodable { let lat, lon: Double; let name, description: String; let forTrack = true }
+        struct Answer: Decodable { let bivouac: Place; let reused: Bool? }
+        let answer: Answer = try await call("POST", "bivouacs", body: Body(lat: point.latitude, lon: point.longitude, name: name, description: description))
+        return (answer.bivouac, answer.reused ?? false)
+    }
+
+    public func renameBivouac(_ id: String, to name: String) async throws -> Place {
+        struct Answer: Decodable { let bivouac: Place }
+        return try await (call("PATCH", "bivouacs/\(id)", body: ["name": name]) as Answer).bivouac
+    }
+
+    /// A-60 à A-62, A-67 : le fichier est envoyé tel quel. `hike` : ajouté à la fin de cette randonnée.
+    public func importGPX(_ file: Data, name: String, choice: GPXChoice? = nil, into hike: String? = nil, language: String) async throws -> GPXImport {
+        struct Choices: Decodable { let tracks: [GPXTrack] }
+        var query = ["name": name, "lang": language]
+        if let choice { query["tracks"] = choice.parameter }
+        // Une trace sans altitude demande jusqu'à mille calculs au serveur.
+        let (data, response) = try await exchange("POST", hike.map { "hikes/\($0)/import" } ?? "hikes/import", query: query, content: (file, "application/gpx+xml"), timeout: 300)
+        if response.statusCode == 409, let choices = try? JSONDecoder().decode(Choices.self, from: data) { return .needsChoice(choices.tracks) }
+        try check(data, response)
+        guard let answer = try? JSONDecoder().decode(HikeAnswer.self, from: data) else { throw APIError.notTraceo }
+        return .done(OpenedHike(answer.hike))
+    }
+
     // MARK: Appels
 
-    private func call<Answer: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> Answer {
-        let data = try await send(method, path, query: query, body: body)
+    private func call<Answer: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> Answer {
+        let data = try await send(method, path, query: query, body: body, timeout: timeout)
         do { return try JSONDecoder().decode(Answer.self, from: data) } catch { throw APIError.notTraceo }
     }
 
     @discardableResult
-    private func send(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> Data {
-        try await answer(method, path, query: query, body: body).0
+    private func send(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> Data {
+        try await answer(method, path, query: query, body: body, timeout: timeout).0
     }
 
-    private func answer(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> (Data, HTTPURLResponse) {
+    private func answer(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> (Data, HTTPURLResponse) {
+        let content = try body.map { (try JSONEncoder().encode($0), "application/json") }
+        let (data, response) = try await exchange(method, path, query: query, content: content, timeout: timeout)
+        try check(data, response)
+        return (data, response)
+    }
+
+    private func exchange(_ method: String, _ path: String, query: [String: String], content: (data: Data, type: String)?, timeout: Double?) async throws -> (Data, HTTPURLResponse) {
         var url = server.url.appending(path: "api/\(path)")
         if !query.isEmpty {
             // « + » voudrait dire « espace » pour le serveur : il est encodé aussi.
@@ -174,34 +232,55 @@ public struct APIClient: Sendable {
         }
         var request = URLRequest(url: url)
         request.httpMethod = method
+        if let timeout { request.timeoutInterval = timeout }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        if let body {
-            request.httpBody = try JSONEncoder().encode(body)
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let content {
+            request.httpBody = content.data
+            request.setValue(content.type, forHTTPHeaderField: "Content-Type")
         }
-        let data: Data, response: HTTPURLResponse
         do {
-            (data, response) = try await fetch(request)
+            return try await fetch(request)
         } catch let error as APIError {
             throw error
         } catch {
             if Task.isCancelled { throw CancellationError() }
             throw APIError.network
         }
-        guard (200..<300).contains(response.statusCode) else {
-            struct Failure: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
-            guard let failure = try? JSONDecoder().decode(Failure.self, from: data) else {
-                // Page d'erreur d'un proxy devant un serveur arrêté : une panne, pas un autre site.
-                throw response.statusCode >= 500 ? APIError.network : APIError.notTraceo
-            }
-            throw APIError.server(
-                status: response.statusCode, code: failure.error.code,
-                retryAfter: response.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)
-            )
-        }
-        return (data, response)
     }
+
+    private func check(_ data: Data, _ response: HTTPURLResponse) throws {
+        guard !(200..<300).contains(response.statusCode) else { return }
+        struct Failure: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
+        guard let failure = try? JSONDecoder().decode(Failure.self, from: data) else {
+            // Page d'erreur d'un proxy devant un serveur arrêté : une panne, pas un autre site.
+            throw response.statusCode >= 500 ? APIError.network : APIError.notTraceo
+        }
+        throw APIError.server(
+            status: response.statusCode, code: failure.error.code,
+            retryAfter: response.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)
+        )
+    }
+}
+
+/// Trace d'un fichier GPX qui en contient plusieurs.
+public struct GPXTrack: Decodable, Identifiable, Equatable, Sendable {
+    public let index: Int
+    public let name: String?
+    /// En mètres.
+    public let distance: Double
+    public var id: Int { index }
+}
+
+/// A-62 : tout fusionner (une trace, une étape), ou n'en garder qu'une.
+public enum GPXChoice: Hashable, Sendable {
+    case all, one(Int)
+    var parameter: String { switch self { case .all: "all"; case .one(let index): String(index) } }
+}
+
+public enum GPXImport: Sendable {
+    case done(OpenedHike)
+    case needsChoice([GPXTrack])
 }
 
 /// Une redirection vers un autre site recevrait le mot de passe ou le jeton : elle est refusée.

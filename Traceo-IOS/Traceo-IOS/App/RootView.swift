@@ -15,6 +15,8 @@ struct RootView: View {
             }
         }
         .environment(session)
+        // « Ouvrir avec Traceo » : le fichier attend la connexion s'il le faut.
+        .onOpenURL { url in if url.isFileURL { session.receivedFile = GPXImporter.read(url) } }
         .task { if session.state == .starting { await session.resume() } }
     }
 }
@@ -41,18 +43,21 @@ struct MainTabs: View {
     @Environment(Session.self) private var session
     @State private var section = Section.map
     @State private var map: MapModel
+    @State private var importer: GPXImporter
 
     init(user: User, session: Session) {
         self.user = user
-        _map = State(initialValue: MapModel(session: session, userID: user.id))
+        let map = MapModel(session: session, userID: user.id)
+        _map = State(initialValue: map)
+        _importer = State(initialValue: GPXImporter(session: session, map: map))
     }
 
     var body: some View {
         @Bindable var session = session
         TabView(selection: $section) {
-            Tab("Carte", systemImage: "map", value: .map) { MapScreen(model: map) }
+            Tab("Carte", systemImage: "map", value: .map) { MapScreen(model: map, importer: importer) }
             Tab("Enregistrements", systemImage: "bookmark", value: .records) {
-                RecordsScreen(session: session, map: map) { section = .map }
+                RecordsScreen(session: session, map: map, importer: importer) { section = .map }
             }
             Tab("Compte", systemImage: "person.crop.circle", value: .account) { AccountScreen(user: user) }
                 .badge(user.needsEmailVerification ? Text(verbatim: "!") : nil)
@@ -61,6 +66,12 @@ struct MainTabs: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .modifier(GPXImportPresenter(importer: importer) { section = .map })
+        .onChange(of: session.receivedFile?.name, initial: true) {
+            guard let file = session.receivedFile else { return }
+            session.receivedFile = nil
+            Task { if await importer.send(file) { section = .map } }
+        }
         .alert("Bienvenue sur Traceo", isPresented: Binding { session.welcome != nil } set: { if !$0 { session.welcome = nil } }) {
             Button("OK") {}
         } message: {

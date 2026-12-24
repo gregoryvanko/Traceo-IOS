@@ -19,6 +19,8 @@ import TraceoKit
     var notice: String?
     /// À montrer une fois dans l'application (compte créé).
     var welcome: String?
+    /// Fichier GPX ouvert depuis une autre app.
+    var receivedFile: GPXImporter.File?
 
     @ObservationIgnored private let tokens = TokenStore()
     @ObservationIgnored private let defaults = UserDefaults.standard
@@ -145,6 +147,16 @@ func message(for error: any Error) -> String {
         case "GEOCODING_UNAVAILABLE": return String(localized: "La recherche de lieux est momentanément indisponible. La carte reste utilisable.")
         case "HIKE_NOT_FOUND": return String(localized: "Cette randonnée n'est plus disponible.")
         case "HIKE_WITHOUT_TRACK": return String(localized: "Cette randonnée n'a pas encore de trace.")
+        case "HIKE_READ_ONLY": return String(localized: "Cette randonnée est celle d'un autre : elle se consulte, sans modification.")
+        case "PUBLISH_INCOMPLETE": return String(localized: "Une randonnée publique doit avoir un titre et une description.")
+        case "INVALID_TITLE": return String(localized: "Le titre est obligatoire (120 caractères au plus).")
+        case "INVALID_DESCRIPTION", "INVALID_TEXT": return String(localized: "La description est trop longue (5 000 caractères au plus).")
+        case "NAME_REQUIRED", "INVALID_NAME": return String(localized: "Le nom est obligatoire (120 caractères au plus).")
+        case "PLACE_LOCKED": return String(localized: "Ce point est partagé : le modifier passe par une demande à l'administrateur.")
+        case "PLACE_TOO_CLOSE": return String(localized: "Un point du même type existe déjà à moins de 50 m.")
+        case "GPX_INVALID": return String(localized: "Ce fichier n'est pas un GPX valide.")
+        case "GPX_EMPTY": return String(localized: "Ce fichier ne contient ni trace ni route.")
+        case "GPX_TOO_LARGE": return String(localized: "Ce fichier a trop de points (500 points de passage au plus).")
         case "TOO_MANY_REQUESTS": return String(localized: "Trop de demandes en peu de temps. Réessayez dans une minute.")
         default: break
         }

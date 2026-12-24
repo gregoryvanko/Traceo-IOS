@@ -105,7 +105,7 @@ enum CameraMove {
     private(set) var showsTraces = false
     private(set) var isLoaded = false
     private(set) var isLoadFailing = false
-    private(set) var selection: MapSelection?
+    private(set) var selection: MapSelection? { didSet { leave(oldValue?.hike) } }
     private(set) var foundPlace: FoundPlace?
     /// Message passager, effacé quand la carte bouge.
     var notice: String?
@@ -139,6 +139,15 @@ enum CameraMove {
     @ObservationIgnored private var opening: Task<Void, Never>?
     @ObservationIgnored private var truncated: Set<String> = []
 
+    // MARK: Édition
+
+    /// Mode des nouveaux segments (A-14), gardé d'un lancement à l'autre.
+    var segmentMode: Track.Mode { didSet { defaults.set(segmentMode.rawValue, forKey: "track.mode") } }
+    /// Endroit visé par le réticule, donné par la vue de carte.
+    @ObservationIgnored var aim: () -> Coordinate? = { nil }
+    /// Randonnées refermées dont l'enregistrement n'a pas encore réussi.
+    @ObservationIgnored private var unsaved: [String: TrackEditor] = [:]
+
     init(session: Session, userID: String) {
         self.session = session
         self.userID = userID
@@ -158,6 +167,7 @@ enum CameraMove {
         filter = defaults.string(forKey: "map.filter").flatMap(MapFilter.init) ?? .all
         mineOnly = defaults.bool(forKey: "map.mineOnly")
         ranges = defaults.data(forKey: "map.ranges").flatMap { try? JSONDecoder().decode(HikeRanges.self, from: $0) } ?? HikeRanges()
+        segmentMode = defaults.string(forKey: "track.mode").flatMap(Track.Mode.init) ?? .routed
         rangeParameters = (try? ranges.parameters()) ?? [:]
         showsUser = location.isAllowed // C-10 : montrée d'office si l'autorisation est déjà donnée
         location.onChange = { [weak self] in self?.locationAnswered() }
@@ -280,12 +290,18 @@ enum CameraMove {
         if !hike.line.isEmpty { show(hike.line) }
         opening = Task {
             do {
+                // Ce qui restait à enregistrer part d'abord ; en panne, l'édition reprend où elle en était.
+                if let editor = unsaved[hike.id] {
+                    await editor.flush()
+                    guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
+                    if !editor.isSaved {
+                        unsaved[hike.id] = nil
+                        return present(editor.opened, editor: editor, line: hike.line, framed: hike.line.isEmpty)
+                    }
+                }
                 let opened = try await session.guarded { try await $0.openHike(hike.id) }
                 guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
-                var complete = hike
-                (complete.title, complete.isMine) = (opened.hike.title, opened.hike.isMine)
-                complete.focus = HikeFocus(opened)
-                selection = .hike(complete)
+                present(opened, line: hike.line, framed: false)
                 if hike.line.isEmpty { show(opened.profile.points.map(\.coordinate)) }
             } catch {
                 guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
@@ -300,6 +316,113 @@ enum CameraMove {
                 }
             }
         }
+    }
+
+    /// Randonnée déjà complète : ouverte, créée ou importée.
+    func present(_ opened: OpenedHike, editor: TrackEditor? = nil, line: [Coordinate] = [], framed: Bool = true) {
+        opening?.cancel()
+        let hike = opened.hike
+        let focus = HikeFocus(opened, editor: editor ?? (hike.canEdit ? makeEditor(opened) : nil))
+        // Sans aucun point, elle s'ouvre en édition (A-26).
+        focus.isEditing = hike.canEdit && opened.hike.waypoints.isEmpty
+        selection = .hike(SelectedHike(id: hike.id, title: hike.title, isMine: hike.isMine, line: line, focus: focus))
+        if framed { frameFocus() }
+    }
+
+    private func makeEditor(_ opened: OpenedHike) -> TrackEditor {
+        let session = session, id = opened.hike.id
+        let editor = TrackEditor(opened, service: .init { from, to in
+            try await session.guarded { try await $0.route(from: from, to: to) }
+        } save: { track in
+            try await session.guarded { try await $0.saveTrack(track, ofHike: id, language: Language.current) }
+        })
+        editor.onSaved = { [weak self, weak editor] bivouacsChanged in
+            guard let self, let editor else { return }
+            if bivouacsChanged || unsaved[id] != nil { reload() }
+            guard editor.saveState == .saved else { return }
+            unsaved[id] = nil
+            let title = editor.opened.hike.title
+            // Le message de la fermeture n'est plus vrai.
+            if notice == unsavedNotice(title) { notice = String(localized: "« \(title) » est enregistrée.") }
+        }
+        return editor
+    }
+
+    /// La randonnée quittée finit de s'enregistrer, même refermée ou en panne.
+    private func leave(_ hike: SelectedHike?) {
+        guard let hike, let editor = hike.focus?.editor, editor !== selection?.hike?.focus?.editor else { return }
+        if editor.isSaved { return reload() }
+        unsaved[hike.id] = editor
+        if editor.saveState == .failed { notice = unsavedNotice(hike.title) }
+        Task { await editor.flush() }
+    }
+
+    private func unsavedNotice(_ title: String) -> String {
+        String(localized: "« \(title) » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte.")
+    }
+
+    /// Avant que l'app ne soit suspendue.
+    func saveNow() async {
+        await focus?.editor?.flush()
+        for editor in unsaved.values { await editor.flush() }
+    }
+
+    /// En édition, un bivouac s'ajoute à la fin de la trace (A-41) ; le reste dit seulement ce que c'est.
+    func touchedWhileEditing(_ item: MarkerItem) {
+        guard let focus, let editor = focus.editor else { return }
+        if case .place(let place) = item, place.kind == .bivouac, !place.isPending || (isMine(place) && editor.opened.hike.isMine) {
+            focus.target = nil
+            editor.add(place, mode: segmentMode)
+        } else {
+            notice = item.title
+        }
+    }
+
+    // MARK: Création, titre et suppression
+
+    func create(title: String, description: String) async throws {
+        foundPlace = nil
+        present(try await session.guarded { try await $0.createHike(title: title, description: description) }, framed: false)
+    }
+
+    func updateDetails(title: String, description: String) async throws {
+        guard case .hike(var hike) = selection, let editor = hike.focus?.editor else { return }
+        let id = hike.id
+        let saved = try await session.guarded { try await $0.updateHike(id, title: title, description: description) }
+        editor.update(details: saved)
+        guard selection?.hikeID == id else { return }
+        hike.title = saved.title
+        selection = .hike(hike)
+    }
+
+    func delete(_ id: String) async throws {
+        try await session.guarded { try await $0.deleteHike(id) }
+        unsaved.removeValue(forKey: id)?.abandon()
+        if selection?.hikeID == id {
+            focus?.editor?.abandon()
+            deselect()
+        }
+        // Un ancien message parlerait d'une randonnée disparue.
+        notice = nil
+        hikes.removeAll { $0.id == id }
+        reload(after: .zero)
+    }
+
+    /// A-41 : le point devient un bivouac, créé d'abord sur le serveur.
+    func createBivouac(at point: Coordinate, name: String, description: String) async throws {
+        guard let editor = focus?.editor else { return }
+        let (place, isReused) = try await session.guarded { try await $0.createBivouac(at: point, name: name, description: description) }
+        focus?.target = nil
+        editor.setBivouac(place, at: point)
+        if isReused { notice = String(localized: "Un bivouac existe déjà à moins de 50 m : « \(place.displayName) » est repris.") }
+        reload()
+    }
+
+    /// A-43 : le nom du bivouac est partagé, il s'enregistre à part.
+    func rename(_ bivouac: Place, to name: String) async throws {
+        guard let editor = focus?.editor else { return }
+        editor.update(try await session.guarded { try await $0.renameBivouac(bivouac.id, to: name) })
+        reload()
     }
 
     /// Montre l'étape mise en évidence, ou toute la randonnée si elle ne l'est plus.

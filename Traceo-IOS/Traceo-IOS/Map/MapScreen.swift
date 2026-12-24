@@ -4,6 +4,9 @@ import TraceoKit
 /// La carte et ce qui flotte dessus : recherche, « Sur la carte », fonds, position, élément choisi.
 struct MapScreen: View {
     let model: MapModel
+    let importer: GPXImporter
+    @State private var isCreationShown = false
+    @Environment(\.scenePhase) private var phase
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
     @State private var isListShown = false
@@ -17,6 +20,11 @@ struct MapScreen: View {
     private var isWide: Bool { width == .regular || height == .compact }
     /// Une randonnée ouverte prend la place de la liste, qui revient quand on la ferme.
     private var panelHike: SelectedHike? { isWide ? model.selection?.hike : nil }
+    /// Randonnée en cours d'édition : le reste de l'écran s'efface.
+    private var editing: (focus: HikeFocus, editor: TrackEditor)? {
+        guard let focus = model.focus, focus.isEditing, let editor = focus.editor else { return nil }
+        return (focus, editor)
+    }
     private var hasPanel: Bool { isWide && (isListShown || panelHike != nil) }
 
     var body: some View {
@@ -28,6 +36,9 @@ struct MapScreen: View {
                     .presentationDetents([.medium, .large])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
+            .sheet(isPresented: $isCreationShown) { HikeDetailsSheet(model: model) }
+            .toolbarVisibility(editing == nil ? .automatic : .hidden, for: .tabBar)
+            .onChange(of: phase) { if phase != .active { saveNow() } }
             .onChange(of: covered, initial: true) { model.covered = covered }
             // Rotation : la randonnée ouverte ne doit pas se retrouver sous sa fiche. La carte n'a sa taille
             // définitive qu'à la fin du mouvement.
@@ -48,7 +59,7 @@ struct MapScreen: View {
     private var controls: some View {
         HStack(alignment: .top, spacing: 0) {
             if let hike = panelHike {
-                HikeCard(hike: hike, model: model)
+                HikeCard(hike: hike, model: model, importer: importer)
                     .frame(width: Self.panelWidth)
                     .padding([.leading, .top], 12)
                     .padding(.bottom, Self.legalLinkHeight)
@@ -63,10 +74,12 @@ struct MapScreen: View {
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
             VStack(spacing: 8) {
-                HStack(alignment: .top, spacing: 8) {
-                    if !hasPanel { listButton }
-                    PlaceSearch(model: model).frame(maxWidth: 420)
-                    Spacer(minLength: 0)
+                if editing == nil {
+                    HStack(alignment: .top, spacing: 8) {
+                        if !hasPanel { listButton }
+                        PlaceSearch(model: model).frame(maxWidth: 420)
+                        Spacer(minLength: 0)
+                    }
                 }
                 messages
                 Spacer(minLength: 0)
@@ -91,6 +104,7 @@ struct MapScreen: View {
         }
         .animation(.snappy, value: isListShown)
         .animation(.snappy, value: panelHike?.id)
+        .animation(.snappy, value: editing == nil)
         .onGeometryChange(for: Double.self) { $0.size.height } action: { screenHeight = $0 }
     }
 
@@ -98,8 +112,10 @@ struct MapScreen: View {
     private var bottomCard: some View {
         Group {
             switch model.selection {
+            case .hike where editing != nil:
+                if let editing { EditBar(focus: editing.focus, editor: editing.editor, model: model) }
             case .hike(let hike) where !isWide:
-                HikeCard(hike: hike, model: model, level: $cardLevel, maxHeight: min(screenHeight * 0.62, screenHeight - 230))
+                HikeCard(hike: hike, model: model, importer: importer, level: $cardLevel, maxHeight: min(screenHeight * 0.62, screenHeight - 230))
             case .place(let place): PlaceCard(place: place, model: model)
             default: EmptyView()
             }
@@ -126,6 +142,18 @@ struct MapScreen: View {
                 Button("Réessayer") { model.reloadBackground() }.bold()
             }
         }
+        if let editor = model.focus?.editor {
+            if editor.canRecompute {
+                Banner(text: String(localized: "Le calcul d'itinéraire ne répond pas : les segments en attente sont tracés en ligne droite.")) {
+                    Button("Recalculer") { editor.recompute() }.bold()
+                }
+            }
+            if let notice = editor.notice, notice != .routingDown {
+                Banner(text: text(notice)) {
+                    Button("Fermer", systemImage: "xmark") { editor.notice = nil }.labelStyle(.iconOnly)
+                }
+            }
+        }
         if let notice = model.notice {
             Banner(text: notice) {
                 Button("Fermer", systemImage: "xmark") { model.notice = nil }.labelStyle(.iconOnly)
@@ -133,7 +161,52 @@ struct MapScreen: View {
         }
     }
 
+    private func text(_ notice: TrackEditor.Notice) -> String {
+        switch notice {
+        case .routeNotFound: String(localized: "Aucun chemin trouvé entre ces deux points : le segment est tracé en ligne droite (en pointillés rouges).")
+        case .routingDown: ""
+        case .saveFailed: String(localized: "Non enregistré : le serveur ne répond pas. Nouvel essai automatique.")
+        case .publicEmpty: String(localized: "Une randonnée publique doit garder une trace : ce changement n'est pas enregistré.")
+        case .tooLarge: String(localized: "Cette trace dépasse la taille maximale (500 points de passage, environ 1 000 km). Annulez ou supprimez des points.")
+        case .hikeGone: String(localized: "Cette randonnée n'est plus disponible.")
+        }
+    }
+
+    /// L'app passe en arrière-plan : iOS lui laisse quelques secondes pour finir d'enregistrer.
+    private func saveNow() {
+        let app = UIApplication.shared
+        var id = UIBackgroundTaskIdentifier.invalid
+        let end = { @MainActor @Sendable in
+            guard id != .invalid else { return }
+            app.endBackgroundTask(id)
+            id = .invalid
+        }
+        id = app.beginBackgroundTask(expirationHandler: end)
+        Task {
+            await model.saveNow()
+            end()
+        }
+    }
+
     private var mapButtons: some View {
+        VStack(spacing: 10) {
+            layerButtons
+            if editing == nil { createButton }
+        }
+    }
+
+    private var createButton: some View {
+        Menu {
+            Button("Nouvelle randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath") { isCreationShown = true }
+            Button("Importer un GPX", systemImage: "square.and.arrow.down") { importer.pick() }
+        } label: {
+            Image(systemName: "plus").font(.title2.weight(.semibold)).foregroundStyle(.white).frame(width: 48, height: 48).contentShape(.circle)
+        }
+        .glassEffect(.regular.tint(.accentColor).interactive(), in: .circle)
+        .accessibilityLabel("Créer")
+    }
+
+    private var layerButtons: some View {
         VStack(spacing: 0) {
             Menu {
                 Picker("Fond de carte", selection: Bindable(model).background) {

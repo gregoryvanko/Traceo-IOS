@@ -167,6 +167,18 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - **Reste à vérifier** : exports ZIP, en une seule trace et d'une étape seule, pas essayés à l'écran, tri et filtre des listes, randonnée réelle très longue, `traceo.vanko.be`, vrai iPhone.
 - **À reprendre au lot 8** : sur iPad en portrait, le fond gris de la liste s'arrête sous la barre d'onglets.
 
+### Résultat du lot 4 (24/12/2026)
+
+Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Traceo local et jetable. **Les sentiers venaient d'un BRouter simulé** : le vrai calcul d'itinéraire n'a pas été appelé.
+
+- **Critère atteint, avec cette réserve** : une randonnée de trois jours créée au doigt sur l'iPhone (sentiers, ligne droite, saut, deux bivouacs, une fin d'étape) se relit dans l'application web avec le même tracé, les mêmes étapes et les mêmes chiffres.
+- **Mêmes règles que le web** : 248 modifications au hasard sont jouées par le code JavaScript du web ; le code Swift doit donner la même trace à chaque fois. Ce test est rejoué avec les autres.
+- **Gestes** : toucher la carte ajoute un point, glisser un point le déplace, toucher un point ou un segment ouvre son menu, appui long sur un segment y insère un point. Un réticule permet de viser au centre de la carte.
+- **Vérifié** : annuler, inverser, boucler, « aucun chemin » (pointillés rouges), étapes (renommer, note, supprimer), titre, suppression d'une randonnée, import GPX (deux traces, fichier invalide, étape ajoutée, « Ouvrir avec Traceo » depuis Fichiers), calcul en panne puis « Recalculer », serveur arrêté puis enregistrement à son retour, app quittée juste après un geste, iPad en portrait et en paysage, anglais.
+- **Choix faits** : modifier le titre et la description et supprimer une randonnée sont inclus dans ce lot ; pendant l'édition, le double toucher ne zoome pas (sinon chaque point posé attendrait) et la barre d'onglets est masquée. Créer un bivouac ou un POI par **+** reste au lot 5, publier au lot 6.
+- **Limite connue** : si l'app est fermée de force avant le retour du serveur, la dernière modification est perdue, comme sur le web. À revoir avec le hors ligne (lot 7).
+- **Reste à vérifier** : vrai BRouter et `traceo.vanko.be`, gestes sur un vrai iPhone, « Rétablir » et le refus de déplacer un bivouac partagé à l'écran, trace proche de la limite de 500 points.
+
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.
 
 ### Version 2 : propre à iOS, hors de ce plan

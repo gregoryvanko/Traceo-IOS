@@ -161,6 +161,66 @@ enum MarkerArt {
         }
     }()
 
+    /// Poignée d'un point de passage.
+    static func handle(_ style: HandleAnnotation.Style, isChosen: Bool) -> UIImage {
+        cached("handle-\(style)-\(isChosen)") {
+            let (symbol, color): (String?, UIColor) = switch style {
+            case .start: (nil, .hikeStart)
+            case .plain: (nil, .traceoBlue)
+            case .finish, .loop: (nil, .traceoInk)
+            case .end: ("flag.fill", .traceoInk)
+            case .bivouac: ("tent", .traceoBlue)
+            case .locked: ("tent", .gray)
+            }
+            let size = (symbol == nil ? 20.0 : 28) + (isChosen ? 6 : 0)
+            let box = CGRect(x: 0, y: 0, width: size, height: size)
+            return UIGraphicsImageRenderer(bounds: box.insetBy(dx: -4, dy: -4)).image { context in
+                let disc = UIBezierPath(ovalIn: box.insetBy(dx: 1.5, dy: 1.5))
+                context.cgContext.setShadow(offset: CGSize(width: 0, height: 1), blur: 3, color: UIColor.black.withAlphaComponent(0.4).cgColor)
+                (isChosen ? color : .white).setFill()
+                disc.fill()
+                context.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
+                (isChosen ? UIColor.white : color).setStroke()
+                disc.lineWidth = 3
+                disc.stroke()
+                let ink: UIColor = isChosen ? .white : color
+                if let symbol { draw(symbol, size: 12, color: ink, center: CGPoint(x: box.midX, y: box.midY)) }
+                if style == .start || style == .finish || style == .loop {
+                    // Boucle : mi-verte, mi-noire.
+                    ink.setFill()
+                    UIBezierPath(ovalIn: box.insetBy(dx: size / 3.2, dy: size / 3.2)).fill()
+                    if style == .loop {
+                        UIColor.hikeStart.setFill()
+                        UIBezierPath(arcCenter: CGPoint(x: box.midX, y: box.midY), radius: size / 2 - size / 3.2, startAngle: .pi / 2, endAngle: -.pi / 2, clockwise: true).fill()
+                    }
+                }
+                guard style == .locked else { return }
+                let badge = CGRect(x: size - 12, y: size - 12, width: 15, height: 15)
+                UIColor.white.setFill()
+                UIBezierPath(ovalIn: badge).fill()
+                draw("lock.fill", size: 8, color: .traceoInk, center: CGPoint(x: badge.midX, y: badge.midY))
+            }
+        }
+    }
+
+    static let reticle: UIImage = {
+        let box = CGRect(x: 0, y: 0, width: 56, height: 56)
+        return UIGraphicsImageRenderer(bounds: box).image { _ in
+            for (color, width) in [(UIColor.white, 5.0), (.traceoInk, 2)] {
+                let lines = UIBezierPath()
+                for (dx, dy) in [(1.0, 0.0), (-1, 0), (0, 1), (0, -1)] {
+                    lines.move(to: CGPoint(x: 28 + dx * 6, y: 28 + dy * 6))
+                    lines.addLine(to: CGPoint(x: 28 + dx * 25, y: 28 + dy * 25))
+                }
+                lines.append(UIBezierPath(ovalIn: box.insetBy(dx: 26.5, dy: 26.5)))
+                color.setStroke()
+                lines.lineWidth = width
+                lines.lineCapStyle = .round
+                lines.stroke()
+            }
+        }
+    }()
+
     // MARK: Dessin
 
     private static func cached(_ key: String, _ draw: () -> UIImage) -> UIImage {
