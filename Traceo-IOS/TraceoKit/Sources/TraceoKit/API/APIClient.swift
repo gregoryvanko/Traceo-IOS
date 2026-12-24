@@ -196,6 +196,10 @@ public struct APIClient: Sendable {
         try await (call("PATCH", "hikes/\(id)", body: ["title": title, "description": description]) as HikeAnswer).hike
     }
 
+    public func renameHike(_ id: String, to title: String) async throws -> Hike {
+        try await (call("PATCH", "hikes/\(id)", body: ["title": title]) as HikeAnswer).hike
+    }
+
     /// B-02 : une randonnée publique a toujours une description, qui part avec la publication.
     public func publishHike(_ id: String, description: String) async throws -> Hike {
         try await (call("PATCH", "hikes/\(id)", body: ["visibility": "public", "description": description]) as HikeAnswer).hike
@@ -251,7 +255,7 @@ public struct APIClient: Sendable {
         }
     }
 
-    private func path(_ kind: Place.Kind, _ id: String) -> String { "\(kind == .bivouac ? "bivouacs" : "pois")/\(id)" }
+    func path(_ kind: Place.Kind, _ id: String) -> String { "\(kind == .bivouac ? "bivouacs" : "pois")/\(id)" }
 
     public func openPlace(_ kind: Place.Kind, _ id: String) async throws -> PlaceSheet {
         try await (call("GET", path(kind, id)) as SheetAnswer).sheet
@@ -344,7 +348,7 @@ public struct APIClient: Sendable {
 
     // MARK: Appels
 
-    private func call<Answer: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> Answer {
+    func call<Answer: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> Answer {
         try decode(await send(method, path, query: query, body: body, timeout: timeout))
     }
 
@@ -353,7 +357,7 @@ public struct APIClient: Sendable {
     }
 
     @discardableResult
-    private func send(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> Data {
+    func send(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> Data {
         try await answer(method, path, query: query, body: body, timeout: timeout).0
     }
 

@@ -347,6 +347,9 @@ enum CameraMove {
         }
     }
 
+    /// Randonnée connue par son seul titre.
+    func openHike(_ id: String, title: String) { open(SelectedHike(id: id, title: title, isMine: false, line: []), framed: true) }
+
     func open(_ entry: OfflineLibrary.Entry) {
         open(SelectedHike(id: entry.id, title: entry.pack.title, isMine: hikes.first { $0.id == entry.id }?.isMine ?? false, line: []), framed: true)
     }
@@ -493,6 +496,24 @@ enum CameraMove {
         guard selection?.hikeID == id else { return }
         hike.title = saved.title
         selection = .hike(hike)
+    }
+
+    /// Depuis l'administration : la randonnée peut être ouverte ici.
+    func rename(_ id: String, to title: String) async throws {
+        let saved = try await session.guarded { try await $0.renameHike(id, to: title) }
+        if case .hike(var hike) = selection, hike.id == id {
+            hike.title = saved.title
+            selection = .hike(hike)
+        }
+        published(saved)
+    }
+
+    /// Point changé ou supprimé par l'administration : la carte et la fiche ouverte se relisent.
+    func administered(placeID: String) {
+        if let placeFocus, placeFocus.place.id == placeID { Task { await placeFocus.load() } }
+        // Un bivouac déplacé ou supprimé change les randonnées qui l'utilisent.
+        else if let hike = selection?.hike, hike.focus?.isEditing != true, following == nil { reopen(hike, framed: nil) }
+        reload(after: .zero)
     }
 
     /// B-02 : la trace en attente part d'abord ; en panne, rien n'est publié.

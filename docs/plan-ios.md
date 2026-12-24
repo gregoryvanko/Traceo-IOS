@@ -189,7 +189,7 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - **Photos** : réduites à 2 048 pixels et débarrassées de leurs métadonnées, position comprise, **sur l'appareil** avant l'envoi.
 - **Vérifié aussi** : trois photos au plus, fiche longue, conversion d'un point de la trace en bivouac, randonnée recalculée après le déplacement de son bivouac, serveur qui ne répond pas, rotation de l'iPad pendant un placement, anglais.
 - **Écarts avec le web** : le crayon ouvre un menu au lieu d'un mode de modification ; un déplacement se fait à la croix, pas en glissant le marqueur ; une photo se supprime depuis son affichage en grand ; le commentaire d'une proposition est dans le même formulaire.
-- **Pas encore dans l'app** : l'administrateur traite les demandes sur le web jusqu'au lot 9 ; Favoris, avis, partage et profils sont arrivés au lot 6, la création sans réseau au lot 7.
+- **Arrivés ensuite** : favoris, avis, partage et profils au lot 6, création sans réseau au lot 7, traitement des demandes par l'administrateur au lot 9.
 - **Reste à vérifier** : appareil photo (absent du simulateur), vrai BRouter, `traceo.vanko.be`, vrai iPhone.
 
 ### Résultat du lot 6 (24/12/2026)
@@ -235,6 +235,19 @@ Essayé sur les mêmes simulateurs et le même serveur local.
 - **Clavier** : ⌘N, ⌘1 à ⌘3, ⌘F, ⌘L, Échap et Entrée au placement d'un point.
 - **Confidentialité** : manifeste `PrivacyInfo.xcprivacy` ; message quand les conditions ou la politique de confidentialité changent.
 - **Reste à vérifier** : VoiceOver à l'oreille (les libellés ont été contrôlés dans l'arbre d'accessibilité), raccourcis avec un vrai clavier d'iPad, vrai iPhone, `traceo.vanko.be`.
+
+### Résultat du lot 9 (24/12/2026)
+
+Essayé sur simulateurs iPhone 18 Pro (français) et iPad Pro 11 pouces (anglais, portrait), en mode sombre, avec un serveur Traceo local et jetable.
+
+- **Accès** : entrée « Administration » de l'onglet Compte, pour l'administrateur seulement ; le nombre de demandes en attente est sur l'onglet et dans la liste.
+- **Demandes** : modification acceptée (valeurs actuelle et proposée), déplacement accepté (petite carte et distance), suppression acceptée après confirmation, retrait de photo refusé.
+- **Avis** : liste, avis « caché » d'une randonnée redevenue privée, ouverture sur la carte, suppression.
+- **Utilisateurs** : chiffres du compte sans son adresse e-mail, accès à ses logs et à son profil, suppression après le détail de ce qui part.
+- **Randonnées, bivouacs et POI** : recherche, ouverture sur la carte, renommer, rendre privée, exporter, supprimer. Un bivouac supprimé devient aussitôt une fin d'étape dans la randonnée ouverte.
+- **Logs** : détail, logs plus anciens, filtres par type, utilisateur, adresse IP et dates.
+- **Paramètres** : enregistrés dès qu'ils changent ; une valeur refusée remet l'ancienne, une réduction demande confirmation.
+- **Non essayé à la main** : export GPX depuis l'administration (même feuille que pour ses propres randonnées), acceptation d'un retrait de photo, chargement des logs plus anciens, message d'une demande déjà traitée ailleurs, grands caractères sur ces pages, `traceo.vanko.be`.
 
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.
 

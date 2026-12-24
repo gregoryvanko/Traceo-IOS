@@ -266,6 +266,10 @@ func message(for error: any Error) -> String {
         case "EXPORT_TOO_FREQUENT": return String(localized: "Vous venez de demander un export. Réessayez dans une minute.")
         case "LOGIN_MISMATCH": return String(localized: "Le pseudo tapé n'est pas le vôtre.")
         case "CANNOT_DELETE_ADMIN": return String(localized: "Le compte administrateur ne peut pas être supprimé.")
+        case "REQUEST_NOT_FOUND": return String(localized: "Cette demande n'existe plus (déjà traitée, ou point supprimé).")
+        case "INVALID_LOG_FILTER": return String(localized: "Ces filtres ne sont pas valables.")
+        case "INVALID_SETTINGS", "INVALID_ROUTING_SETTINGS": return String(localized: "Cette valeur est refusée par le serveur.")
+        case "FORBIDDEN": return String(localized: "Réservé à l'administrateur.")
         case "TOO_MANY_REQUESTS": return String(localized: "Trop de demandes en peu de temps. Réessayez dans une minute.")
         default: break
         }

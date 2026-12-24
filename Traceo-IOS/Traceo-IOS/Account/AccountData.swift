@@ -75,7 +75,7 @@ private struct AccountDeletionSheet: View {
                     TextField("Pseudo", text: $login).textInputAutocapitalization(.never).autocorrectionDisabled()
                     Button(role: .destructive) { delete() } label: {
                         HStack {
-                            Label("Supprimer définitivement", systemImage: "trash").tint(.red)
+                            Label { Text("Supprimer définitivement") } icon: { Image(systemName: "trash").foregroundStyle(.red) }
                             if isWorking { Spacer(); ProgressView() }
                         }
                     }

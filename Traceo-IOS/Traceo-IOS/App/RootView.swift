@@ -45,6 +45,8 @@ struct MainTabs: View {
     @State private var map: MapModel
     @State private var importer: GPXImporter
     @State private var records: RecordsModel
+    /// Pour le seul administrateur.
+    @State private var admin: AdminModel?
     @Environment(\.scenePhase) private var phase
     @State private var profiles = ProfileNavigator()
     @State private var isCreationShown = false
@@ -58,6 +60,7 @@ struct MainTabs: View {
         let map = MapModel(session: session, userID: user.id)
         _map = State(initialValue: map)
         _importer = State(initialValue: GPXImporter(session: session, map: map))
+        _admin = State(initialValue: user.isAdmin ? AdminModel(session: session, map: map) : nil)
         let records = RecordsModel(session: session)
         _records = State(initialValue: records)
         // C-21 : sans réseau, l'app s'ouvre sur les randonnées enregistrées.
@@ -74,8 +77,8 @@ struct MainTabs: View {
             Tab("Enregistrements", systemImage: "bookmark", value: .records) {
                 RecordsScreen(model: records, map: map, importer: importer) { section = .map }
             }
-            Tab("Compte", systemImage: "person.crop.circle", value: .account) { AccountScreen(user: user) }
-                .badge(user.needsEmailVerification ? Text(verbatim: "!") : nil)
+            Tab("Compte", systemImage: "person.crop.circle", value: .account) { AccountScreen(user: user, admin: admin) }
+                .badge(badge)
             Tab("Rechercher", systemImage: "magnifyingglass", value: .search, role: .search) {
                 SearchScreen(map: map) { section = .map }
             }
@@ -90,6 +93,10 @@ struct MainTabs: View {
             }
         }
         .modifier(GPXImportPresenter(importer: importer) { section = .map })
+        .task {
+            admin?.showMap = { section = .map }
+            await admin?.loadRequests()
+        }
         .task {
             await map.start()
             if await session.legalTextsChanged() { greeting = .legal } else { offerHelp() }
@@ -118,6 +125,12 @@ struct MainTabs: View {
         } message: {
             Text(session.welcome ?? "")
         }
+    }
+
+    /// Demandes en attente de l'administrateur, ou adresse à vérifier.
+    private var badge: Text? {
+        if let count = admin?.requests?.count, count > 0 { return Text(count.formatted()) }
+        return user.needsEmailVerification ? Text(verbatim: "!") : nil
     }
 
     /// Édition, choix d'un endroit ou suivi : la carte garde l'écran.

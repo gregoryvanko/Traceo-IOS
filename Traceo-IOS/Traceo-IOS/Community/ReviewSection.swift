@@ -158,7 +158,7 @@ struct ReviewSection: View {
     }
 }
 
-private struct Stars: View {
+struct Stars: View {
     let rating: Int
 
     var body: some View {

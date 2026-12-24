@@ -3,6 +3,8 @@ import TraceoKit
 
 struct AccountScreen: View {
     let user: User
+    /// `nil` : pas administrateur.
+    let admin: AdminModel?
     @Environment(Session.self) private var session
     @Environment(\.openURL) private var openURL
     @Environment(ProfileNavigator.self) private var profiles
@@ -27,8 +29,11 @@ struct AccountScreen: View {
                     if let month = summary.flatMap({ Figures.month($0.since) }) { LabeledContent("Inscription", value: month) }
                     Button("Voir mon profil public") { profiles.open(user.login) }
                 }
+                if let admin {
+                    Section { NavigationLink { AdminScreen(model: admin) } label: { Label("Administration", systemImage: "wrench.and.screwdriver") }.badge(admin.requests?.count ?? 0) }
+                }
                 if user.needsEmailVerification { verification }
-                if let summary { figures(summary) } else if let problem {
+                if let summary { AccountFigures(summary: summary, isMine: true) } else if let problem {
                     Section {
                         Label(problem, systemImage: "exclamationmark.triangle")
                         Button("Réessayer") { Task { await load() } }
@@ -104,14 +109,32 @@ struct AccountScreen: View {
         }
     }
 
-    @ViewBuilder private func figures(_ summary: AccountSummary) -> some View {
-        Section("Mes randonnées") {
+    private func load() async {
+        problem = nil
+        await admin?.loadRequests()
+        do {
+            summary = try await session.guarded { try await $0.accountSummary() }
+            try await session.refreshUser() // l'adresse a pu être vérifiée entre-temps
+        } catch is CancellationError {
+        } catch {
+            if summary == nil { problem = message(for: error) }
+        }
+    }
+}
+
+/// Chiffres d'un compte : le mien, ou celui d'un autre pour l'administrateur.
+struct AccountFigures: View {
+    let summary: AccountSummary
+    let isMine: Bool
+
+    var body: some View {
+        Section(isMine ? "Mes randonnées" : "Ses randonnées") {
             LabeledContent("Publiques", value: summary.hikes.public.formatted())
             LabeledContent("Privées", value: summary.hikes.private.formatted())
-            LabeledContent("Distance totale", value: "\((summary.hikes.distance / 1000).formatted(.number.precision(.fractionLength(0...1)))) km")
-            LabeledContent("Dénivelé positif total", value: "\(summary.hikes.ascent.formatted(.number.precision(.fractionLength(0)))) m")
+            LabeledContent("Distance totale", value: Figures.km(summary.hikes.distance))
+            LabeledContent("Dénivelé positif total", value: Figures.meters(summary.hikes.ascent))
         }
-        Section("Mes bivouacs et POI") {
+        Section(isMine ? "Mes bivouacs et POI" : "Ses bivouacs et POI") {
             LabeledContent("Bivouacs", value: summary.bivouacs.formatted())
             LabeledContent("POI", value: summary.pois.formatted())
             if summary.pending > 0 { LabeledContent("Pas encore publics", value: summary.pending.formatted()) }
@@ -119,17 +142,6 @@ struct AccountScreen: View {
         Section("Communauté") {
             LabeledContent("Favoris", value: summary.favorites.formatted())
             LabeledContent("Avis écrits", value: summary.reviews.formatted())
-        }
-    }
-
-    private func load() async {
-        problem = nil
-        do {
-            summary = try await session.guarded { try await $0.accountSummary() }
-            try await session.refreshUser() // l'adresse a pu être vérifiée entre-temps
-        } catch is CancellationError {
-        } catch {
-            if summary == nil { problem = message(for: error) }
         }
     }
 }
