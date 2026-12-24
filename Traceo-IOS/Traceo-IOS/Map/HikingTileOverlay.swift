@@ -13,7 +13,7 @@ nonisolated final class HikingTileOverlay: MKTileOverlay {
         self.onResult = onResult
         super.init(urlTemplate: nil)
         canReplaceMapContent = true
-        tileSize = CGSize(width: TileRenderer.tileSize, height: TileRenderer.tileSize)
+        tileSize = CGSize(width: TileRenderer.mapTileSize, height: TileRenderer.mapTileSize)
         minimumZ = 0
         maximumZ = 20
     }

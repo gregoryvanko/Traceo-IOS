@@ -1,0 +1,150 @@
+import Foundation
+import Observation
+import TraceoKit
+
+/// Serveur choisi et compte connecté.
+@Observable final class Session {
+    enum State: Equatable {
+        case starting
+        /// Un jeton est gardé, mais le serveur ne répond pas.
+        case unreachable
+        case signedOut
+        case signedIn(User)
+    }
+
+    private(set) var state = State.starting
+    private(set) var server: ServerAddress
+    private(set) var api: APIClient
+    /// À montrer une fois sur l'écran de connexion (session expirée).
+    var notice: String?
+    /// À montrer une fois dans l'application (compte créé).
+    var welcome: String?
+
+    @ObservationIgnored private let tokens = TokenStore()
+    @ObservationIgnored private let defaults = UserDefaults.standard
+    private static let serverKey = "server"
+
+    init() {
+        let saved = defaults.string(forKey: Self.serverKey)
+        if saved == nil { tokens.removeAll() }
+        let server = saved.flatMap { try? ServerAddress($0) } ?? .standard
+        self.server = server
+        api = APIClient(server: server, userAgent: Self.userAgent)
+    }
+
+    static let userAgent = "Traceo-iOS/\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0")"
+
+    var user: User? { if case .signedIn(let user) = state { user } else { nil } }
+
+    /// Au lancement et par « Réessayer ».
+    func resume() async {
+        guard let token = tokens.token(for: server) else { return state = .signedOut }
+        state = .starting
+        api = api.with(token: token)
+        do {
+            state = .signedIn(try await api.me())
+        } catch let error as APIError where error.isExpiredSession {
+            expire()
+        } catch {
+            state = .unreachable
+        }
+    }
+
+    /// Reconnaît le serveur avant tout envoi de mot de passe, puis le retient.
+    func use(_ address: ServerAddress) async throws {
+        let client = APIClient(server: address, userAgent: Self.userAgent)
+        _ = try await client.legal()
+        server = address
+        api = client
+        defaults.set(address.url.absoluteString, forKey: Self.serverKey)
+    }
+
+    func logIn(login: String, password: String) async throws {
+        accept(try await api.logIn(login: login, password: password))
+    }
+
+    func signUp(login: String, email: String, password: String, acceptTerms: Bool) async throws {
+        let answer = try await api.signUp(login: login, email: email, password: password, acceptTerms: acceptTerms, language: Language.current)
+        welcome = String(localized: "Compte créé. Un lien de confirmation a été envoyé à votre adresse e-mail.")
+        accept(answer)
+    }
+
+    private func accept(_ answer: SignedIn) {
+        tokens.save(answer.token, for: server)
+        api = api.with(token: answer.token)
+        notice = nil
+        state = .signedIn(answer.user)
+    }
+
+    /// Le jeton est effacé de l'appareil même si le serveur ne répond pas.
+    func logOut() async {
+        let client = api
+        forget()
+        try? await client.logOut()
+    }
+
+    func refreshUser() async throws {
+        let user = try await guarded { try await $0.me() }
+        if self.user != nil { state = .signedIn(user) }
+    }
+
+    /// Appel d'un compte connecté : un jeton refusé ramène à la connexion.
+    func guarded<Answer: Sendable>(_ call: (APIClient) async throws -> Answer) async throws -> Answer {
+        do {
+            return try await call(api)
+        } catch let error as APIError where error.isExpiredSession {
+            if user != nil { expire() }
+            throw error
+        }
+    }
+
+    private func expire() {
+        forget()
+        notice = String(localized: "Votre session a expiré. Reconnectez-vous.")
+    }
+
+    private func forget() {
+        tokens.remove(for: server)
+        api = api.with(token: nil)
+        welcome = nil
+        state = .signedOut
+    }
+}
+
+enum Language {
+    /// Langue affichée par l'app, « fr » ou « en » : e-mails, textes juridiques et noms de la carte la suivent.
+    static var current: String { Bundle.main.preferredLocalizations.first == "en" ? "en" : "fr" }
+}
+
+/// Texte d'une erreur, dans les mêmes mots que l'application web.
+func message(for error: any Error) -> String {
+    switch error {
+    case ServerAddress.Problem.insecure:
+        return String(localized: "Adresse refusée : la connexion doit être sécurisée (https).")
+    case is ServerAddress.Problem:
+        return String(localized: "Adresse de serveur invalide.")
+    case APIError.network:
+        return String(localized: "Le serveur ne répond pas. Vérifiez votre connexion et l'adresse du serveur.")
+    case APIError.notTraceo:
+        return String(localized: "Cette adresse ne répond pas comme un serveur Traceo.")
+    case APIError.server(_, "ACCOUNT_LOCKED", let seconds):
+        let minutes = max(1, Int((Double(seconds ?? 900) / 60).rounded(.up)))
+        return String(localized: "Trop d'échecs de connexion. Réessayez dans \(minutes) min.")
+    case APIError.server(_, let code, _):
+        switch code {
+        case "INVALID_CREDENTIALS": return String(localized: "Pseudo ou mot de passe incorrect.")
+        case "INVALID_LOGIN": return String(localized: "Pseudo invalide : 3 à 30 caractères, lettres, chiffres, _ et -.")
+        case "INVALID_EMAIL": return String(localized: "Adresse e-mail invalide.")
+        case "INVALID_PASSWORD": return String(localized: "Le mot de passe doit contenir au moins 8 caractères.")
+        case "CGU_NOT_ACCEPTED": return String(localized: "Vous devez accepter les conditions générales d'utilisation.")
+        case "LOGIN_TAKEN": return String(localized: "Ce pseudo est déjà pris.")
+        case "EMAIL_RECENTLY_SENT": return String(localized: "Un e-mail vient d'être envoyé. Réessayez dans une minute.")
+        case "ALREADY_VERIFIED": return String(localized: "Votre adresse e-mail est déjà vérifiée.")
+        case "UNAUTHENTICATED": return String(localized: "Votre session a expiré. Reconnectez-vous.")
+        case "TOO_MANY_REQUESTS": return String(localized: "Trop de demandes en peu de temps. Réessayez dans une minute.")
+        default: break
+        }
+    default: break
+    }
+    return String(localized: "Une erreur est survenue. Réessayez dans un instant.")
+}

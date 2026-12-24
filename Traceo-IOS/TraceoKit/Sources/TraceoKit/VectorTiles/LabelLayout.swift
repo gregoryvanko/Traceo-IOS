@@ -28,7 +28,7 @@ struct Label {
 
 enum LabelLayout {
     /// Largeur regardée autour d'une tuile : un nom peut déborder de la tuile voisine, ou en gêner un autre.
-    static let margin: CGFloat = 256
+    static let margin = TileRenderer.tileSize
     private static let markRadius: CGFloat = 5
     private static let lineRepeat: CGFloat = 320
 

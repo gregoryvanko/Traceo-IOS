@@ -11,7 +11,7 @@ public enum VectorTileSourceError: Error {
 public actor VectorTileSource {
     public typealias Fetch = @Sendable (URL) async throws -> (Data, Int)
 
-    private let sourceURL: URL
+    private let sourceURL: @Sendable () async throws -> URL
     private let fetch: Fetch
     private let capacity: Int
     private var template: Task<String, Error>?
@@ -19,14 +19,16 @@ public actor VectorTileSource {
     private var known: [TileID: VectorTile] = [:]
     private var order: [TileID] = [] // la moins récemment utilisée d'abord
 
-    /// - Parameter capacity: nombre de tuiles décodées gardées en mémoire.
-    public init(sourceURL: URL, capacity: Int = 64, fetch: @escaping Fetch) {
+    /// - Parameters:
+    ///   - sourceURL: donne l'adresse de la description ; redemandée après un échec.
+    ///   - capacity: nombre de tuiles décodées gardées en mémoire.
+    public init(sourceURL: @escaping @Sendable () async throws -> URL, capacity: Int = 64, fetch: @escaping Fetch) {
         self.sourceURL = sourceURL
         self.capacity = capacity
         self.fetch = fetch
     }
 
-    public init(sourceURL: URL, session: URLSession) {
+    public init(session: URLSession, sourceURL: @escaping @Sendable () async throws -> URL) {
         self.init(sourceURL: sourceURL) { url in
             let (data, response) = try await session.data(from: url)
             return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
@@ -72,7 +74,7 @@ public actor VectorTileSource {
     private func tileTemplate() async throws -> String {
         if let template { return try await template.value }
         let task = Task { [fetch, sourceURL] in
-            let (data, status) = try await fetch(sourceURL)
+            let (data, status) = try await fetch(sourceURL())
             guard status == 200 else { throw VectorTileSourceError.status(status) }
             struct Description: Decodable { let tiles: [String] }
             guard let address = try? JSONDecoder().decode(Description.self, from: data).tiles.first,

@@ -79,11 +79,11 @@ struct TileRendererTests {
     @Test(arguments: [14, 16, 19]) func `deux tuiles voisines écrivent les mêmes noms sur leur bord commun`(zoom: Int) throws {
         let data = try chamonix()
         let ratio = 1 << (zoom - 14)
-        let edge = CGFloat(east.x * ratio) * 256
+        let edge = CGFloat(east.x * ratio) * TileRenderer.tileSize
         var crossing = 0
         for y in west.y * ratio..<(west.y + 1) * ratio {
             func names(_ x: Int) -> Set<String> {
-                let area = CGRect(x: CGFloat(x) * 256, y: CGFloat(y) * 256, width: 256, height: 256)
+                let area = CGRect(x: CGFloat(x) * TileRenderer.tileSize, y: CGFloat(y) * TileRenderer.tileSize, width: TileRenderer.tileSize, height: TileRenderer.tileSize)
                 let labels = LabelLayout.labels(in: area, zoom: zoom, tiles: data, language: "fr")
                     .filter { $0.box.minX < edge && $0.box.maxX > edge }
                 return Set(labels.map { "\($0.lines.map(\.text)) \($0.anchor)" })
@@ -96,7 +96,7 @@ struct TileRendererTests {
     }
 
     @Test func `aucun nom n'en recouvre un autre`() throws {
-        let area = CGRect(x: CGFloat(west.x) * 256, y: CGFloat(west.y) * 256, width: 256, height: 256)
+        let area = CGRect(x: CGFloat(west.x) * TileRenderer.tileSize, y: CGFloat(west.y) * TileRenderer.tileSize, width: TileRenderer.tileSize, height: TileRenderer.tileSize)
         let labels = LabelLayout.labels(in: area, zoom: 14, tiles: try chamonix(), language: "fr")
         #expect(labels.count > 2)
         for (i, a) in labels.enumerated() {
@@ -128,7 +128,7 @@ struct HikingTileProviderTests {
     /// Vu en mode optimisé seulement (« swift test -c release ») : les données arrivaient vides au dessin.
     @Test func `la tuile téléchargée est bien dessinée, même sans ses voisines`() async throws {
         let data = try fixture(west)
-        let source = VectorTileSource(sourceURL: URL(string: "https://tuiles.test/planet")!) { url in
+        let source = VectorTileSource(sourceURL: { URL(string: "https://tuiles.test/planet")! }) { url in
             switch url.path() {
             case "/planet": (Data(#"{"tiles":["https://tuiles.test/{z}/{x}/{y}"]}"#.utf8), 200)
             case "/\(west.z)/\(west.x)/\(west.y)": (data, 200)
@@ -144,12 +144,13 @@ struct HikingTileProviderTests {
     }
 }
 
+private let planet = URL(string: "https://tuiles.test/planet")!
+
 struct VectorTileSourceTests {
-    private let planet = URL(string: "https://tuiles.test/planet")!
 
     @Test func `l'adresse des tuiles et chaque tuile ne sont lues qu'une fois`() async throws {
         let server = FakeServer()
-        let source = VectorTileSource(sourceURL: planet) { await server.respond($0) }
+        let source = VectorTileSource(sourceURL: { planet }) { await server.respond($0) }
         async let a = source.tile(TileID(z: 14, x: 1, y: 2))
         async let b = source.tile(TileID(z: 14, x: 1, y: 2))
         async let c = source.tile(TileID(z: 14, x: 3, y: 4))
@@ -160,21 +161,21 @@ struct VectorTileSourceTests {
     @Test func `source en panne : erreur, puis nouvel essai`() async throws {
         let server = FakeServer()
         await server.set(status: 503)
-        let source = VectorTileSource(sourceURL: planet) { await server.respond($0) }
+        let source = VectorTileSource(sourceURL: { planet }) { await server.respond($0) }
         await #expect(throws: VectorTileSourceError.self) { try await source.tile(TileID(z: 14, x: 1, y: 2)) }
         await server.set(status: 200)
         _ = try await source.tile(TileID(z: 14, x: 1, y: 2))
     }
 
     @Test func `tuile absente : vide, pas une erreur`() async throws {
-        let source = VectorTileSource(sourceURL: planet) { url in
+        let source = VectorTileSource(sourceURL: { planet }) { url in
             url.lastPathComponent == "planet" ? (Data(#"{"tiles":["https://t.test/{z}/{x}/{y}"]}"#.utf8), 200) : (Data(), 404)
         }
         #expect(try await source.tile(TileID(z: 1, x: 0, y: 0)).layers.isEmpty)
     }
 
     @Test func `description illisible : erreur`() async {
-        let source = VectorTileSource(sourceURL: planet) { _ in (Data(#"{"tiles":["https://t.test/fixe"]}"#.utf8), 200) }
+        let source = VectorTileSource(sourceURL: { planet }) { _ in (Data(#"{"tiles":["https://t.test/fixe"]}"#.utf8), 200) }
         await #expect(throws: VectorTileSourceError.self) { try await source.tile(TileID(z: 1, x: 0, y: 0)) }
     }
 }

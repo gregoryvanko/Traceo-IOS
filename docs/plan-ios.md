@@ -1,6 +1,6 @@
 # Plan de l'application iOS native Traceo
 
-> Statut : **validé par Gregory le 24/12/2026** (MapKit et les choix recommandés aux autres questions). Lot 0 en cours, voir « Résultat de l'essai de carte ».
+> Statut : **validé par Gregory le 24/12/2026** (MapKit et les choix recommandés aux autres questions). Lots 0 et 1 faits sur simulateurs ; restent la connexion à `traceo.vanko.be` avec un vrai compte et l'essai sur un vrai iPhone.
 > Référence fonctionnelle : les specs `docs/` du dépôt Traceo (web). Les identifiants (`A-xx`, `B-xx`, `C-xx`, `COM-xx`, `ADM-xx`) y renvoient.
 > Le dépôt Traceo n'est jamais modifié depuis ce projet : tout besoin côté serveur est listé en section 8.
 
@@ -129,9 +129,20 @@ Chaque lot se termine par une version utilisable, testée sur simulateurs iPhone
 - **Dans l'app, simulateur iPhone 18 Pro (iOS 27.3)** : lisible et net aux zooms 7, 9, 11, 13 à 19 essayés, 60 images par seconde pendant le défilement et le pincement. En défilant vite, une zone nouvelle reste vide environ 0,5 s, le temps de charger ses tuiles.
 - **Piège de MapKit** : les tuiles livrées avant la fin de son premier rendu sont perdues, et la carte garde des trous. Le fond n'est donc ajouté qu'à cet événement (`mapViewDidFinishRenderingMap`) : aucun trou sur 8 lancements, contre des trous à chacun des 5 lancements au zoom 14 sans cette attente. La carte d'Apple peut apparaître environ 0,2 s à l'ouverture.
 - **Écarté** : dessiner nous-mêmes avec `MKOverlayRenderer`. MapKit n'y donne qu'un pixel par point, donc une carte floue.
-- **Simulateur iPad Pro 11 pouces (iOS 27.0)** : aucun trou sur 8 lancements, rotation correcte. **Défaut à corriger** : après un pincement, les noms peuvent rester environ deux fois trop petits.
+- **Simulateur iPad Pro 11 pouces (iOS 27.0)** : aucun trou sur 8 lancements, rotation correcte. Après un pincement, les noms tombaient à la moitié de leur taille : MapKit prend toujours le niveau de tuile supérieur et le réduit. Corrigé en dessinant chaque tuile pour 180 points au lieu de 256 : les noms restent entre 71 et 142 % de la taille voulue.
 - **Reste à vérifier** : vrai iPhone (vitesse, mémoire, batterie), démarrage sans réseau.
 - iOS 26 est le minimum déclaré, mais aucun simulateur iOS 26 n'est installé : seules les versions 27 peuvent être essayées ici.
+
+### Résultat du lot 1 (24/12/2026)
+
+Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Traceo local et jetable :
+
+- **Vérifié** : changement de serveur, inscription, mauvais mot de passe, connexion, mot de passe oublié (e-mail reçu), relance sans se reconnecter, adresse vérifiée prise en compte, déconnexion, onglets, Mon compte, écran de connexion en anglais.
+- **Serveur arrêté** : l'app garde la session et propose de réessayer. **Jeton refusé** (`401`) : retour à la connexion avec un message. La carte n'est donc pas encore accessible sans réseau au lancement : c'est le lot 7.
+- L'adresse du fond « Randonnée » vient maintenant de `GET /api/map`.
+- **Écart avec le web** : la langue se choisit dans les Réglages iOS de l'app, pas dans l'app.
+- « Enregistrements » et « Rechercher » affichent « Bientôt disponible » jusqu'aux lots 3 et 6.
+- **Reste à vérifier** : connexion à `traceo.vanko.be` avec un vrai compte, blocage après 5 échecs (message testé seulement au niveau de l'API).
 
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.
 

@@ -11,16 +11,16 @@ import TraceoKit
 
     @ObservationIgnored let tiles: HikingTileProvider
 
-    init() {
+    init(api: APIClient) {
         let configuration = URLSessionConfiguration.default
         // OpenFreeMap et OSM demandent une application identifiable.
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        configuration.httpAdditionalHeaders = ["User-Agent": "Traceo-iOS/\(version)"]
+        configuration.httpAdditionalHeaders = ["User-Agent": Session.userAgent]
         configuration.urlCache = URLCache(memoryCapacity: 16_000_000, diskCapacity: 200_000_000)
         configuration.timeoutIntervalForRequest = 20
-        // Lot 1 : l'adresse viendra du serveur choisi (GET /api/map).
-        let source = URL(string: "https://tiles.openfreemap.org/planet")!
-        tiles = HikingTileProvider(source: VectorTileSource(sourceURL: source, session: URLSession(configuration: configuration)))
+        // Le serveur choisi donne l'adresse de la source ; les tuiles en viennent directement (C-22).
+        tiles = HikingTileProvider(source: VectorTileSource(session: URLSession(configuration: configuration)) {
+            try await api.vectorTilesURL()
+        })
     }
 
     func backgroundLoaded(_ succeeded: Bool) {

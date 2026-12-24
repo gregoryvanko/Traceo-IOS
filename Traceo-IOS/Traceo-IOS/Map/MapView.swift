@@ -70,8 +70,7 @@ struct MapView: UIViewRepresentable {
 
         private func addBackground(to map: MKMapView) {
             guard tileRenderer == nil else { return }
-            let language = Bundle.main.preferredLocalizations.first == "en" ? "en" : "fr"
-            let overlay = HikingTileOverlay(provider: model.tiles, language: language) { [weak model] succeeded in
+            let overlay = HikingTileOverlay(provider: model.tiles, language: Language.current) { [weak model] succeeded in
                 Task { @MainActor in model?.backgroundLoaded(succeeded) }
             }
             tileRenderer = MKTileOverlayRenderer(tileOverlay: overlay)
@@ -93,7 +92,7 @@ private final class ViewpointMapView: MKMapView {
         super.layoutSubviews()
         guard let viewpoint = pendingViewpoint, bounds.width > 0, bounds.height > 0 else { return }
         pendingViewpoint = nil
-        let scale = MKMapSize.world.width / (TileRenderer.tileSize * pow(2, viewpoint.zoom))
+        let scale = MKMapSize.world.width / (TileRenderer.mapTileSize * pow(2, viewpoint.zoom))
         let size = MKMapSize(width: bounds.width * scale, height: bounds.height * scale)
         let center = MKMapPoint(viewpoint.center)
         setVisibleMapRect(MKMapRect(origin: MKMapPoint(x: center.x - size.width / 2, y: center.y - size.height / 2), size: size), animated: false)

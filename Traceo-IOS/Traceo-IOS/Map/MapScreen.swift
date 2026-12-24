@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Lot 0 : la carte seule, avec le fond « Randonnée ».
+/// La carte, avec le fond « Randonnée ».
 struct MapScreen: View {
-    @State private var model = MapModel()
+    let model: MapModel
 
     var body: some View {
         MapView(model: model)
@@ -35,8 +35,4 @@ struct MapScreen: View {
                     .padding(.bottom, 24) // laisse visible le lien « Mentions légales » de MapKit
             }
     }
-}
-
-#Preview {
-    MapScreen()
 }

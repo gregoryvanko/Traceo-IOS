@@ -3,8 +3,12 @@ import Foundation
 
 /// Dessine une tuile du fond « Randonnée » avec Core Graphics.
 public enum TileRenderer {
-    /// Côté d'une tuile à l'écran, en points.
-    public static let tileSize: CGFloat = 256
+    /// Côté d'une tuile pour la carte, en points : le zoom de MapKit s'y rapporte.
+    public static let mapTileSize: CGFloat = 256
+    /// Côté d'une tuile dans le repère du dessin. MapKit prend toujours le niveau supérieur, donc affiche une
+    /// tuile entre 50 et 100 % de `mapTileSize`. Dessinée pour 180 points (256 / √2), ses noms et ses traits
+    /// restent entre 71 et 142 % de la taille voulue, au lieu de tomber à la moitié.
+    static let tileSize: CGFloat = 180
     /// Dernier zoom des données : au-delà, elles sont agrandies en restant nettes.
     public static let maxDataZoom = 14
 
@@ -24,9 +28,10 @@ public enum TileRenderer {
 
     /// - Parameters:
     ///   - data: tuiles de `dataTiles(for:)` ; celles qui manquent sont laissées vides.
-    ///   - scale: pixels par point de l'écran.
+    ///   - scale: pixels par point de l'écran, pour une tuile de `mapTileSize`.
     public static func image(for tile: TileID, data: [TileID: VectorTile], scale: CGFloat, language: String) -> CGImage? {
-        let pixels = Int(tileSize * scale)
+        let pixels = Int(mapTileSize * scale)
+        let scale = CGFloat(pixels) / tileSize
         guard let space = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
             data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0, space: space,
             bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
