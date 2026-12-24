@@ -141,6 +141,8 @@ func message(for error: any Error) -> String {
         case "EMAIL_RECENTLY_SENT": return String(localized: "Un e-mail vient d'être envoyé. Réessayez dans une minute.")
         case "ALREADY_VERIFIED": return String(localized: "Votre adresse e-mail est déjà vérifiée.")
         case "UNAUTHENTICATED": return String(localized: "Votre session a expiré. Reconnectez-vous.")
+        case "GEOCODING_QUOTA": return String(localized: "La recherche de lieux a atteint sa limite pour aujourd'hui. La carte reste utilisable.")
+        case "GEOCODING_UNAVAILABLE": return String(localized: "La recherche de lieux est momentanément indisponible. La carte reste utilisable.")
         case "TOO_MANY_REQUESTS": return String(localized: "Trop de demandes en peu de temps. Réessayez dans une minute.")
         default: break
         }

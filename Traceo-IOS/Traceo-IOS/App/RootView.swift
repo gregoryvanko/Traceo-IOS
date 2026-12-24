@@ -11,7 +11,7 @@ struct RootView: View {
             case .signedOut: AuthScreen()
             case .unreachable: UnreachableScreen()
             // Un autre compte repart d'écrans neufs.
-            case .signedIn(let user): MainTabs(user: user, api: session.api).id(user.id)
+            case .signedIn(let user): MainTabs(user: user, session: session).id(user.id)
             }
         }
         .environment(session)
@@ -42,9 +42,9 @@ struct MainTabs: View {
     @State private var section = Section.map
     @State private var map: MapModel
 
-    init(user: User, api: APIClient) {
+    init(user: User, session: Session) {
         self.user = user
-        _map = State(initialValue: MapModel(api: api))
+        _map = State(initialValue: MapModel(session: session, userID: user.id))
     }
 
     var body: some View {

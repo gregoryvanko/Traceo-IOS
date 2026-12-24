@@ -144,6 +144,18 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - « Enregistrements » et « Rechercher » affichent « Bientôt disponible » jusqu'aux lots 3 et 6.
 - **Reste à vérifier** : connexion à `traceo.vanko.be` avec un vrai compte, blocage après 5 échecs (message testé seulement au niveau de l'API).
 
+### Résultat du lot 2 (24/12/2026)
+
+Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Traceo local et jetable et des données d'essai :
+
+- **Vérifié** : les quatre fonds et leurs attributions, icônes et groupes communs, éventail, zoom sur un groupe de plus de 10, traces à partir du zoom 12 (départ, arrivée, boucle, saut en pointillé sur la trace choisie), choix depuis la carte et depuis la liste, filtres (dont un minimum supérieur au maximum), position accordée puis refusée, recherche de lieu (liste, résultat unique, aucun, limite atteinte ; réponses simulées), vue, fond et filtres gardés à la relance, anglais, iPad en portrait et en paysage.
+- **Contenu privé d'un autre compte** : absent de la carte et de la liste.
+- **Serveur arrêté** : la carte garde ses points, la liste prévient et propose de réessayer.
+- **Fonds en images** (OSM, OpenTopoMap, Esri) : tuiles affichées sur 360 points au lieu de 256, pour que les noms restent lisibles. En échange, la carte montre un peu moins de détails au même zoom et l'image est un peu moins nette. Au-delà du dernier zoom servi, la tuile est agrandie.
+- **Écarts avec le web** : ni bouton de zoom ni plein écran (pincement, carte déjà en plein écran) ; toucher une randonnée ou un point montre un résumé, les fiches arrivent aux lots 3 et 5 ; le bouton « + » arrive aux lots 4 et 5.
+- **Pas de `NavigationStack` dans un panneau posé sur la carte de l'iPad** : elle fait remonter l'écran sous la barre d'onglets.
+- **Reste à vérifier** : comparaison côte à côte avec le web sur `traceo.vanko.be`, vraie recherche de lieu, vrai iPhone (GPS, fluidité).
+
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.
 
 ### Version 2 : propre à iOS, hors de ce plan

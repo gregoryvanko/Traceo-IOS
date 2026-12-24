@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traceo shows your location on the map. It is neither sent nor stored."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traceo montre votre position sur la carte. Elle n'est ni envoyée ni enregistrée."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

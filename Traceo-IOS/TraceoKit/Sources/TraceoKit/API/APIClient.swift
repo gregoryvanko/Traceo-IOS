@@ -87,16 +87,57 @@ public struct APIClient: Sendable {
         return url
     }
 
+    /// Randonnées de la zone : leurs traces, ou seulement leurs départs.
+    public func hikes(in area: BoundingBox, ranges: [String: String] = [:], startsOnly: Bool) async throws -> AreaContent<MapHike> {
+        struct Answer: Decodable { let hikes: [MapHike]; let truncated: Bool }
+        var query = ranges.merging(["bbox": area.parameter]) { $1 }
+        if startsOnly { query["markers"] = "1" }
+        let answer: Answer = try await call("GET", "hikes", query: query)
+        return AreaContent(items: answer.hikes, isTruncated: answer.truncated)
+    }
+
+    /// Bivouacs et POI de la zone, les derniers modifiés d'abord.
+    public func places(in area: BoundingBox) async throws -> AreaContent<Place> {
+        struct Bivouacs: Decodable { let bivouacs: [Place]; let truncated: Bool }
+        struct Pois: Decodable { let pois: [Place]; let truncated: Bool }
+        async let first: Bivouacs = call("GET", "bivouacs", query: ["bbox": area.parameter])
+        async let second: Pois = call("GET", "pois", query: ["bbox": area.parameter])
+        let (bivouacs, pois) = try await (first, second)
+        return AreaContent(items: (bivouacs.bivouacs + pois.pois).sorted { $0.updatedAt > $1.updatedAt }, isTruncated: bivouacs.truncated || pois.truncated)
+    }
+
+    public func track(ofHike id: String) async throws -> HikeTrack {
+        struct Answer: Decodable { let hike: HikeTrack }
+        return try await (call("GET", "hikes/\(id)") as Answer).hike
+    }
+
+    /// Lieux portant ce nom, les plus proches de `center` d'abord (A-06).
+    public func findPlaces(_ text: String, near center: Coordinate, language: String) async throws -> [FoundPlace] {
+        struct Answer: Decodable { let places: [FoundPlace] }
+        let locale = Locale(identifier: "en_US_POSIX")
+        return try await (call("GET", "geocode", query: [
+            "q": text, "lang": language,
+            "lat": String(format: "%.4f", locale: locale, center.latitude), "lon": String(format: "%.4f", locale: locale, center.longitude),
+        ]) as Answer).places
+    }
+
     // MARK: Appels
 
-    private func call<Answer: Decodable>(_ method: String, _ path: String, body: (any Encodable & Sendable)? = nil) async throws -> Answer {
-        let data = try await send(method, path, body: body)
+    private func call<Answer: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> Answer {
+        let data = try await send(method, path, query: query, body: body)
         do { return try JSONDecoder().decode(Answer.self, from: data) } catch { throw APIError.notTraceo }
     }
 
     @discardableResult
-    private func send(_ method: String, _ path: String, body: (any Encodable & Sendable)? = nil) async throws -> Data {
-        var request = URLRequest(url: server.url.appending(path: "api/\(path)"))
+    private func send(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> Data {
+        var url = server.url.appending(path: "api/\(path)")
+        if !query.isEmpty {
+            // « + » voudrait dire « espace » pour le serveur : il est encodé aussi.
+            let allowed = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "+&=;"))
+            url.append(percentEncodedQuery: query.sorted { $0.key < $1.key }
+                .map { "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")" }.joined(separator: "&"))
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
@@ -133,5 +174,13 @@ private final class SameOriginRedirects: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest) async -> URLRequest? {
         let (from, to) = (task.originalRequest?.url, request.url)
         return from?.scheme == to?.scheme && from?.host() == to?.host() && from?.port == to?.port ? request : nil
+    }
+}
+
+private extension URL {
+    mutating func append(percentEncodedQuery query: String) {
+        guard var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) else { return }
+        parts.percentEncodedQuery = query
+        if let url = parts.url { self = url }
     }
 }

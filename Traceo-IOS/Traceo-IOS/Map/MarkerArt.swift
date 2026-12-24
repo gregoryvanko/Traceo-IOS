@@ -1,0 +1,217 @@
+import SwiftUI
+import TraceoKit
+import UIKit
+
+/// Une icône de la carte : départ d'une randonnée, bivouac ou POI.
+enum MarkerItem: Equatable {
+    case hike(MapHike)
+    case place(Place)
+
+    /// Sortes comptées dans un groupe, dans l'ordre d'affichage.
+    enum Sort: CaseIterable { case hike, bivouac, poi }
+
+    var id: String {
+        switch self {
+        case .hike(let hike): "h\(hike.id)"
+        case .place(let place): "p\(place.id)"
+        }
+    }
+    var coordinate: Coordinate {
+        switch self {
+        case .hike(let hike): hike.start
+        case .place(let place): place.coordinate
+        }
+    }
+    var sort: Sort {
+        switch self {
+        case .hike: .hike
+        case .place(let place): place.kind == .bivouac ? .bivouac : .poi
+        }
+    }
+    var title: String {
+        switch self {
+        case .hike(let hike): hike.title
+        case .place(let place): place.displayName
+        }
+    }
+}
+
+extension Place.Kind {
+    var symbol: String {
+        switch self {
+        case .bivouac: "tent"
+        case .water: "drop"
+        case .viewpoint: "eye"
+        case .danger: "exclamationmark.triangle"
+        }
+    }
+    var color: UIColor {
+        switch self {
+        case .bivouac: .traceoBlue
+        case .water: UIColor(hex: 0x0288D1)
+        case .viewpoint: .traceoInk
+        case .danger: UIColor(hex: 0xE65100)
+        }
+    }
+    var label: String {
+        switch self {
+        case .bivouac: String(localized: "Bivouac")
+        case .water: String(localized: "Point d'eau")
+        case .viewpoint: String(localized: "Point de vue")
+        case .danger: String(localized: "Danger")
+        }
+    }
+}
+
+extension Place { var displayName: String { name.isEmpty ? kind.label : name } }
+
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+    static let traceoBlue = UIColor(hex: 0x1A56DB)
+    static let traceoInk = UIColor(hex: 0x111111)
+    static let hikeMine = UIColor(hex: 0x9333EA)
+    static let hikeOther = UIColor(hex: 0x48627D)
+    static let hikeStart = UIColor(hex: 0x2E7D32)
+}
+
+/// Dessin des icônes, avec les couleurs de l'application web : la carte reste claire en mode sombre.
+enum MarkerArt {
+    static let hikeSymbol = "point.bottomleft.forward.to.point.topright.scurvepath"
+    static let side = 34.0
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func size(of members: [MarkerItem]) -> CGSize {
+        members.count == 1 ? CGSize(width: side, height: side) : groupSize(counts(of: members))
+    }
+
+    static func image(for members: [MarkerItem], isSelected: Bool = false, isFanned: Bool = false) -> UIImage {
+        guard let first = members.first, members.count == 1 else { return groupImage(counts(of: members)) }
+        switch first {
+        case .hike(let hike):
+            // Dans un éventail, les couleurs sont celles de la pastille du groupe.
+            let color: UIColor = hike.isMine || isFanned ? .hikeMine : .hikeOther
+            return cached("hike-\(color == .hikeMine)") { disc(symbol: hikeSymbol, fill: color, ink: .white, ring: .white, isPending: false) }
+        case .place(let place):
+            let color: UIColor = isFanned && place.kind != .bivouac ? .traceoInk : place.kind.color
+            return cached("\(place.kind)-\(isFanned)-\(isSelected)-\(place.isPending)") {
+                disc(symbol: place.kind.symbol, fill: isSelected ? color : .white, ink: isSelected ? .white : color, ring: isSelected ? .white : color, isPending: place.isPending)
+            }
+        }
+    }
+
+    enum End: String { case start, finish, loop }
+
+    /// Départ vert, arrivée noire, ou une pastille mi-verte mi-noire pour une boucle.
+    static func image(for end: End) -> UIImage {
+        cached("end-\(end)") {
+            let box = CGRect(x: 0, y: 0, width: 14, height: 14)
+            return UIGraphicsImageRenderer(bounds: box).image { context in
+                UIColor.white.setFill()
+                UIBezierPath(ovalIn: box).fill()
+                UIBezierPath(ovalIn: box.insetBy(dx: 2, dy: 2)).addClip()
+                (end == .finish ? UIColor.traceoInk : .hikeStart).setFill()
+                context.fill(box)
+                if end == .loop {
+                    UIColor.traceoInk.setFill()
+                    context.fill(CGRect(x: 7, y: 0, width: 7, height: 14))
+                }
+            }
+        }
+    }
+
+    /// Lieu trouvé par la recherche.
+    static let foundPlace: UIImage = {
+        let box = CGRect(x: 0, y: 0, width: 20, height: 20)
+        return UIGraphicsImageRenderer(bounds: box).image { _ in
+            let ring = UIBezierPath(ovalIn: box.insetBy(dx: 2, dy: 2))
+            UIColor.white.setFill()
+            ring.fill()
+            UIColor(hex: 0xD81B60).setStroke()
+            ring.lineWidth = 4
+            ring.stroke()
+        }
+    }()
+
+    // MARK: Dessin
+
+    private static func cached(_ key: String, _ draw: () -> UIImage) -> UIImage {
+        if let image = cache.object(forKey: key as NSString) { return image }
+        let image = draw()
+        cache.setObject(image, forKey: key as NSString)
+        return image
+    }
+
+    private static func disc(symbol: String, fill: UIColor, ink: UIColor, ring: UIColor, isPending: Bool) -> UIImage {
+        let box = CGRect(x: 0, y: 0, width: side, height: side)
+        return UIGraphicsImageRenderer(bounds: box.insetBy(dx: -4, dy: -4)).image { context in
+            let circle = UIBezierPath(ovalIn: box.insetBy(dx: 1, dy: 1))
+            context.cgContext.setShadow(offset: CGSize(width: 0, height: 1), blur: 3, color: UIColor.black.withAlphaComponent(0.35).cgColor)
+            fill.setFill()
+            circle.fill()
+            context.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
+            ring.setStroke()
+            circle.lineWidth = 2
+            circle.stroke()
+            draw(symbol, size: 15, color: ink, center: CGPoint(x: box.midX, y: box.midY))
+            guard isPending else { return }
+            // Sablier d'un point pas encore public.
+            let badge = CGRect(x: side - 13, y: side - 13, width: 16, height: 16)
+            UIColor.white.setFill()
+            UIBezierPath(ovalIn: badge).fill()
+            UIColor.black.withAlphaComponent(0.35).setStroke()
+            UIBezierPath(ovalIn: badge.insetBy(dx: 0.5, dy: 0.5)).stroke()
+            draw("hourglass", size: 9, color: .traceoInk, center: CGPoint(x: badge.midX, y: badge.midY))
+        }
+    }
+
+    private static func draw(_ symbol: String, size: Double, color: UIColor, center: CGPoint) {
+        let configuration = UIImage.SymbolConfiguration(pointSize: size, weight: .semibold)
+        guard let image = UIImage(systemName: symbol, withConfiguration: configuration)?.withTintColor(color, renderingMode: .alwaysOriginal) else { return }
+        image.draw(in: CGRect(x: center.x - image.size.width / 2, y: center.y - image.size.height / 2, width: image.size.width, height: image.size.height))
+    }
+
+    // MARK: Groupe : une pastille, une ligne par sorte présente
+
+    private static let font = UIFont.monospacedDigitSystemFont(ofSize: 14, weight: .bold)
+    private static let lineHeight = 18.0
+
+    private static func counts(of members: [MarkerItem]) -> [(sort: MarkerItem.Sort, count: Int)] {
+        MarkerItem.Sort.allCases.map { sort in (sort, members.count { $0.sort == sort }) }.filter { $0.1 > 0 }
+    }
+
+    private static func groupSize(_ counts: [(sort: MarkerItem.Sort, count: Int)]) -> CGSize {
+        let digits = counts.map { String($0.count).count }.max() ?? 1
+        return CGSize(width: 42 + 9 * Double(digits), height: max(side, 10 + lineHeight * Double(counts.count)))
+    }
+
+    private static func groupImage(_ counts: [(sort: MarkerItem.Sort, count: Int)]) -> UIImage {
+        cached("group-\(counts.map { "\($0.sort)\($0.count)" })") {
+            let box = CGRect(origin: .zero, size: groupSize(counts))
+            return UIGraphicsImageRenderer(bounds: box.insetBy(dx: -4, dy: -4)).image { context in
+                let pill = UIBezierPath(roundedRect: box.insetBy(dx: 1, dy: 1), cornerRadius: 15)
+                context.cgContext.setShadow(offset: CGSize(width: 0, height: 1), blur: 3, color: UIColor.black.withAlphaComponent(0.35).cgColor)
+                UIColor.white.setFill()
+                pill.fill()
+                context.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
+                UIColor.traceoInk.setStroke()
+                pill.lineWidth = 2
+                pill.stroke()
+                var y = box.midY - lineHeight * Double(counts.count - 1) / 2
+                for (sort, count) in counts {
+                    let (symbol, color): (String, UIColor) = switch sort {
+                    case .hike: (hikeSymbol, .hikeMine)
+                    case .bivouac: (Place.Kind.bivouac.symbol, .traceoBlue)
+                    case .poi: ("mappin", .traceoInk)
+                    }
+                    let text = NSAttributedString(string: String(count), attributes: [.font: font, .foregroundColor: color])
+                    let width = text.size()
+                    text.draw(at: CGPoint(x: box.maxX - 29 - width.width, y: y - width.height / 2))
+                    draw(symbol, size: 12, color: color, center: CGPoint(x: box.maxX - 18, y: y))
+                    y += lineHeight
+                }
+            }
+        }
+    }
+}

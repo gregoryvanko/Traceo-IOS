@@ -10,6 +10,18 @@ struct MapViewpoint {
     /// Au tout premier lancement, la Belgique (A-07).
     static let belgium = MapViewpoint(center: .init(latitude: 50.6, longitude: 4.6), zoom: 7)
 
+    /// La dernière vue, gardée d'un lancement à l'autre.
+    static var saved: MapViewpoint? {
+        get {
+            guard let parts = UserDefaults.standard.array(forKey: "map.view") as? [Double], parts.count == 3,
+                  abs(parts[0]) <= 90, abs(parts[1]) <= 180, (0...20).contains(parts[2]) else { return nil }
+            return MapViewpoint(center: .init(latitude: parts[0], longitude: parts[1]), zoom: parts[2])
+        }
+        set {
+            if let newValue { UserDefaults.standard.set([newValue.center.latitude, newValue.center.longitude, newValue.zoom], forKey: "map.view") }
+        }
+    }
+
     #if DEBUG
     /// Pour les captures : lancer l'app avec « -viewpoint 45.92,6.87,14 ».
     static var launch: MapViewpoint? {
@@ -29,58 +41,373 @@ struct MapView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> MKMapView {
         let map = ViewpointMapView()
-        map.pendingViewpoint = .launch ?? .belgium
-        map.delegate = context.coordinator
+        map.pendingViewpoint = .launch ?? .saved ?? .belgium
         // Les noms sont écrits dans les tuiles : la carte reste au nord et à plat, comme sur le web.
         map.isRotateEnabled = false
         map.isPitchEnabled = false
         map.showsCompass = false
         map.pointOfInterestFilter = .excludingAll
-        map.overrideUserInterfaceStyle = .light // le fond « Randonnée » est clair
+        map.overrideUserInterfaceStyle = .light // les fonds sont clairs
         map.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 200)
-        context.coordinator.addBackgroundIfNeverRendered(to: map)
+        context.coordinator.attach(to: map)
         return map
     }
 
-    func updateUIView(_ map: MKMapView, context: Context) {
-        if context.coordinator.reloads != model.reloads {
-            context.coordinator.reloads = model.reloads
-            context.coordinator.tileRenderer?.reloadData()
-        }
-    }
+    func updateUIView(_ map: MKMapView, context: Context) { context.coordinator.update() }
 
-    final class Coordinator: NSObject, MKMapViewDelegate {
-        var reloads = 0
-        private(set) var tileRenderer: MKTileOverlayRenderer?
+    final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         private let model: MapModel
+        private var map: MKMapView!
+        private var markers: MarkerLayer!
+
+        private var hasRendered = false
+        private var background: MapBackground?
+        private var reloads = 0
+        private var backgroundRenderer: MKTileOverlayRenderer?
+
+        private var traces: [String: Trace] = [:]
+        private var selection: MapSelection?
+        private var selectionOverlays: [MKOverlay] = []
+        private var selectionDots: [DotAnnotation] = []
+        private var foundPlace: FoundPlace?
+        private var foundDot: DotAnnotation?
+
+        private var cameraID = 0
+        private var isAwaitingUser = false
+        private var isMovedByUser = false
+
+        private struct Trace {
+            let hike: MapHike
+            let line: MKPolyline
+            let points: [MKMapPoint]
+            let dots: [DotAnnotation]
+        }
 
         init(model: MapModel) { self.model = model }
 
-        // Le fond n'est ajouté qu'après le premier rendu de MapKit : les tuiles livrées plus tôt sont
-        // perdues, et la carte garde des trous (mesuré au lot 0, iOS 27.3).
-        func mapViewDidFinishRenderingMap(_ mapView: MKMapView, fullyRendered: Bool) { addBackground(to: mapView) }
-
-        /// Secours si MapKit n'annonce jamais ce rendu, sans réseau par exemple.
-        func addBackgroundIfNeverRendered(to map: MKMapView) {
-            Task { [weak self, weak map] in
+        func attach(to map: MKMapView) {
+            self.map = map
+            markers = MarkerLayer(map: map)
+            map.delegate = self
+            let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
+            tap.delegate = self
+            map.addGestureRecognizer(tap)
+            // Secours si MapKit n'annonce jamais son premier rendu, sans réseau par exemple.
+            Task { [weak self] in
                 try? await Task.sleep(for: .seconds(2))
-                if let map { self?.addBackground(to: map) }
+                self?.firstRenderDone()
             }
         }
 
-        private func addBackground(to map: MKMapView) {
-            guard tileRenderer == nil else { return }
-            let overlay = HikingTileOverlay(provider: model.tiles, language: Language.current) { [weak model] succeeded in
-                Task { @MainActor in model?.backgroundLoaded(succeeded) }
+        func update() {
+            showBackground(model.background, reloads: model.reloads)
+            showTraces(model.showsTraces ? model.shownHikes : [], selectedID: model.selection?.hikeID)
+            showSelection(model.selection)
+            showFoundPlace(model.foundPlace)
+            let icons = model.showsTraces ? [] : model.shownHikes.filter { $0.id != model.selection?.hikeID }.map(MarkerItem.hike)
+            let places = model.shownPlaces.filter { $0.id != model.selection?.placeID }.map(MarkerItem.place)
+            markers.show(icons + places, selected: { if case .place(let place) = $0 { place } else { nil } }(model.selection))
+            if map.showsUserLocation != model.showsUser { map.showsUserLocation = model.showsUser }
+            if let camera = model.camera, camera.id != cameraID, map.bounds.width > 0 {
+                cameraID = camera.id
+                perform(camera.move)
             }
-            tileRenderer = MKTileOverlayRenderer(tileOverlay: overlay)
-            map.addOverlay(overlay, level: .aboveLabels)
+        }
+
+        // MARK: Fond
+
+        // Le fond n'est ajouté qu'après le premier rendu de MapKit : les tuiles livrées plus tôt sont
+        // perdues, et la carte garde des trous (mesuré au lot 0, iOS 27.3).
+        func mapViewDidFinishRenderingMap(_ mapView: MKMapView, fullyRendered: Bool) { firstRenderDone() }
+
+        private func firstRenderDone() {
+            guard !hasRendered else { return }
+            hasRendered = true
+            showBackground(model.background, reloads: model.reloads)
+        }
+
+        private func showBackground(_ wanted: MapBackground, reloads: Int) {
+            guard hasRendered else { return }
+            if background == wanted {
+                if self.reloads != reloads { backgroundRenderer?.reloadData() }
+                self.reloads = reloads
+                return
+            }
+            let former = backgroundRenderer?.overlay
+            background = wanted
+            self.reloads = reloads
+            let onResult: @Sendable (Bool) -> Void = { [weak model] succeeded in
+                Task { @MainActor in if model?.background == wanted { model?.backgroundLoaded(succeeded) } }
+            }
+            let overlay: MKTileOverlay = if let raster = wanted.raster {
+                RasterTileOverlay(provider: model.rasterTiles, source: raster, onResult: onResult)
+            } else {
+                HikingTileOverlay(provider: model.tiles, language: Language.current, onResult: onResult)
+            }
+            backgroundRenderer = MKTileOverlayRenderer(tileOverlay: overlay)
+            map.insertOverlay(overlay, at: 0, level: .aboveLabels)
+            if let former { map.removeOverlay(former) }
+        }
+
+        // MARK: Traces
+
+        private func showTraces(_ hikes: [MapHike], selectedID: String?) {
+            let wanted = Dictionary(hikes.filter { $0.id != selectedID }.map { ($0.id, $0) }) { first, _ in first }
+            for (id, trace) in traces where wanted[id] != trace.hike {
+                map.removeOverlay(trace.line)
+                map.removeAnnotations(trace.dots)
+                traces[id] = nil
+            }
+            for hike in hikes where wanted[hike.id] != nil && traces[hike.id] == nil {
+                let points = hike.line.map { MKMapPoint($0.location) }
+                let trace = Trace(hike: hike, line: MKPolyline(points: points, count: points.count), points: points, dots: dots(from: hike.line))
+                traces[hike.id] = trace
+                // Sous la trace choisie.
+                if let top = selectionOverlays.first { map.insertOverlay(trace.line, below: top) } else { map.addOverlay(trace.line, level: .aboveLabels) }
+                map.addAnnotations(trace.dots)
+            }
+        }
+
+        private func dots(from line: [Coordinate]) -> [DotAnnotation] {
+            guard let start = line.first, let finish = line.last else { return [] }
+            if start.distance(to: finish) < MapHike.samePlaceMeters { return [DotAnnotation(MarkerArt.image(for: .loop), at: start.location)] }
+            return [DotAnnotation(MarkerArt.image(for: .finish), at: finish.location), DotAnnotation(MarkerArt.image(for: .start), at: start.location)]
+        }
+
+        private func showSelection(_ wanted: MapSelection?) {
+            guard wanted != selection else { return }
+            selection = wanted
+            map.removeOverlays(selectionOverlays)
+            map.removeAnnotations(selectionDots)
+            (selectionOverlays, selectionDots) = ([], [])
+            guard case .hike(let hike, let track) = wanted else { return }
+            let lines = track.map { $0.segments.filter { !$0.isJump }.map(\.coordinates) } ?? [hike.line]
+            let jumps = track?.segments.filter(\.isJump).map(\.coordinates) ?? []
+            for (group, isDashed) in [(lines, false), (jumps, true)] {
+                let parts = group.filter { $0.count > 1 }.map { line in
+                    MKPolyline(coordinates: line.map(\.location), count: line.count)
+                }
+                guard !parts.isEmpty else { continue }
+                let overlay = SelectedTrace(parts)
+                overlay.isDashed = isDashed
+                selectionOverlays.append(overlay)
+            }
+            selectionDots = dots(from: track?.points ?? hike.line)
+            map.addOverlays(selectionOverlays, level: .aboveLabels)
+            map.addAnnotations(selectionDots)
+        }
+
+        private func showFoundPlace(_ wanted: FoundPlace?) {
+            guard wanted != foundPlace else { return }
+            foundPlace = wanted
+            if let foundDot { map.removeAnnotation(foundDot) }
+            foundDot = wanted.map { DotAnnotation(MarkerArt.foundPlace, at: $0.coordinate.location, isAbove: true) }
+            if let foundDot { map.addAnnotation(foundDot) }
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
-            if let tileRenderer, tileRenderer.overlay === overlay { return tileRenderer }
-            return MKOverlayRenderer(overlay: overlay)
+            if let backgroundRenderer, backgroundRenderer.overlay === overlay { return backgroundRenderer }
+            switch overlay {
+            case let trace as SelectedTrace:
+                let renderer = MKMultiPolylineRenderer(multiPolyline: trace)
+                renderer.strokeColor = .traceoBlue
+                renderer.lineWidth = 5
+                renderer.lineCap = .round
+                renderer.lineJoin = .round
+                if trace.isDashed { renderer.lineDashPattern = [2, 9] }
+                return renderer
+            case let leg as FanLeg:
+                let renderer = MKPolylineRenderer(polyline: leg)
+                renderer.strokeColor = .traceoInk.withAlphaComponent(0.5)
+                renderer.lineWidth = 2
+                return renderer
+            case let line as MKPolyline:
+                let isMine = traces.values.first { $0.line === line }?.hike.isMine ?? true
+                let renderer = MKPolylineRenderer(polyline: line)
+                renderer.strokeColor = (isMine ? UIColor.hikeMine : .hikeOther).withAlphaComponent(0.85)
+                renderer.lineWidth = 4
+                renderer.lineCap = .round
+                renderer.lineJoin = .round
+                return renderer
+            default: return MKOverlayRenderer(overlay: overlay)
+            }
         }
+
+        // MARK: Icônes
+
+        func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+            switch annotation {
+            case let marker as MarkerAnnotation:
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: "marker") ?? MarkerView(annotation: marker, reuseIdentifier: "marker")
+                view.annotation = marker
+                view.image = MarkerArt.image(for: marker.members, isSelected: marker.isSelected, isFanned: marker.isFanned)
+                view.displayPriority = .required
+                view.zPriority = marker.isFanned || marker.isSelected ? .max : .defaultUnselected
+                markers.style(view, for: marker)
+                return view
+            case let dot as DotAnnotation:
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: "dot") ?? MKAnnotationView(annotation: dot, reuseIdentifier: "dot")
+                view.annotation = dot
+                view.image = dot.image
+                view.isEnabled = false
+                view.isUserInteractionEnabled = false
+                view.isAccessibilityElement = false
+                view.displayPriority = .required
+                view.zPriority = dot.isAbove ? .max : .min
+                return view
+            default: return nil
+            }
+        }
+
+        func mapView(_ mapView: MKMapView, didSelect annotation: any MKAnnotation) {
+            mapView.deselectAnnotation(annotation, animated: false)
+            guard let marker = annotation as? MarkerAnnotation else { return }
+            if marker.members.count > 1 {
+                if marker.members.count > MarkerLayout.fanLimit { zoomIn(on: marker.members) }
+                else if markers.isOpen(marker) { markers.closeFan(animated: true) }
+                else { markers.openFan(marker) }
+                return
+            }
+            switch marker.members[0] {
+            case .hike(let hike): model.select(hike, framed: marker.isFanned)
+            case .place(let place): model.select(place, framed: marker.isFanned)
+            }
+        }
+
+        // MARK: Toucher une trace
+
+        @objc private func tapped(_ gesture: UITapGestureRecognizer) {
+            markers.closeFan(animated: true)
+            let scale = map.mapPointsPerPoint
+            let at = MKMapPoint(map.convert(gesture.location(in: map), toCoordinateFrom: map))
+            // Repère centré sur le doigt, en points d'écran.
+            let nearest = traces.values.map { trace in
+                (trace.hike, MarkerLayout.distance(from: .zero, to: trace.points.map { CGPoint(x: ($0.x - at.x) / scale, y: ($0.y - at.y) / scale) }))
+            }.min { $0.1 < $1.1 }
+            if let (hike, distance) = nearest, distance <= 16 { model.select(hike, framed: false) }
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            var view = touch.view
+            while let current = view, current !== map {
+                if current is MKAnnotationView { return false }
+                view = current.superview
+            }
+            return true
+        }
+
+        /// Un double toucher zoome, il ne choisit rien.
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
+            (other as? UITapGestureRecognizer)?.numberOfTapsRequired == 2
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+        // MARK: Zone visible
+
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+            isMovedByUser = mapView.subviews.first?.gestureRecognizers?.contains { [.began, .changed, .ended].contains($0.state) } ?? false
+        }
+
+        func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) { markers.zoomChanging() }
+
+        func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            guard mapView.bounds.width > 0, (mapView as? ViewpointMapView)?.pendingViewpoint == nil else { return }
+            markers.zoomChanged()
+            let rect = mapView.visibleMapRect
+            let topLeft = rect.origin.coordinate, bottomRight = MKMapPoint(x: rect.maxX, y: rect.maxY).coordinate
+            let zoom = mapView.zoom(forScale: mapView.mapPointsPerPoint)
+            let center = mapView.centerCoordinate
+            MapViewpoint.saved = MapViewpoint(center: center, zoom: min(max(zoom, 0), 20))
+            model.areaChanged(
+                BoundingBox(west: topLeft.longitude, south: bottomRight.latitude, east: bottomRight.longitude, north: topLeft.latitude),
+                center: Coordinate(latitude: center.latitude, longitude: center.longitude), zoom: zoom, byUser: isMovedByUser
+            )
+        }
+
+        // MARK: Caméra
+
+        /// Partie de la carte que rien ne recouvre.
+        private var clearFrame: CGRect {
+            let safe = map.safeAreaInsets, covered = model.covered
+            let card = model.selection == nil ? 0 : model.cardHeight + 8
+            let frame = map.bounds.inset(by: UIEdgeInsets(
+                top: safe.top + covered.top, left: safe.left + covered.leading,
+                bottom: safe.bottom + covered.bottom + card, right: safe.right + covered.trailing
+            )).insetBy(dx: 24, dy: 16)
+            return frame.width > 40 && frame.height > 40 ? frame : map.bounds
+        }
+
+        private func perform(_ move: CameraMove) {
+            isAwaitingUser = false
+            let scale = map.mapPointsPerPoint
+            switch move {
+            case .fit(let box, let maxZoom):
+                let rect = MKMapRect(box)
+                set(center: MKMapPoint(x: rect.midX, y: rect.midY), scale: max(scaleFitting(rect), map.scale(forZoom: maxZoom)))
+            case .center(let box):
+                let rect = MKMapRect(box)
+                set(center: MKMapPoint(x: rect.midX, y: rect.midY), scale: max(scale, scaleFitting(rect)))
+            case .point(let point):
+                set(center: MKMapPoint(point.location), scale: min(scale, map.scale(forZoom: 15)))
+            case .user:
+                if let location = map.userLocation.location { center(on: location) } else { isAwaitingUser = true }
+            }
+        }
+
+        private func scaleFitting(_ rect: MKMapRect) -> Double {
+            max(rect.width / clearFrame.width, rect.height / clearFrame.height)
+        }
+
+        private func set(center: MKMapPoint, scale: Double) {
+            let middle = CGPoint(x: clearFrame.midX, y: clearFrame.midY)
+            let rect = MKMapRect(x: center.x - middle.x * scale, y: center.y - middle.y * scale, width: map.bounds.width * scale, height: map.bounds.height * scale)
+            map.setVisibleMapRect(rect, animated: !UIAccessibility.isReduceMotionEnabled)
+        }
+
+        /// Groupe trop nombreux pour un éventail : au moins un niveau de plus. Avec des randonnées, pas plus loin
+        /// que le zoom où leurs traces remplacent leurs icônes ; sinon, jusqu'à celui où plus rien n'est groupé.
+        private func zoomIn(on members: [MarkerItem]) {
+            guard let box = BoundingBox(around: members.map(\.coordinate)) else { return }
+            let rect = MKMapRect(box)
+            let limit = members.contains { $0.sort == .hike } ? MapHike.tracesMinZoom : MarkerLayout.groupingMaxZoom
+            let wanted = max(scaleFitting(rect), map.scale(forZoom: limit))
+            set(center: MKMapPoint(x: rect.midX, y: rect.midY), scale: min(map.mapPointsPerPoint / 2, wanted))
+        }
+
+        // MARK: Position
+
+        private func center(on location: CLLocation) {
+            // Zoom gardé s'il est déjà plus fort ; moins fort si la position est très imprécise.
+            let point = MKMapPoint(location.coordinate)
+            let width = 2 * max(location.horizontalAccuracy, 1) * MKMapPointsPerMeterAtLatitude(location.coordinate.latitude)
+            let precise = max(map.scale(forZoom: 15), width / min(clearFrame.width, clearFrame.height))
+            set(center: point, scale: min(map.mapPointsPerPoint, precise))
+        }
+
+        func mapView(_ mapView: MKMapView, didUpdate userLocation: MKUserLocation) {
+            guard isAwaitingUser, let location = userLocation.location else { return }
+            isAwaitingUser = false
+            center(on: location)
+        }
+
+        func mapView(_ mapView: MKMapView, didFailToLocateUserWithError error: any Error) {
+            guard isAwaitingUser else { return }
+            isAwaitingUser = false
+            model.locationUnavailable()
+        }
+    }
+}
+
+nonisolated private final class SelectedTrace: MKMultiPolyline {
+    var isDashed = false
+}
+
+private extension MKMapRect {
+    init(_ box: BoundingBox) {
+        let topLeft = MKMapPoint(CLLocationCoordinate2D(latitude: box.north, longitude: box.west))
+        let bottomRight = MKMapPoint(CLLocationCoordinate2D(latitude: box.south, longitude: box.east))
+        self.init(x: topLeft.x, y: topLeft.y, width: bottomRight.x - topLeft.x, height: bottomRight.y - topLeft.y)
     }
 }
 
@@ -92,9 +419,11 @@ private final class ViewpointMapView: MKMapView {
         super.layoutSubviews()
         guard let viewpoint = pendingViewpoint, bounds.width > 0, bounds.height > 0 else { return }
         pendingViewpoint = nil
-        let scale = MKMapSize.world.width / (TileRenderer.mapTileSize * pow(2, viewpoint.zoom))
+        let scale = scale(forZoom: viewpoint.zoom)
         let size = MKMapSize(width: bounds.width * scale, height: bounds.height * scale)
         let center = MKMapPoint(viewpoint.center)
         setVisibleMapRect(MKMapRect(origin: MKMapPoint(x: center.x - size.width / 2, y: center.y - size.height / 2), size: size), animated: false)
+        // La toute première zone doit charger son contenu, même si MapKit n'annonce aucun mouvement.
+        delegate?.mapView?(self, regionDidChangeAnimated: false)
     }
 }

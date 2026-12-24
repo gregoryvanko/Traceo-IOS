@@ -1,6 +1,65 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ %@" : {
+      "shouldTranslate" : false
+    },
+    "%lld éléments proches" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items close together"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld éléments proches"
+          }
+        }
+      }
+    },
+    "%lld étapes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stages"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld étape"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld étapes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Accès" : {
       "localizations" : {
         "en" : {
@@ -97,6 +156,22 @@
         }
       }
     },
+    "Afficher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
+        }
+      }
+    },
     "Application" : {
       "localizations" : {
         "en" : {
@@ -109,6 +184,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Application"
+          }
+        }
+      }
+    },
+    "Aucun lieu trouvé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No place found."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun lieu trouvé."
           }
         }
       }
@@ -161,6 +252,22 @@
         }
       }
     },
+    "Bivouac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouac"
+          }
+        }
+      }
+    },
     "Bivouacs" : {
       "localizations" : {
         "en" : {
@@ -173,6 +280,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bivouacs"
+          }
+        }
+      }
+    },
+    "Bivouacs et POI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouacs and POIs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouacs et POI"
           }
         }
       }
@@ -209,6 +332,22 @@
         }
       }
     },
+    "Centrer sur ma position" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center on my location"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrer sur ma position"
+          }
+        }
+      }
+    },
     "Cette adresse ne répond pas comme un serveur Traceo." : {
       "localizations" : {
         "en" : {
@@ -237,6 +376,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette partie de Traceo arrive dans une prochaine version de l'application."
+          }
+        }
+      }
+    },
+    "Cette randonnée n'est plus disponible." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This hike is no longer available."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette randonnée n'est plus disponible."
           }
         }
       }
@@ -337,6 +492,102 @@
         }
       }
     },
+    "Créés par moi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created by me"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créés par moi"
+          }
+        }
+      }
+    },
+    "D+ (m)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascent (m)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D+ (m)"
+          }
+        }
+      }
+    },
+    "Danger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danger"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danger"
+          }
+        }
+      }
+    },
+    "Dangers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dangers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dangers"
+          }
+        }
+      }
+    },
+    "Dans un filtre, le minimum dépasse le maximum." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a filter, the minimum is higher than the maximum."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans un filtre, le minimum dépasse le maximum."
+          }
+        }
+      }
+    },
+    "Distance (km)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance (km)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance (km)"
+          }
+        }
+      }
+    },
     "Distance totale" : {
       "localizations" : {
         "en" : {
@@ -365,6 +616,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dénivelé positif total"
+          }
+        }
+      }
+    },
+    "Effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        }
+      }
+    },
+    "Effacer les filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les filtres"
           }
         }
       }
@@ -433,6 +716,54 @@
         }
       }
     },
+    "Filtrer les randonnées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter hikes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrer les randonnées"
+          }
+        }
+      }
+    },
+    "Filtres actifs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtres actifs"
+          }
+        }
+      }
+    },
+    "Fond de carte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base map"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fond de carte"
+          }
+        }
+      }
+    },
     "Fond de carte indisponible." : {
       "localizations" : {
         "en" : {
@@ -481,6 +812,38 @@
         }
       }
     },
+    "La recherche de lieux a atteint sa limite pour aujourd'hui. La carte reste utilisable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place search has reached its limit for today. The map remains usable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche de lieux a atteint sa limite pour aujourd'hui. La carte reste utilisable."
+          }
+        }
+      }
+    },
+    "La recherche de lieux est momentanément indisponible. La carte reste utilisable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place search is temporarily unavailable. The map remains usable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche de lieux est momentanément indisponible. La carte reste utilisable."
+          }
+        }
+      }
+    },
     "Langue" : {
       "localizations" : {
         "en" : {
@@ -525,6 +888,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur ne répond pas"
+          }
+        }
+      }
+    },
+    "Le serveur ne répond pas : la liste peut être incomplète." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server is not responding: the list may be incomplete."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur ne répond pas : la liste peut être incomplète."
           }
         }
       }
@@ -673,6 +1052,22 @@
         }
       }
     },
+    "OpenStreetMap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenStreetMap"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenStreetMap"
+          }
+        }
+      }
+    },
     "POI" : {
       "localizations" : {
         "en" : {
@@ -685,6 +1080,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "POI"
+          }
+        }
+      }
+    },
+    "Pas encore public" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not public yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore public"
           }
         }
       }
@@ -705,6 +1116,70 @@
         }
       }
     },
+    "Point d'eau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water point"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point d'eau"
+          }
+        }
+      }
+    },
+    "Point de vue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewpoint"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point de vue"
+          }
+        }
+      }
+    },
+    "Points d'eau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water points"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points d'eau"
+          }
+        }
+      }
+    },
+    "Points de vue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewpoints"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points de vue"
+          }
+        }
+      }
+    },
     "Politique de confidentialité" : {
       "localizations" : {
         "en" : {
@@ -717,6 +1192,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Position refusée : autorisez la localisation pour Traceo dans les Réglages." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location denied: allow location access for Traceo in Settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position refusée : autorisez la localisation pour Traceo dans les Réglages."
           }
         }
       }
@@ -833,6 +1324,38 @@
         }
       }
     },
+    "Randonnée (OpenFreeMap)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiking (OpenFreeMap)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnée (OpenFreeMap)"
+          }
+        }
+      }
+    },
+    "Randonnées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hikes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnées"
+          }
+        }
+      }
+    },
     "Rechercher" : {
       "localizations" : {
         "en" : {
@@ -849,6 +1372,22 @@
         }
       }
     },
+    "Rechercher un lieu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a place"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher un lieu"
+          }
+        }
+      }
+    },
     "Renvoyer le lien" : {
       "localizations" : {
         "en" : {
@@ -861,6 +1400,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renvoyer le lien"
+          }
+        }
+      }
+    },
+    "Rien dans cette zone de la carte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in this area of the map."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien dans cette zone de la carte."
+          }
+        }
+      }
+    },
+    "Rien ne correspond aux filtres dans cette zone de la carte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing matches the filters in this area of the map."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne correspond aux filtres dans cette zone de la carte."
           }
         }
       }
@@ -893,6 +1464,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rôle"
+          }
+        }
+      }
+    },
+    "Satellite (Esri)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satellite (Esri)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satellite (Esri)"
           }
         }
       }
@@ -993,6 +1580,54 @@
         }
       }
     },
+    "Sur la carte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the map"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur la carte"
+          }
+        }
+      }
+    },
+    "Topographique (OpenTopoMap)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topographic (OpenTopoMap)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topographique (OpenTopoMap)"
+          }
+        }
+      }
+    },
+    "Tout" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout"
+          }
+        }
+      }
+    },
     "Trop d'échecs de connexion. Réessayez dans %lld min." : {
       "localizations" : {
         "en" : {
@@ -1005,6 +1640,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trop d'échecs de connexion. Réessayez dans %lld min."
+          }
+        }
+      }
+    },
+    "Trop de bivouacs et de POI dans cette zone : zoomez pour les voir tous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many bivouacs and POIs in this area: zoom in to see them all."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de bivouacs et de POI dans cette zone : zoomez pour les voir tous."
           }
         }
       }
@@ -1025,6 +1676,22 @@
         }
       }
     },
+    "Trop de randonnées dans cette zone : zoomez pour voir toutes leurs traces." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many hikes in this area: zoom in to see all their tracks."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de randonnées dans cette zone : zoomez pour voir toutes leurs traces."
+          }
+        }
+      }
+    },
     "Un e-mail vient d'être envoyé. Réessayez dans une minute." : {
       "localizations" : {
         "en" : {
@@ -1037,6 +1704,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un e-mail vient d'être envoyé. Réessayez dans une minute."
+          }
+        }
+      }
+    },
+    "Un filtre contient une valeur invalide." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A filter contains an invalid value."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un filtre contient une valeur invalide."
           }
         }
       }
@@ -1105,6 +1788,22 @@
         }
       }
     },
+    "Votre position n'a pas pu être déterminée. Réessayez dans un instant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location could not be determined. Try again in a moment."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre position n'a pas pu être déterminée. Réessayez dans un instant."
+          }
+        }
+      }
+    },
     "Votre session a expiré. Reconnectez-vous." : {
       "localizations" : {
         "en" : {
@@ -1153,8 +1852,117 @@
         }
       }
     },
-    "[OpenFreeMap](https://openfreemap.org) [© OpenMapTiles](https://www.openmaptiles.org/) Data from [OpenStreetMap](https://www.openstreetmap.org/copyright)" : {
-      "shouldTranslate" : false
+    "actif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "actif"
+          }
+        }
+      }
+    },
+    "max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max"
+          }
+        }
+      }
+    },
+    "min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        }
+      }
+    },
+    "par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par %@"
+          }
+        }
+      }
+    },
+    "par moi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by me"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par moi"
+          }
+        }
+      }
+    },
+    "par un utilisateur supprimé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by a deleted user"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par un utilisateur supprimé"
+          }
+        }
+      }
+    },
+    "Étapes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stages"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

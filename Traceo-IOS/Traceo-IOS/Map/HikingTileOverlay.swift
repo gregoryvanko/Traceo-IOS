@@ -33,3 +33,32 @@ nonisolated final class HikingTileOverlay: MKTileOverlay {
         }
     }
 }
+
+/// Fond en images : OSM, OpenTopoMap ou satellite.
+nonisolated final class RasterTileOverlay: MKTileOverlay {
+    private let provider: RasterTileProvider
+    private let source: RasterSource
+    private let onResult: @Sendable (_ succeeded: Bool) -> Void
+
+    init(provider: RasterTileProvider, source: RasterSource, onResult: @escaping @Sendable (_ succeeded: Bool) -> Void) {
+        self.provider = provider
+        self.source = source
+        self.onResult = onResult
+        super.init(urlTemplate: nil)
+        canReplaceMapContent = true
+        tileSize = CGSize(width: 360, height: 360)
+        minimumZ = 0
+        maximumZ = 20
+    }
+
+    override func loadTile(at path: MKTileOverlayPath) async throws -> Data {
+        do {
+            let data = try await provider.data(for: TileID(z: path.z, x: path.x, y: path.y), source: source)
+            onResult(true)
+            return data
+        } catch {
+            if !Task.isCancelled, (error as? URLError)?.code != .cancelled, !(error is CancellationError) { onResult(false) }
+            throw error
+        }
+    }
+}
