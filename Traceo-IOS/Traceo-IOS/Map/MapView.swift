@@ -69,6 +69,8 @@ struct MapView: UIViewRepresentable {
         private var selection: MapSelection?
         private var selectionOverlays: [MKOverlay] = []
         private var selectionDots: [DotAnnotation] = []
+        private var highlight: (stage: Stage, line: StageHighlight)?
+        private var cursorDot: MovingDot?
         private var foundPlace: FoundPlace?
         private var foundDot: DotAnnotation?
 
@@ -103,14 +105,24 @@ struct MapView: UIViewRepresentable {
             showBackground(model.background, reloads: model.reloads)
             showTraces(model.showsTraces ? model.shownHikes : [], selectedID: model.selection?.hikeID)
             showSelection(model.selection)
+            showStage(model.focus?.stage)
+            showCursor(model.focus?.cursorPoint?.coordinate)
             showFoundPlace(model.foundPlace)
             let icons = model.showsTraces ? [] : model.shownHikes.filter { $0.id != model.selection?.hikeID }.map(MarkerItem.hike)
-            let places = model.shownPlaces.filter { $0.id != model.selection?.placeID }.map(MarkerItem.place)
+            // Les bivouacs de la randonnée ouverte se montrent toujours, même filtrés ou pas encore publics.
+            let area = model.shownPlaces, known = Set(area.map(\.id))
+            let own = (model.focus?.opened.stages ?? []).compactMap(\.bivouac).filter { !known.contains($0.id) }
+            let places = (area + Dictionary(own.map { ($0.id, $0) }) { first, _ in first }.values)
+                .filter { $0.id != model.selection?.placeID }.map(MarkerItem.place)
             markers.show(icons + places, selected: { if case .place(let place) = $0 { place } else { nil } }(model.selection))
             if map.showsUserLocation != model.showsUser { map.showsUserLocation = model.showsUser }
             if let camera = model.camera, camera.id != cameraID, map.bounds.width > 0 {
                 cameraID = camera.id
-                perform(camera.move)
+                // Après la mise en page de la fiche : la carte doit savoir ce qu'elle recouvre.
+                Task { [weak self] in
+                    try? await Task.sleep(for: .milliseconds(30))
+                    if self?.cameraID == camera.id { self?.perform(camera.move) }
+                }
             }
         }
 
@@ -180,9 +192,10 @@ struct MapView: UIViewRepresentable {
             map.removeOverlays(selectionOverlays)
             map.removeAnnotations(selectionDots)
             (selectionOverlays, selectionDots) = ([], [])
-            guard case .hike(let hike, let track) = wanted else { return }
-            let lines = track.map { $0.segments.filter { !$0.isJump }.map(\.coordinates) } ?? [hike.line]
-            let jumps = track?.segments.filter(\.isJump).map(\.coordinates) ?? []
+            guard case .hike(let hike) = wanted else { return }
+            let opened = hike.focus?.opened, segments = opened?.hike.segments
+            let lines = segments?.filter { !$0.isJump }.map { $0.points.map(\.coordinate) } ?? [hike.line]
+            let jumps = segments?.filter(\.isJump).map { $0.points.map(\.coordinate) } ?? []
             for (group, isDashed) in [(lines, false), (jumps, true)] {
                 let parts = group.filter { $0.count > 1 }.map { line in
                     MKPolyline(coordinates: line.map(\.location), count: line.count)
@@ -192,9 +205,35 @@ struct MapView: UIViewRepresentable {
                 overlay.isDashed = isDashed
                 selectionOverlays.append(overlay)
             }
-            selectionDots = dots(from: track?.points ?? hike.line)
+            let ends = opened?.stages.filter { $0.stop == .end }.map {
+                DotAnnotation(MarkerArt.stageEnd, at: opened!.profile.points[$0.range.upperBound].coordinate.location)
+            } ?? []
+            selectionDots = ends + dots(from: opened?.profile.points.map(\.coordinate) ?? hike.line)
             map.addOverlays(selectionOverlays, level: .aboveLabels)
             map.addAnnotations(selectionDots)
+        }
+
+        /// Étape mise en évidence (A-44).
+        private func showStage(_ wanted: Stage?) {
+            guard wanted != highlight?.stage else { return }
+            if let highlight { map.removeOverlay(highlight.line) }
+            highlight = nil
+            guard let wanted, let focus = model.focus else { return }
+            let line = StageHighlight(focus.opened.profile.lines(in: wanted.range).map { MKPolyline(coordinates: $0.map(\.location), count: $0.count) })
+            highlight = (wanted, line)
+            map.addOverlay(line, level: .aboveLabels)
+        }
+
+        /// Endroit touché sur le profil ou sur la trace.
+        private func showCursor(_ wanted: Coordinate?) {
+            guard let wanted else {
+                if let cursorDot { map.removeAnnotation(cursorDot) }
+                return cursorDot = nil
+            }
+            if let cursorDot { return cursorDot.coordinate = wanted.location }
+            let dot = MovingDot(at: wanted.location)
+            cursorDot = dot
+            map.addAnnotation(dot)
         }
 
         private func showFoundPlace(_ wanted: FoundPlace?) {
@@ -215,6 +254,13 @@ struct MapView: UIViewRepresentable {
                 renderer.lineCap = .round
                 renderer.lineJoin = .round
                 if trace.isDashed { renderer.lineDashPattern = [2, 9] }
+                return renderer
+            case let stage as StageHighlight:
+                let renderer = MKMultiPolylineRenderer(multiPolyline: stage)
+                renderer.strokeColor = .traceoInk.withAlphaComponent(0.35)
+                renderer.lineWidth = 11
+                renderer.lineCap = .round
+                renderer.lineJoin = .round
                 return renderer
             case let leg as FanLeg:
                 let renderer = MKPolylineRenderer(polyline: leg)
@@ -245,18 +291,22 @@ struct MapView: UIViewRepresentable {
                 view.zPriority = marker.isFanned || marker.isSelected ? .max : .defaultUnselected
                 markers.style(view, for: marker)
                 return view
-            case let dot as DotAnnotation:
-                let view = mapView.dequeueReusableAnnotationView(withIdentifier: "dot") ?? MKAnnotationView(annotation: dot, reuseIdentifier: "dot")
-                view.annotation = dot
-                view.image = dot.image
-                view.isEnabled = false
-                view.isUserInteractionEnabled = false
-                view.isAccessibilityElement = false
-                view.displayPriority = .required
-                view.zPriority = dot.isAbove ? .max : .min
-                return view
+            case let dot as DotAnnotation: return dotView(dot, dot.image, isAbove: dot.isAbove)
+            case let dot as MovingDot: return dotView(dot, MarkerArt.cursor, isAbove: true)
             default: return nil
             }
+        }
+
+        private func dotView(_ dot: any MKAnnotation, _ image: UIImage, isAbove: Bool) -> MKAnnotationView {
+            let view = map.dequeueReusableAnnotationView(withIdentifier: "dot") ?? MKAnnotationView(annotation: dot, reuseIdentifier: "dot")
+            view.annotation = dot
+            view.image = image
+            view.isEnabled = false
+            view.isUserInteractionEnabled = false
+            view.isAccessibilityElement = false
+            view.displayPriority = .required
+            view.zPriority = isAbove ? .max : .min
+            return view
         }
 
         func mapView(_ mapView: MKMapView, didSelect annotation: any MKAnnotation) {
@@ -284,6 +334,16 @@ struct MapView: UIViewRepresentable {
             let nearest = traces.values.map { trace in
                 (trace.hike, MarkerLayout.distance(from: .zero, to: trace.points.map { CGPoint(x: ($0.x - at.x) / scale, y: ($0.y - at.y) / scale) }))
             }.min { $0.1 < $1.1 }
+            // La randonnée ouverte passe avant : la toucher montre l'endroit sur son profil.
+            if let focus = model.focus {
+                let points = focus.opened.profile.points.map { MKMapPoint($0.coordinate.location) }
+                func away(_ index: Int) -> Double { hypot(points[index].x - at.x, points[index].y - at.y) }
+                let isTouched = focus.opened.profile.lines(in: 0...max(points.count - 1, 0)).contains { line in
+                    MarkerLayout.distance(from: .zero, to: line.map { MKMapPoint($0.location) }.map { CGPoint(x: ($0.x - at.x) / scale, y: ($0.y - at.y) / scale) }) <= 16
+                }
+                focus.cursor = isTouched ? points.indices.min { away($0) < away($1) } : nil
+                if isTouched { return }
+            }
             if let (hike, distance) = nearest, distance <= 16 { model.select(hike, framed: false) }
         }
 
@@ -330,11 +390,13 @@ struct MapView: UIViewRepresentable {
         /// Partie de la carte que rien ne recouvre.
         private var clearFrame: CGRect {
             let safe = map.safeAreaInsets, covered = model.covered
-            let card = model.selection == nil ? 0 : model.cardHeight + 8
+            // Dans le panneau latéral, la randonnée ouverte ne prend rien en bas.
+            let hasCard = model.selection != nil && !(model.selection?.hike != nil && covered.leading > 0)
+            let card = hasCard ? model.cardHeight + 8 : 0
             let frame = map.bounds.inset(by: UIEdgeInsets(
                 top: safe.top + covered.top, left: safe.left + covered.leading,
                 bottom: safe.bottom + covered.bottom + card, right: safe.right + covered.trailing
-            )).insetBy(dx: 24, dy: 16)
+            )).insetBy(dx: 24, dy: 20)
             return frame.width > 40 && frame.height > 40 ? frame : map.bounds
         }
 
@@ -398,6 +460,8 @@ struct MapView: UIViewRepresentable {
         }
     }
 }
+
+nonisolated private final class StageHighlight: MKMultiPolyline {}
 
 nonisolated private final class SelectedTrace: MKMultiPolyline {
     var isDashed = false

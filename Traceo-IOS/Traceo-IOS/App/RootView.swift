@@ -52,7 +52,7 @@ struct MainTabs: View {
         TabView(selection: $section) {
             Tab("Carte", systemImage: "map", value: .map) { MapScreen(model: map) }
             Tab("Enregistrements", systemImage: "bookmark", value: .records) {
-                ComingSoon(title: "Mes enregistrements", systemImage: "bookmark")
+                RecordsScreen(session: session, map: map) { section = .map }
             }
             Tab("Compte", systemImage: "person.crop.circle", value: .account) { AccountScreen(user: user) }
                 .badge(user.needsEmailVerification ? Text(verbatim: "!") : nil)

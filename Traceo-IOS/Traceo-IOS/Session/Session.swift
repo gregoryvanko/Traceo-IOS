@@ -143,6 +143,8 @@ func message(for error: any Error) -> String {
         case "UNAUTHENTICATED": return String(localized: "Votre session a expiré. Reconnectez-vous.")
         case "GEOCODING_QUOTA": return String(localized: "La recherche de lieux a atteint sa limite pour aujourd'hui. La carte reste utilisable.")
         case "GEOCODING_UNAVAILABLE": return String(localized: "La recherche de lieux est momentanément indisponible. La carte reste utilisable.")
+        case "HIKE_NOT_FOUND": return String(localized: "Cette randonnée n'est plus disponible.")
+        case "HIKE_WITHOUT_TRACK": return String(localized: "Cette randonnée n'a pas encore de trace.")
         case "TOO_MANY_REQUESTS": return String(localized: "Trop de demandes en peu de temps. Réessayez dans une minute.")
         default: break
         }

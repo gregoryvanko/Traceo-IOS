@@ -43,26 +43,6 @@ public struct MapHike: Decodable, Identifiable, Equatable, Sendable {
     }
 }
 
-/// Trace complète d'une randonnée, morceau par morceau.
-public struct HikeTrack: Decodable, Equatable, Sendable {
-    public struct Segment: Decodable, Equatable, Sendable {
-        public let mode: String
-        public let coordinates: [Coordinate]
-        /// Trajet en transport : ni distance ni dénivelé.
-        public var isJump: Bool { mode == "jump" }
-
-        private enum Keys: String, CodingKey { case mode, coordinates }
-        public init(from decoder: any Decoder) throws {
-            let values = try decoder.container(keyedBy: Keys.self)
-            mode = try values.decode(String.self, forKey: .mode)
-            coordinates = try values.decodeIfPresent([Coordinate].self, forKey: .coordinates) ?? []
-        }
-    }
-    public let segments: [Segment]
-
-    public var points: [Coordinate] { segments.flatMap(\.coordinates) }
-}
-
 /// Bivouac ou POI.
 public struct Place: Decodable, Identifiable, Equatable, Sendable {
     public enum Kind: String, Decodable, CaseIterable, Sendable { case bivouac, water, viewpoint, danger }
@@ -75,7 +55,7 @@ public struct Place: Decodable, Identifiable, Equatable, Sendable {
     public let elevation: Double?
     public let creatorID: String?
     /// `nil` : utilisateur supprimé.
-    public let creator: String?
+    public private(set) var creator: String?
     /// Pas encore partagé avec la communauté (COM-01).
     public let isPending: Bool
     /// Date ISO 8601 : l'ordre alphabétique est celui du temps.
@@ -96,6 +76,13 @@ public struct Place: Decodable, Identifiable, Equatable, Sendable {
         creator = author?.login
         isPending = try values.decodeIfPresent(Bool.self, forKey: .pending) ?? false
         updatedAt = try values.decodeIfPresent(String.self, forKey: .updatedAt) ?? ""
+    }
+
+    /// Les favoris donnent leur créateur à part.
+    func created(by login: String?) -> Place {
+        var place = self
+        place.creator = login
+        return place
     }
 }
 

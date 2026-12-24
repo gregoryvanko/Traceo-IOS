@@ -106,11 +106,6 @@ public struct APIClient: Sendable {
         return AreaContent(items: (bivouacs.bivouacs + pois.pois).sorted { $0.updatedAt > $1.updatedAt }, isTruncated: bivouacs.truncated || pois.truncated)
     }
 
-    public func track(ofHike id: String) async throws -> HikeTrack {
-        struct Answer: Decodable { let hike: HikeTrack }
-        return try await (call("GET", "hikes/\(id)") as Answer).hike
-    }
-
     /// Lieux portant ce nom, les plus proches de `center` d'abord (A-06).
     public func findPlaces(_ text: String, near center: Coordinate, language: String) async throws -> [FoundPlace] {
         struct Answer: Decodable { let places: [FoundPlace] }
@@ -119,6 +114,42 @@ public struct APIClient: Sendable {
             "q": text, "lang": language,
             "lat": String(format: "%.4f", locale: locale, center.latitude), "lon": String(format: "%.4f", locale: locale, center.longitude),
         ]) as Answer).places
+    }
+
+    // MARK: Randonnées et enregistrements
+
+    /// Randonnée lisible par ce compte, avec son profil et ses étapes déjà calculés.
+    public func openHike(_ id: String) async throws -> OpenedHike {
+        struct Answer: Decodable { let hike: Hike }
+        return OpenedHike(try await (call("GET", "hikes/\(id)") as Answer).hike)
+    }
+
+    public func myHikes(sortedBy sort: HikeSort) async throws -> [HikeSummary] {
+        struct Answer: Decodable { let hikes: [HikeSummary] }
+        return try await (call("GET", "hikes", query: ["sort": sort.rawValue]) as Answer).hikes
+    }
+
+    /// Mes bivouacs et POI, partout, les derniers modifiés d'abord.
+    public func myPlaces() async throws -> AreaContent<OwnPlace> {
+        struct Answer: Decodable { let places: [OwnPlace]; let truncated: Bool }
+        let answer: Answer = try await call("GET", "account/places")
+        return AreaContent(items: answer.places, isTruncated: answer.truncated)
+    }
+
+    public func favorites() async throws -> [FavoriteItem] {
+        struct Answer: Decodable { let favorites: [FavoriteItem] }
+        return try await (call("GET", "account/favorites") as Answer).favorites
+    }
+
+    /// A-64 : toute la randonnée, ou une seule étape (à partir de 0).
+    public func exportGPX(ofHike id: String, format: GPXFormat, stage: Int? = nil, language: String) async throws -> DownloadedFile {
+        var query = ["format": format.rawValue, "lang": language]
+        if let stage { query["stage"] = String(stage) }
+        let (data, response) = try await answer("GET", "hikes/\(id)/gpx", query: query)
+        // Le nom vient du serveur : jamais un chemin.
+        let name = response.suggestedFilename.map { URL(filePath: $0).lastPathComponent } ?? ""
+        let isArchive = stage == nil && format == .files
+        return DownloadedFile(name: name.hasSuffix(isArchive ? ".zip" : ".gpx") ? name : isArchive ? "traceo.zip" : "traceo.gpx", data: data)
     }
 
     // MARK: Appels
@@ -130,6 +161,10 @@ public struct APIClient: Sendable {
 
     @discardableResult
     private func send(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> Data {
+        try await answer(method, path, query: query, body: body).0
+    }
+
+    private func answer(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> (Data, HTTPURLResponse) {
         var url = server.url.appending(path: "api/\(path)")
         if !query.isEmpty {
             // « + » voudrait dire « espace » pour le serveur : il est encodé aussi.
@@ -165,7 +200,7 @@ public struct APIClient: Sendable {
                 retryAfter: response.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)
             )
         }
-        return data
+        return (data, response)
     }
 }
 

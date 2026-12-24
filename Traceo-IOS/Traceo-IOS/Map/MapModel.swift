@@ -50,12 +50,25 @@ enum MapFilter: String, CaseIterable {
     }
 }
 
+/// Randonnée ouverte. Elle arrive en deux temps : ce que l'on en sait déjà, puis la randonnée complète.
+struct SelectedHike: Equatable {
+    let id: String
+    var title: String
+    var isMine: Bool
+    /// Trace simplifiée, si la carte la montrait déjà.
+    let line: [Coordinate]
+    var focus: HikeFocus?
+    var isFailing = false
+
+    static func == (a: Self, b: Self) -> Bool { a.id == b.id && a.title == b.title && a.focus === b.focus && a.isFailing == b.isFailing }
+}
+
 enum MapSelection: Equatable {
-    /// La trace arrive en deux temps : simplifiée, puis complète.
-    case hike(MapHike, HikeTrack?)
+    case hike(SelectedHike)
     case place(Place)
 
-    var hikeID: String? { if case .hike(let hike, _) = self { hike.id } else { nil } }
+    var hike: SelectedHike? { if case .hike(let hike) = self { hike } else { nil } }
+    var hikeID: String? { hike?.id }
     var placeID: String? { if case .place(let place) = self { place.id } else { nil } }
 }
 
@@ -110,8 +123,8 @@ enum CameraMove {
     private(set) var camera: (id: Int, move: CameraMove)?
     /// Part de la carte recouverte, en plus des marges de l'écran.
     var covered = EdgeInsets()
-    /// Hauteur de la carte de l'élément choisi. Estimée avant la première : la caméra part avant qu'elle s'affiche.
-    var cardHeight = 90.0
+    /// Hauteur de la carte de l'élément choisi, en bas de l'écran.
+    var cardHeight = 0.0
     private(set) var showsUser = false
     private(set) var center = Coordinate(latitude: 50.5, longitude: 4.6)
     /// Augmente à chaque déplacement fait au doigt.
@@ -241,10 +254,25 @@ enum CameraMove {
 
     // MARK: Sélection
 
+    var focus: HikeFocus? { selection?.hike?.focus }
+
     /// `framed` : choisie dans la liste ou un éventail, la randonnée est cadrée en entier.
     func select(_ hike: MapHike, framed: Bool) {
+        open(SelectedHike(id: hike.id, title: hike.title, isMine: hike.isMine, line: hike.line), framed: framed)
+    }
+
+    /// Depuis « Mes enregistrements » : sa trace n'est pas forcément sur la carte.
+    func open(_ hike: HikeSummary, isMine: Bool) {
+        open(SelectedHike(id: hike.id, title: hike.title, isMine: isMine, line: []), framed: true)
+    }
+
+    func reopen() {
+        if let hike = selection?.hike { open(SelectedHike(id: hike.id, title: hike.title, isMine: hike.isMine, line: hike.line), framed: true) }
+    }
+
+    private func open(_ hike: SelectedHike, framed: Bool) {
         opening?.cancel()
-        selection = .hike(hike, nil)
+        selection = .hike(hike)
         func show(_ points: [Coordinate]) {
             guard let box = BoundingBox(around: points) else { return }
             move(framed ? .fit(box, maxZoom: 17) : .center(box))
@@ -252,10 +280,13 @@ enum CameraMove {
         if !hike.line.isEmpty { show(hike.line) }
         opening = Task {
             do {
-                let track = try await session.guarded { try await $0.track(ofHike: hike.id) }
+                let opened = try await session.guarded { try await $0.openHike(hike.id) }
                 guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
-                selection = .hike(hike, track)
-                if hike.line.isEmpty { show(track.points) }
+                var complete = hike
+                (complete.title, complete.isMine) = (opened.hike.title, opened.hike.isMine)
+                complete.focus = HikeFocus(opened)
+                selection = .hike(complete)
+                if hike.line.isEmpty { show(opened.profile.points.map(\.coordinate)) }
             } catch {
                 guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
                 if (error as? APIError)?.code == "HIKE_NOT_FOUND" {
@@ -263,10 +294,20 @@ enum CameraMove {
                     notice = String(localized: "Cette randonnée n'est plus disponible.")
                     reload()
                 } else {
-                    notice = message(for: error)
+                    var failed = hike
+                    failed.isFailing = true
+                    selection = .hike(failed)
                 }
             }
         }
+    }
+
+    /// Montre l'étape mise en évidence, ou toute la randonnée si elle ne l'est plus.
+    func frameFocus() {
+        guard let focus else { return }
+        let points = focus.opened.profile.points
+        guard let box = BoundingBox(around: (focus.stage.map { Array(points[$0.range]) } ?? points).map(\.coordinate)) else { return }
+        move(.fit(box, maxZoom: 17))
     }
 
     func select(_ place: Place, framed: Bool) {

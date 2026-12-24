@@ -1,0 +1,333 @@
+import SwiftUI
+import TraceoKit
+
+/// « Mes enregistrements » : mes randonnées, mes bivouacs et POI, mes favoris. Toucher un élément l'ouvre
+/// sur la carte ; sur iPad, un aperçu d'abord, à côté de la liste.
+struct RecordsScreen: View {
+    let map: MapModel
+    let showMap: () -> Void
+    @Environment(\.horizontalSizeClass) private var width
+    @State private var model: RecordsModel
+    @State private var choice: RecordItem?
+
+    init(session: Session, map: MapModel, showMap: @escaping () -> Void) {
+        self.map = map
+        self.showMap = showMap
+        _model = State(initialValue: RecordsModel(session: session))
+    }
+
+    var body: some View {
+        if width == .regular {
+            NavigationSplitView(columnVisibility: .constant(.all)) {
+                RecordsList(model: model, choice: choice) { choice = $0 }
+                    .toolbar(removing: .sidebarToggle)
+                    .navigationSplitViewColumnWidth(380)
+            } detail: {
+                if let choice {
+                    RecordPreview(item: choice) { open(choice) }.id(choice.id)
+                } else {
+                    ContentUnavailableView("Aperçu", systemImage: "bookmark", description: Text("Choisissez un élément de la liste."))
+                }
+            }
+            .navigationSplitViewStyle(.balanced)
+        } else {
+            NavigationStack { RecordsList(model: model, choice: nil, choose: open) }
+        }
+    }
+
+    private func open(_ item: RecordItem) {
+        switch item {
+        case .hike(let hike, let isMine): map.open(hike, isMine: isMine)
+        case .place(let place, _, _): map.select(place, framed: true)
+        }
+        showMap()
+    }
+}
+
+/// Une ligne de la page.
+enum RecordItem: Identifiable, Equatable {
+    case hike(HikeSummary, isMine: Bool)
+    /// `hikeCount` : mes randonnées qui utilisent ce bivouac ; `nil` pour un POI ou un favori.
+    case place(Place, isMine: Bool, hikeCount: Int?)
+
+    var id: String {
+        switch self {
+        case .hike(let hike, _): "h\(hike.id)"
+        case .place(let place, _, _): "p\(place.id)"
+        }
+    }
+    var title: String {
+        switch self {
+        case .hike(let hike, _): hike.title
+        case .place(let place, _, _): place.displayName
+        }
+    }
+    var kind: Place.Kind? { if case .place(let place, _, _) = self { place.kind } else { nil } }
+}
+
+@Observable final class RecordsModel {
+    enum Section: String, CaseIterable {
+        case hikes, places, favorites
+
+        var label: LocalizedStringKey {
+            switch self {
+            case .hikes: "Randonnées"
+            case .places: "Bivouacs et POI"
+            case .favorites: "Favoris"
+            }
+        }
+    }
+    struct Content { var items: [RecordItem]; var isTruncated = false }
+
+    var section = Section.hikes
+    var search = ""
+    var kind: Place.Kind?
+    var sort: HikeSort { didSet { UserDefaults.standard.set(sort.rawValue, forKey: "records.sort") } }
+    private(set) var content: [Section: Content] = [:]
+    private(set) var problem: String?
+    @ObservationIgnored private let session: Session
+
+    init(session: Session) {
+        self.session = session
+        sort = UserDefaults.standard.string(forKey: "records.sort").flatMap(HikeSort.init) ?? .updated
+    }
+
+    /// Éléments de l'onglet, filtrés sans tenir compte des accents ni des majuscules.
+    var shown: [RecordItem] {
+        let text = search.trimmingCharacters(in: .whitespaces)
+        return (content[section]?.items ?? []).filter { item in
+            (section != .places || kind == nil || item.kind == kind)
+                && (text.isEmpty || item.title.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil)
+        }
+    }
+    var isEmpty: Bool { content[section]?.items.isEmpty ?? false }
+    var isLoaded: Bool { content[section] != nil }
+
+    /// Une panne garde ce qui est déjà affiché.
+    func load() async {
+        let (section, sort) = (section, sort)
+        do {
+            let answer: Content = switch section {
+            case .hikes: Content(items: try await session.guarded { try await $0.myHikes(sortedBy: sort) }.map { .hike($0, isMine: true) })
+            case .places: try await myPlaces()
+            case .favorites: Content(items: try await session.guarded { try await $0.favorites() }.map {
+                switch $0 {
+                case .hike(let hike): .hike(hike, isMine: false)
+                case .place(let place): .place(place, isMine: false, hikeCount: nil)
+                }
+            })
+            }
+            guard !Task.isCancelled else { return }
+            content[section] = answer
+            if section == self.section { problem = nil }
+        } catch {
+            if !Task.isCancelled, section == self.section { problem = message(for: error) }
+        }
+    }
+
+    private func myPlaces() async throws -> Content {
+        let answer = try await session.guarded { try await $0.myPlaces() }
+        return Content(items: answer.items.map { .place($0.place, isMine: true, hikeCount: $0.place.kind == .bivouac ? $0.hikeCount : nil) }, isTruncated: answer.isTruncated)
+    }
+}
+
+private struct RecordsList: View {
+    @Bindable var model: RecordsModel
+    let choice: RecordItem?
+    let choose: (RecordItem) -> Void
+    @State private var exported: HikeSummary?
+
+    var body: some View {
+        List {
+            Section {
+                Picker("Afficher", selection: $model.section) {
+                    ForEach(RecordsModel.Section.allCases, id: \.self) { Text($0.label) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            if let problem = model.problem {
+                Section {
+                    Label(problem, systemImage: "wifi.slash")
+                    Button("Réessayer") { Task { await model.load() } }
+                }
+            }
+            Section {
+                ForEach(model.shown) { item in row(item) }
+            } footer: {
+                if model.content[model.section]?.isTruncated == true { Text("Seuls les plus récents sont affichés.") }
+            }
+        }
+        .listSectionSpacing(.compact)
+        .contentMargins(.top, 8, for: .scrollContent)
+        .overlay { emptiness }
+        .navigationTitle("Mes enregistrements")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $model.search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Chercher par nom"))
+        .toolbar { ToolbarItem(placement: .primaryAction) { options } }
+        .refreshable { await model.load() }
+        // À chaque arrivée sur la page, et à chaque changement d'onglet ou de tri.
+        .task(id: "\(model.section) \(model.sort)") { await model.load() }
+        .sheet(item: $exported) { GPXExportSheet(id: $0.id, title: $0.title, stages: []) }
+    }
+
+    @ViewBuilder private var options: some View {
+        switch model.section {
+        case .hikes:
+            Menu {
+                Picker("Trier", selection: $model.sort) {
+                    Text("Récentes").tag(HikeSort.updated)
+                    Text("Titre").tag(HikeSort.title)
+                    Text("Distance").tag(HikeSort.distance)
+                }
+            } label: { Label("Trier", systemImage: "arrow.up.arrow.down") }
+        case .places:
+            Menu {
+                Picker("Filtrer", selection: $model.kind) {
+                    Text("Tout").tag(Place.Kind?.none)
+                    ForEach(Place.Kind.allCases, id: \.self) { Label($0.label, systemImage: $0.symbol).tag(Place.Kind?.some($0)) }
+                }
+            } label: { Label("Filtrer", systemImage: model.kind == nil ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill") }
+        case .favorites: EmptyView()
+        }
+    }
+
+    private func row(_ item: RecordItem) -> some View {
+        Button { choose(item) } label: {
+            RecordRow(item: item).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(item.id == choice?.id ? Color.accentColor.opacity(0.18) : nil)
+        .accessibilityAddTraits(item.id == choice?.id ? .isSelected : [])
+        .contextMenu { exportButton(item) }
+        .swipeActions { exportButton(item).tint(.accentColor) }
+    }
+
+    @ViewBuilder private func exportButton(_ item: RecordItem) -> some View {
+        if case .hike(let hike, _) = item, hike.stageCount > 0 {
+            Button("Exporter en GPX", systemImage: "square.and.arrow.up") { exported = hike }
+        }
+    }
+
+    @ViewBuilder private var emptiness: some View {
+        if !model.isLoaded {
+            if model.problem == nil { ProgressView() }
+        } else if model.isEmpty {
+            switch model.section {
+            case .hikes: ContentUnavailableView("Aucune randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath", description: Text("Vos randonnées apparaîtront ici."))
+            case .places: ContentUnavailableView("Aucun bivouac ni POI", systemImage: "tent", description: Text("Ceux que vous créez apparaîtront ici."))
+            case .favorites: ContentUnavailableView("Aucun favori", systemImage: "star", description: Text("Les randonnées, bivouacs et POI d'autres personnes que vous gardez en favoris apparaîtront ici."))
+            }
+        } else if model.shown.isEmpty {
+            ContentUnavailableView("Aucun résultat", systemImage: "magnifyingglass")
+        }
+    }
+}
+
+private struct RecordRow: View {
+    let item: RecordItem
+
+    var body: some View {
+        switch item {
+        case .hike(let hike, let isMine):
+            VStack(alignment: .leading, spacing: 2) {
+                Text(hike.title).font(.headline)
+                Text(Figures.line(distance: hike.distance, ascent: hike.ascent, stageCount: hike.stageCount)).font(.subheadline).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    if isMine {
+                        Text(hike.isPublic ? "publique" : "privée")
+                        if let date = hike.updatedAt.map(Figures.date) { Text(verbatim: "·"); Text("modifiée le \(date)") }
+                    } else {
+                        Text(Figures.byline(isMine: false, hike.author))
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        case .place(let place, let isMine, let hikeCount):
+            HStack(spacing: 12) {
+                Image(uiImage: MarkerArt.image(for: [.place(place)])).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(place.displayName).font(.headline)
+                    Text(details(place, isMine: isMine, hikeCount: hikeCount)).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func details(_ place: Place, isMine: Bool, hikeCount: Int?) -> String {
+        var parts = [place.kind.label]
+        if !isMine { parts.append(Figures.byline(isMine: false, place.creator)) }
+        if place.isPending { parts.append(String(localized: "Pas encore public")) }
+        if let hikeCount {
+            parts.append(hikeCount == 0 ? String(localized: "dans aucune de mes randonnées") : String(localized: "dans \(hikeCount) de mes randonnées"))
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// Aperçu de l'iPad, sans carte.
+private struct RecordPreview: View {
+    let item: RecordItem
+    let open: () -> Void
+    @Environment(Session.self) private var session
+    @State private var focus: HikeFocus?
+    @State private var problem: String?
+    @State private var isExportShown = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                switch item {
+                case .hike:
+                    if let focus { hike(focus) }
+                    else if let problem {
+                        Text(problem).foregroundStyle(.secondary)
+                        Button("Réessayer") { Task { await load() } }
+                    } else { ProgressView().frame(maxWidth: .infinity) }
+                case .place(let place, _, _):
+                    RecordRow(item: item)
+                    if let elevation = place.elevation { LabeledContent("Altitude", value: Figures.meters(elevation)) }
+                }
+            }
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
+            .padding(24)
+        }
+        .navigationTitle(item.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if focus?.opened.stages.isEmpty == false {
+                ToolbarItem { Button("Exporter en GPX", systemImage: "square.and.arrow.up") { isExportShown = true } }
+            }
+            ToolbarItem(placement: .primaryAction) { Button("Ouvrir sur la carte", systemImage: "map", action: open) }
+        }
+        .task { await load() }
+        .sheet(isPresented: $isExportShown) {
+            if let opened = focus?.opened { GPXExportSheet(id: opened.hike.id, title: opened.hike.title, stages: opened.stages) }
+        }
+    }
+
+    @ViewBuilder private func hike(_ focus: HikeFocus) -> some View {
+        HikeIntroduction(hike: focus.opened.hike)
+        if !focus.opened.stages.isEmpty {
+            StatsRow(stats: focus.opened.stats)
+            ProfileChart(focus: focus).frame(height: 200)
+        }
+        StageList(focus: focus)
+    }
+
+    private func load() async {
+        guard case .hike(let hike, _) = item, focus == nil else { return }
+        problem = nil
+        do {
+            focus = HikeFocus(try await session.guarded { try await $0.openHike(hike.id) })
+        } catch {
+            if !Task.isCancelled { problem = message(for: error) }
+        }
+    }
+}

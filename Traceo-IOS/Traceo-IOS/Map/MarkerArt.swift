@@ -134,6 +134,33 @@ enum MarkerArt {
         }
     }()
 
+    /// Endroit touché sur le profil.
+    static let cursor: UIImage = {
+        let box = CGRect(x: 0, y: 0, width: 20, height: 20)
+        return UIGraphicsImageRenderer(bounds: box).image { _ in
+            let ring = UIBezierPath(ovalIn: box.insetBy(dx: 2, dy: 2))
+            UIColor.white.setFill()
+            ring.fill()
+            UIColor.traceoBlue.setStroke()
+            ring.lineWidth = 4
+            ring.stroke()
+        }
+    }()
+
+    /// Fin d'étape sans bivouac.
+    static let stageEnd: UIImage = {
+        let box = CGRect(x: 0, y: 0, width: 22, height: 22)
+        return UIGraphicsImageRenderer(bounds: box).image { _ in
+            let disc = UIBezierPath(ovalIn: box.insetBy(dx: 1, dy: 1))
+            UIColor.white.setFill()
+            disc.fill()
+            UIColor.traceoInk.setStroke()
+            disc.lineWidth = 2
+            disc.stroke()
+            draw("flag.fill", size: 10, color: .traceoInk, center: CGPoint(x: box.midX, y: box.midY))
+        }
+    }()
+
     // MARK: Dessin
 
     private static func cached(_ key: String, _ draw: () -> UIImage) -> UIImage {

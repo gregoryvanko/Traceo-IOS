@@ -156,6 +156,17 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - **Pas de `NavigationStack` dans un panneau posé sur la carte de l'iPad** : elle fait remonter l'écran sous la barre d'onglets.
 - **Reste à vérifier** : comparaison côte à côte avec le web sur `traceo.vanko.be`, vraie recherche de lieu, vrai iPhone (GPS, fluidité).
 
+### Résultat du lot 3 (24/12/2026)
+
+Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Traceo local et jetable et des données d'essai :
+
+- **Mêmes chiffres que le web** : une randonnée de référence (saut, altitudes manquantes, étapes) est calculée par le code JavaScript du web ; le code Swift doit retrouver chaque distance, altitude et statistique, étape par étape. Ce test est rejoué avec les autres. Rayon terrestre et arrondis repris du web.
+- **Vérifié** : fiche à trois hauteurs sur iPhone, panneau latéral sur iPad et iPhone en paysage, rotation dans les deux sens, profil → trace et trace → profil, étape mise en évidence sur la carte et le profil, randonnées publiques d'un autre avec leur bivouac pas encore public, export GPX d'une randonnée entière jusqu'à la feuille de partage (fichier valide, une trace par jour), « Mes enregistrements » (trois listes, en deux colonnes avec aperçu sur iPad), serveur arrêté puis « Réessayer », anglais.
+- **Écarts avec le web** : l'export est aussi proposé sur la fiche de ses propres randonnées ; une randonnée ouverte prend la place de « Sur la carte » sur iPad ; un bivouac ou un POI ouvert depuis les enregistrements montre encore un résumé (lot 5).
+- **Favoris** : la liste se lit dès maintenant ; l'étoile pour en ajouter ou en retirer arrive au lot 6. L'onglet « Hors ligne » arrive au lot 7.
+- **Reste à vérifier** : exports ZIP, en une seule trace et d'une étape seule, pas essayés à l'écran, tri et filtre des listes, randonnée réelle très longue, `traceo.vanko.be`, vrai iPhone.
+- **À reprendre au lot 8** : sur iPad en portrait, le fond gris de la liste s'arrête sous la barre d'onglets.
+
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.
 
 ### Version 2 : propre à iOS, hors de ce plan

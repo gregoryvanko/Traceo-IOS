@@ -172,6 +172,46 @@
         }
       }
     },
+    "Agrandir la fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand details"
+          }
+        }
+      }
+    },
+    "Altitude" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation"
+          }
+        }
+      }
+    },
+    "Altitudes minimale et maximale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum and maximum elevation"
+          }
+        }
+      }
+    },
+    "Aperçu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
     "Application" : {
       "localizations" : {
         "en" : {
@@ -184,6 +224,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Application"
+          }
+        }
+      }
+    },
+    "Arrivée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        }
+      }
+    },
+    "Aucun bivouac ni POI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No bivouacs or POIs"
+          }
+        }
+      }
+    },
+    "Aucun favori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favourites"
           }
         }
       }
@@ -204,6 +274,26 @@
         }
       }
     },
+    "Aucun résultat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        }
+      }
+    },
+    "Aucune randonnée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hikes"
+          }
+        }
+      }
+    },
     "Avis écrits" : {
       "localizations" : {
         "en" : {
@@ -216,6 +306,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avis écrits"
+          }
+        }
+      }
+    },
+    "Bas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
           }
         }
       }
@@ -380,6 +480,16 @@
         }
       }
     },
+    "Cette randonnée n'a pas encore de trace." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This hike has no track yet."
+          }
+        }
+      }
+    },
     "Cette randonnée n'est plus disponible." : {
       "localizations" : {
         "en" : {
@@ -392,6 +502,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette randonnée n'est plus disponible."
+          }
+        }
+      }
+    },
+    "Ceux que vous créez apparaîtront ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ones you create will appear here."
+          }
+        }
+      }
+    },
+    "Chercher par nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by name"
+          }
+        }
+      }
+    },
+    "Choisissez un élément de la liste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an item from the list."
           }
         }
       }
@@ -456,6 +596,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conditions d'utilisation"
+          }
+        }
+      }
+    },
+    "Contenu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Content"
           }
         }
       }
@@ -572,6 +722,16 @@
         }
       }
     },
+    "Distance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
+          }
+        }
+      }
+    },
     "Distance (km)" : {
       "localizations" : {
         "en" : {
@@ -600,6 +760,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distance totale"
+          }
+        }
+      }
+    },
+    "Début" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Dénivelé négatif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation loss"
+          }
+        }
+      }
+    },
+    "Dénivelé positif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation gain"
           }
         }
       }
@@ -684,6 +874,26 @@
         }
       }
     },
+    "Exporter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export"
+          }
+        }
+      }
+    },
+    "Exporter en GPX" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as GPX"
+          }
+        }
+      }
+    },
     "Favoris" : {
       "localizations" : {
         "en" : {
@@ -712,6 +922,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "Filtrer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
           }
         }
       }
@@ -748,6 +968,46 @@
         }
       }
     },
+    "Fin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        }
+      }
+    },
+    "Fin au bivouac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends at a bivouac"
+          }
+        }
+      }
+    },
+    "Fin d'étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End of stage"
+          }
+        }
+      }
+    },
+    "Fin d'étape sans bivouac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends without bivouac"
+          }
+        }
+      }
+    },
     "Fond de carte" : {
       "localizations" : {
         "en" : {
@@ -776,6 +1036,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fond de carte indisponible."
+          }
+        }
+      }
+    },
+    "Format" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
           }
         }
       }
@@ -924,6 +1194,16 @@
         }
       }
     },
+    "Les randonnées, bivouacs et POI d'autres personnes que vous gardez en favoris apparaîtront ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hikes, bivouacs and POIs from other people that you keep as favourites will appear here."
+          }
+        }
+      }
+    },
     "Mes bivouacs et POI" : {
       "localizations" : {
         "en" : {
@@ -968,6 +1248,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mes randonnées"
+          }
+        }
+      }
+    },
+    "Mettre l'étape en évidence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight this stage"
           }
         }
       }
@@ -1068,6 +1358,16 @@
         }
       }
     },
+    "Ouvrir sur la carte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open on the map"
+          }
+        }
+      }
+    },
     "POI" : {
       "localizations" : {
         "en" : {
@@ -1080,6 +1380,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "POI"
+          }
+        }
+      }
+    },
+    "Pas d'altitude : la trace ne contient que des lignes droites." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No elevation: the track only has straight lines."
           }
         }
       }
@@ -1244,6 +1554,16 @@
         }
       }
     },
+    "Profil altimétrique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation profile"
+          }
+        }
+      }
+    },
     "Pseudo" : {
       "localizations" : {
         "en" : {
@@ -1324,6 +1644,16 @@
         }
       }
     },
+    "Publiée par %@ le %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published by %1$@ on %2$@."
+          }
+        }
+      }
+    },
     "Randonnée (OpenFreeMap)" : {
       "localizations" : {
         "en" : {
@@ -1336,6 +1666,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Randonnée (OpenFreeMap)"
+          }
+        }
+      }
+    },
+    "Randonnée impossible à charger." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This hike could not be loaded."
           }
         }
       }
@@ -1432,6 +1772,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien ne correspond aux filtres dans cette zone de la carte."
+          }
+        }
+      }
+    },
+    "Récentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        }
+      }
+    },
+    "Réduire la fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse details"
           }
         }
       }
@@ -1548,6 +1908,16 @@
         }
       }
     },
+    "Seuls les plus récents sont affichés." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the most recent are shown."
+          }
+        }
+      }
+    },
     "Si ce compte existe et que son adresse e-mail est vérifiée, un lien vient d'être envoyé. Il est valable 1 heure." : {
       "localizations" : {
         "en" : {
@@ -1596,6 +1966,16 @@
         }
       }
     },
+    "Titre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        }
+      }
+    },
     "Topographique (OpenTopoMap)" : {
       "localizations" : {
         "en" : {
@@ -1624,6 +2004,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout"
+          }
+        }
+      }
+    },
+    "Toute la randonnée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The whole hike"
+          }
+        }
+      }
+    },
+    "Trier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
           }
         }
       }
@@ -1708,6 +2108,16 @@
         }
       }
     },
+    "Un fichier par jour (archive ZIP)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One file per day (ZIP archive)"
+          }
+        }
+      }
+    },
     "Un filtre contient une valeur invalide." : {
       "localizations" : {
         "en" : {
@@ -1752,6 +2162,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une erreur est survenue. Réessayez dans un instant."
+          }
+        }
+      }
+    },
+    "Une seule trace, un segment par jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A single track, one segment per day"
+          }
+        }
+      }
+    },
+    "Une trace par jour (conseillé)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One track per day (recommended)"
+          }
+        }
+      }
+    },
+    "Utilisateur supprimé · publiée le %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted user · published on %@."
+          }
+        }
+      }
+    },
+    "Vos randonnées apparaîtront ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your hikes will appear here."
           }
         }
       }
@@ -1868,6 +2318,26 @@
         }
       }
     },
+    "dans %lld de mes randonnées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in %lld of my hikes"
+          }
+        }
+      }
+    },
+    "dans aucune de mes randonnées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in none of my hikes"
+          }
+        }
+      }
+    },
     "max" : {
       "localizations" : {
         "en" : {
@@ -1896,6 +2366,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "min"
+          }
+        }
+      }
+    },
+    "modifiée le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "updated %@"
           }
         }
       }
@@ -1944,6 +2424,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "par un utilisateur supprimé"
+          }
+        }
+      }
+    },
+    "privée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "private"
+          }
+        }
+      }
+    },
+    "publique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "public"
+          }
+        }
+      }
+    },
+    "Étape %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage %lld"
           }
         }
       }

@@ -90,13 +90,6 @@ struct MapContentTests {
         #expect(found[0].area == BoundingBox(west: 4.8, south: 50.2, east: 5, north: 50.3) && found[1].area == nil)
     }
 
-    @Test func `trace complète`() async throws {
-        let body = #"{"hike":{"id":"1","segments":[{"mode":"routed","coordinates":[[4,50,120],[4.1,50.1,null]]},{"mode":"jump","coordinates":[[4.1,50.1],[5,51]]},{"mode":"routed","status":"pending"}]}}"#
-        let track = try await client(["/api/hikes/1": body]).track(ofHike: "1")
-        #expect(track.points.count == 4 && track.segments.map(\.isJump) == [false, true, false])
-        #expect(BoundingBox(around: track.points) == BoundingBox(west: 4, south: 50, east: 5, north: 51))
-    }
-
     @Test func `filtres : unités de l'API et saisies refusées`() throws {
         var ranges = HikeRanges()
         #expect(ranges.isEmpty)

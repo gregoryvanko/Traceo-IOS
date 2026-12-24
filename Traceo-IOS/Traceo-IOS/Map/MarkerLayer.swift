@@ -30,6 +30,12 @@ final class DotAnnotation: NSObject, MKAnnotation {
     }
 }
 
+/// Endroit touché sur le profil : suit le doigt.
+final class MovingDot: NSObject, MKAnnotation {
+    @objc dynamic var coordinate: CLLocationCoordinate2D
+    init(at coordinate: CLLocationCoordinate2D) { self.coordinate = coordinate }
+}
+
 nonisolated final class FanLeg: MKPolyline {}
 
 /// Zone de toucher d'au moins 44 points, plus grande que le dessin.

@@ -5,12 +5,19 @@ import TraceoKit
 struct MapScreen: View {
     let model: MapModel
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
     @State private var isListShown = false
+    @State private var cardLevel = HikeCard.Level.figures
+    @State private var screenHeight = 700.0
 
     private static let panelWidth = 340.0
     /// Laisse visible le lien « Mentions légales » de MapKit, en bas à gauche.
     private static let legalLinkHeight = 26.0
-    private var isWide: Bool { width == .regular }
+    /// iPad, et iPhone en paysage : la carte garde toute la hauteur, à côté d'un panneau.
+    private var isWide: Bool { width == .regular || height == .compact }
+    /// Une randonnée ouverte prend la place de la liste, qui revient quand on la ferme.
+    private var panelHike: SelectedHike? { isWide ? model.selection?.hike : nil }
+    private var hasPanel: Bool { isWide && (isListShown || panelHike != nil) }
 
     var body: some View {
         MapView(model: model)
@@ -22,16 +29,31 @@ struct MapScreen: View {
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
             .onChange(of: covered, initial: true) { model.covered = covered }
+            // Rotation : la randonnée ouverte ne doit pas se retrouver sous sa fiche. La carte n'a sa taille
+            // définitive qu'à la fin du mouvement.
+            .onChange(of: isWide) {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    model.frameFocus()
+                }
+            }
+            .onChange(of: model.selection?.hikeID) { cardLevel = .figures }
     }
 
     /// Ce que la carte centre doit tomber dans sa partie visible.
     private var covered: EdgeInsets {
-        EdgeInsets(top: 60, leading: isWide && isListShown ? Self.panelWidth + 16 : 0, bottom: 40, trailing: 0)
+        EdgeInsets(top: 60, leading: hasPanel ? Self.panelWidth + 16 : 0, bottom: 52, trailing: 0)
     }
 
     private var controls: some View {
         HStack(alignment: .top, spacing: 0) {
-            if isWide, isListShown {
+            if let hike = panelHike {
+                HikeCard(hike: hike, model: model)
+                    .frame(width: Self.panelWidth)
+                    .padding([.leading, .top], 12)
+                    .padding(.bottom, Self.legalLinkHeight)
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+            } else if isWide, isListShown {
                 OnMapList(model: model, isPresented: $isListShown, closesOnChoice: false)
                     .frame(width: Self.panelWidth)
                     .clipShape(.rect(cornerRadius: 24))
@@ -42,7 +64,7 @@ struct MapScreen: View {
             }
             VStack(spacing: 8) {
                 HStack(alignment: .top, spacing: 8) {
-                    if !(isWide && isListShown) { listButton }
+                    if !hasPanel { listButton }
                     PlaceSearch(model: model).frame(maxWidth: 420)
                     Spacer(minLength: 0)
                 }
@@ -52,11 +74,7 @@ struct MapScreen: View {
                     Spacer()
                     mapButtons
                 }
-                if let selection = model.selection {
-                    SelectionCard(selection: selection, model: model)
-                        .frame(maxWidth: 460)
-                        .onGeometryChange(for: Double.self) { $0.size.height } action: { model.cardHeight = $0 }
-                }
+                bottomCard
                 Text(model.background.attribution)
                     .font(.caption2)
                     .foregroundStyle(.black)
@@ -72,6 +90,22 @@ struct MapScreen: View {
             .padding(.top, 8)
         }
         .animation(.snappy, value: isListShown)
+        .animation(.snappy, value: panelHike?.id)
+        .onGeometryChange(for: Double.self) { $0.size.height } action: { screenHeight = $0 }
+    }
+
+    /// Randonnée ouverte (iPhone), bivouac ou POI choisi.
+    private var bottomCard: some View {
+        Group {
+            switch model.selection {
+            case .hike(let hike) where !isWide:
+                HikeCard(hike: hike, model: model, level: $cardLevel, maxHeight: min(screenHeight * 0.62, screenHeight - 230))
+            case .place(let place): PlaceCard(place: place, model: model)
+            default: EmptyView()
+            }
+        }
+        .frame(maxWidth: 460)
+        .onGeometryChange(for: Double.self) { $0.size.height } action: { model.cardHeight = $0 }
     }
 
     private var listButton: some View {
@@ -137,20 +171,14 @@ private struct Banner<Action: View>: View {
     }
 }
 
-/// Élément choisi sur la carte. Les fiches complètes arrivent aux lots 3 (randonnées) et 5 (bivouacs et POI).
-private struct SelectionCard: View {
-    let selection: MapSelection
+/// Bivouac ou POI choisi sur la carte. Sa fiche complète arrive au lot 5.
+private struct PlaceCard: View {
+    let place: Place
     let model: MapModel
 
     var body: some View {
         HStack(spacing: 12) {
-            Group {
-                switch selection {
-                case .hike(let hike, _): HikeRow(hike: hike)
-                case .place(let place): PlaceRow(place: place, isMine: model.isMine(place), showsElevation: true)
-                }
-            }
-            .accessibilityElement(children: .combine)
+            PlaceRow(place: place, isMine: model.isMine(place), showsElevation: true)
             Spacer(minLength: 0)
             Button("Fermer", systemImage: "xmark") { model.deselect() }
                 .labelStyle(.iconOnly)

@@ -162,15 +162,12 @@ struct HikeRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(hike.title).font(.headline)
                 Text(figures).font(.subheadline).foregroundStyle(.secondary)
-                Text(byline(hike.isMine, hike.author)).font(.subheadline).foregroundStyle(.secondary)
+                Text(Figures.byline(isMine: hike.isMine, hike.author)).font(.subheadline).foregroundStyle(.secondary)
             }
         }
     }
 
-    private var figures: String {
-        let km = (hike.distance / 1000).formatted(.number.precision(.fractionLength(0...1)))
-        return ["\(km) km", "↑ \(hike.ascent.formatted(.number.precision(.fractionLength(0)))) m", String(localized: "\(hike.stageCount) étapes")].joined(separator: " · ")
-    }
+    private var figures: String { Figures.line(distance: hike.distance, ascent: hike.ascent, stageCount: hike.stageCount) }
 }
 
 struct PlaceRow: View {
@@ -191,14 +188,9 @@ struct PlaceRow: View {
 
     private var details: String {
         var parts = [place.kind.label]
-        if showsElevation, let elevation = place.elevation { parts.append("\(elevation.formatted(.number.precision(.fractionLength(0)))) m") }
-        parts.append(byline(isMine, place.creator))
+        if showsElevation, let elevation = place.elevation { parts.append(Figures.meters(elevation)) }
+        parts.append(Figures.byline(isMine: isMine, place.creator))
         if place.isPending { parts.append(String(localized: "Pas encore public")) }
         return parts.joined(separator: " · ")
     }
-}
-
-private func byline(_ isMine: Bool, _ login: String?) -> String {
-    if isMine { return String(localized: "par moi") }
-    return login.map { String(localized: "par \($0)") } ?? String(localized: "par un utilisateur supprimé")
 }
