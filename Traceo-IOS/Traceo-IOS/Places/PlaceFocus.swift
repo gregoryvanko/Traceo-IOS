@@ -63,6 +63,9 @@ import TraceoKit
 
     private(set) var place: Place
     private(set) var sheet: PlaceSheet?
+    /// Dans mes favoris (B-41).
+    var isFavorite = false
+    let reviews: ReviewsModel
     private(set) var isFailing = false
     private(set) var isUploading = false
     /// Photos déjà reçues, en mémoire seulement : elles ne sont jamais écrites sur l'appareil.
@@ -72,14 +75,21 @@ import TraceoKit
     @ObservationIgnored var onChange: (Change) -> Void = { _ in }
     @ObservationIgnored private let session: Session
 
-    init(_ place: Place, session: Session) { (self.place, self.session) = (place, session) }
+    init(_ place: Place, session: Session) {
+        (self.place, self.session) = (place, session)
+        reviews = ReviewsModel(.bivouac(place.id), summary: place.reviews)
+    }
 
     /// Point qui vient d'être créé.
-    init(_ sheet: PlaceSheet, session: Session) { (place, self.sheet, self.session) = (sheet.place, sheet, session) }
+    convenience init(_ sheet: PlaceSheet, session: Session) {
+        self.init(sheet.place, session: session)
+        show(sheet)
+    }
 
     private func show(_ sheet: PlaceSheet) {
         self.sheet = sheet
         place = sheet.place
+        isFavorite = sheet.isFavorite
         isFailing = false
     }
 

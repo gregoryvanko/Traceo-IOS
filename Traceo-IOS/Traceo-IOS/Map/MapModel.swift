@@ -200,6 +200,9 @@ enum CameraMove {
     var isFiltered: Bool { filter != .all || mineOnly || !rangeParameters.isEmpty }
     func isMine(_ place: Place) -> Bool { place.creatorID == userID }
 
+    /// Pour la recherche limitée à la carte ; `nil` tant qu'elle n'a pas été montrée.
+    var visibleArea: BoundingBox? { area?.box }
+
     func areaChanged(_ box: BoundingBox, center: Coordinate, zoom: Double, byUser: Bool) {
         self.center = center
         if byUser {
@@ -287,6 +290,14 @@ enum CameraMove {
         open(SelectedHike(id: hike.id, title: hike.title, isMine: isMine, line: []), framed: true)
     }
 
+    /// Élément choisi hors de la carte : enregistrement, résultat, profil.
+    func open(_ item: RecordItem) {
+        switch item {
+        case .hike(let hike, let isMine): open(hike, isMine: isMine)
+        case .place(let place, _, _): select(place, framed: true)
+        }
+    }
+
     func reopen() {
         if let hike = selection?.hike { reopen(hike, framed: true) }
     }
@@ -299,6 +310,8 @@ enum CameraMove {
     private func open(_ hike: SelectedHike, framed: Bool?) {
         opening?.cancel()
         hikeBehind = nil
+        // Un ancien message ne parle pas de ce que l'on ouvre.
+        if framed != nil { notice = nil }
         selection = .hike(hike)
         func show(_ points: [Coordinate]) {
             guard let framed, let box = BoundingBox(around: points) else { return }
@@ -413,6 +426,28 @@ enum CameraMove {
         selection = .hike(hike)
     }
 
+    /// B-02 : la trace en attente part d'abord ; en panne, rien n'est publié.
+    func publish(_ id: String, description: String) async throws {
+        let editor = selection?.hikeID == id ? focus?.editor : unsaved[id]
+        if let editor {
+            await editor.flush()
+            guard editor.isSaved else { throw PublishingProblem.unsavedTrack }
+        }
+        published(try await session.guarded { try await $0.publishHike(id, description: description) })
+        // Depuis la liste, la ligne le montre déjà.
+        if selection?.hikeID == id { notice = String(localized: "Randonnée publiée.") }
+    }
+
+    func unpublish(_ id: String) async throws {
+        published(try await session.guarded { try await $0.unpublishHike(id) })
+        if selection?.hikeID == id { notice = String(localized: "Randonnée rendue privée.") }
+    }
+
+    private func published(_ hike: Hike) {
+        if selection?.hikeID == hike.id { focus?.editor?.update(details: hike) }
+        reload()
+    }
+
     func delete(_ id: String) async throws {
         try await session.guarded { try await $0.deleteHike(id) }
         unsaved.removeValue(forKey: id)?.abandon()
@@ -461,6 +496,7 @@ enum CameraMove {
 
     func select(_ place: Place, framed: Bool) {
         let focus = PlaceFocus(place, session: session)
+        notice = nil
         show(focus)
         if framed { move(.point(place.coordinate)) }
         Task { await focus.load() }

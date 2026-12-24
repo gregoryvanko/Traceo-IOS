@@ -35,9 +35,12 @@ struct PlaceCard: View {
             Image(uiImage: MarkerArt.image(for: [.place(focus.place)])).accessibilityHidden(true).padding(.trailing, 12)
             VStack(alignment: .leading, spacing: 2) {
                 Text(focus.place.displayName).font(.headline).lineLimit(2)
-                Text([focus.place.kind.label, focus.place.elevation.map(Figures.meters)].compactMap(\.self).joined(separator: " · "))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Text([focus.place.kind.label, focus.place.elevation.map(Figures.meters)].compactMap(\.self).joined(separator: " · "))
+                    RatingBadge(summary: focus.reviews.summary)
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
@@ -76,6 +79,7 @@ struct PlaceCard: View {
 /// Contenu de la fiche, aussi montré par l'aperçu des enregistrements.
 struct PlaceDetails: View {
     let focus: PlaceFocus
+    @Environment(Session.self) private var session
     @State private var isWarningShown = false
 
     var body: some View {
@@ -120,6 +124,8 @@ struct PlaceDetails: View {
         origin(sheet)
         if let usage = usage(sheet) { Text(usage).foregroundStyle(.secondary) }
         ForEach(sheet.requests) { request in row(request) }
+        // Pas d'avis sur un POI, ni sur un bivouac pas encore partagé.
+        if sheet.place.kind == .bivouac, !sheet.place.isPending { ReviewSection(model: focus.reviews) }
     }
 
     // MARK: Origine
@@ -127,7 +133,7 @@ struct PlaceDetails: View {
     @ViewBuilder private func origin(_ sheet: PlaceSheet) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 0) {
-                Text(sheet.place.creator.map { String(localized: "Créé par \($0).") } ?? String(localized: "Créé par un utilisateur supprimé."))
+                LoginLine(text: sheet.place.creator.map { String(localized: "Créé par \($0).") } ?? String(localized: "Créé par un utilisateur supprimé."), login: sheet.place.creator)
                 // Tout point partagé, et le bivouac récent d'un autre lu par une randonnée publique.
                 if !sheet.place.isPending || sheet.isReadOnly {
                     Button("Ce point est-il vérifié ?", systemImage: "questionmark.circle") { isWarningShown = true }
@@ -143,6 +149,19 @@ struct PlaceDetails: View {
                                 .padding(16)
                                 .presentationCompactAdaptation(.popover)
                         }
+                }
+                Spacer(minLength: 0)
+                if !sheet.place.isPending {
+                    Group {
+                        if sheet.canFavorite { FavoriteButton(item: .place(sheet.place), isOn: Bindable(focus).isFavorite) }
+                        ShareLink("Partager", item: session.server.link(to: .place(sheet.place)), subject: Text(sheet.place.displayName), preview: SharePreview(sheet.place.displayName))
+                            .labelStyle(.iconOnly)
+                    }
+                    .font(.body)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 44, height: 32)
+                    .contentShape(.rect)
                 }
             }
             if sheet.place.isPending, let date = sheet.communityAt?.formatted(date: .numeric, time: .shortened) {

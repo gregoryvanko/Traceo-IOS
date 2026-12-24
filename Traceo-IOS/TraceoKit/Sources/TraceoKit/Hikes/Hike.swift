@@ -101,6 +101,9 @@ public struct Hike: Decodable, Identifiable, Equatable, Sendable {
     public let isMine: Bool
     /// La mienne, ou n'importe laquelle pour l'administrateur.
     public let canEdit: Bool
+    /// Dans mes favoris, à l'ouverture (B-41).
+    public let isFavorite: Bool
+    public let reviews: ReviewSummary
     public private(set) var waypoints: [Waypoint]
     public private(set) var segments: [Segment]
     public private(set) var finalStage: FinalStage
@@ -121,7 +124,7 @@ public struct Hike: Decodable, Identifiable, Equatable, Sendable {
     }
 
     private enum Keys: String, CodingKey {
-        case id, title, description, visibility, publishedAt, author, mine, canEdit, waypoints, segments, finalStage, bivouacs
+        case id, title, description, visibility, publishedAt, author, mine, canEdit, favorite, reviews, waypoints, segments, finalStage, bivouacs
     }
     private struct Author: Decodable { let login: String? }
 
@@ -135,6 +138,8 @@ public struct Hike: Decodable, Identifiable, Equatable, Sendable {
         author = try values.decodeIfPresent(Author.self, forKey: .author)?.login
         isMine = try values.decodeIfPresent(Bool.self, forKey: .mine) ?? false
         canEdit = try values.decodeIfPresent(Bool.self, forKey: .canEdit) ?? false
+        isFavorite = try values.decodeIfPresent(Bool.self, forKey: .favorite) ?? false
+        reviews = try values.decodeIfPresent(ReviewSummary.self, forKey: .reviews) ?? .none
         waypoints = try values.decodeIfPresent([Waypoint].self, forKey: .waypoints) ?? []
         segments = try values.decodeIfPresent([Segment].self, forKey: .segments) ?? []
         finalStage = try values.decodeIfPresent(FinalStage.self, forKey: .finalStage) ?? .empty
@@ -191,10 +196,13 @@ public struct HikeSummary: Decodable, Identifiable, Equatable, Sendable {
     /// 0 : encore sans trace.
     public let stageCount: Int
     public let updatedAt: Date?
-    /// Auteur d'un favori ; `nil` : utilisateur supprimé.
+    /// Auteur d'un favori ou d'un résultat ; `nil` : utilisateur supprimé.
     public let author: String?
+    /// Résultat de recherche : une des miennes.
+    public let isMine: Bool
+    public let reviews: ReviewSummary
 
-    private enum Keys: String, CodingKey { case id, title, visibility, distance, ascent, stageCount, updatedAt, author }
+    private enum Keys: String, CodingKey { case id, title, visibility, distance, ascent, stageCount, updatedAt, author, mine, reviews }
     private struct Author: Decodable { let login: String? }
 
     public init(from decoder: any Decoder) throws {
@@ -207,6 +215,8 @@ public struct HikeSummary: Decodable, Identifiable, Equatable, Sendable {
         stageCount = try values.decodeIfPresent(Int.self, forKey: .stageCount) ?? 0
         updatedAt = try values.decodeIfPresent(String.self, forKey: .updatedAt).flatMap(Date.init(api:))
         author = try values.decodeIfPresent(Author.self, forKey: .author)?.login
+        isMine = try values.decodeIfPresent(Bool.self, forKey: .mine) ?? false
+        reviews = try values.decodeIfPresent(ReviewSummary.self, forKey: .reviews) ?? .none
     }
 }
 
@@ -225,32 +235,6 @@ public struct OwnPlace: Decodable, Identifiable, Equatable, Sendable {
     public init(from decoder: any Decoder) throws {
         place = try Place(from: decoder)
         hikeCount = try decoder.container(keyedBy: Keys.self).decodeIfPresent(Int.self, forKey: .hikes) ?? 0
-    }
-}
-
-/// Contenu d'un autre, gardé en favori (B-41).
-public enum FavoriteItem: Decodable, Identifiable, Equatable, Sendable {
-    case hike(HikeSummary)
-    case place(Place)
-
-    public var id: String {
-        switch self {
-        case .hike(let hike): "h\(hike.id)"
-        case .place(let place): "p\(place.id)"
-        }
-    }
-
-    private enum Keys: String, CodingKey { case kind, author }
-    private struct Author: Decodable { let login: String? }
-
-    public init(from decoder: any Decoder) throws {
-        let values = try decoder.container(keyedBy: Keys.self)
-        if try values.decode(String.self, forKey: .kind) == "hike" {
-            self = .hike(try HikeSummary(from: decoder))
-        } else {
-            let author = try values.decodeIfPresent(Author.self, forKey: .author)?.login
-            self = .place(try Place(from: decoder).created(by: author))
-        }
     }
 }
 

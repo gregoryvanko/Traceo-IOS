@@ -123,6 +123,8 @@ func message(for error: any Error) -> String {
     switch error {
     case ServerAddress.Problem.insecure:
         return String(localized: "Adresse refusée : la connexion doit être sécurisée (https).")
+    case PublishingProblem.unsavedTrack:
+        return String(localized: "Les dernières modifications ne sont pas enregistrées : la randonnée n'est pas publiée. Réessayez.")
     case is ServerAddress.Problem:
         return String(localized: "Adresse de serveur invalide.")
     case APIError.network:
@@ -153,6 +155,14 @@ func message(for error: any Error) -> String {
         case "HIKE_WITHOUT_TRACK": return String(localized: "Cette randonnée n'a pas encore de trace.")
         case "HIKE_READ_ONLY": return String(localized: "Cette randonnée est celle d'un autre : elle se consulte, sans modification.")
         case "PUBLISH_INCOMPLETE": return String(localized: "Une randonnée publique doit avoir un titre et une description.")
+        case "PUBLISH_WITHOUT_TRACK": return String(localized: "Pour être publiée, une randonnée doit avoir une trace.")
+        case "PUBLISH_FORBIDDEN": return String(localized: "Seul l'auteur peut publier sa randonnée.")
+        case "FAVORITE_NOT_ALLOWED": return String(localized: "Seuls une randonnée publique, un bivouac ou un POI communautaire d'un autre peuvent être mis en favori.")
+        case "USER_NOT_FOUND": return String(localized: "Cet utilisateur n'existe plus.")
+        case "INVALID_VISIT_DATE": return String(localized: "Date de passage invalide : elle ne peut pas être dans le futur.")
+        case "REVIEW_NOT_ALLOWED": return String(localized: "Un avis se donne sur la randonnée publique d'un autre ou sur un bivouac communautaire.")
+        case "REVIEW_NOT_FOUND": return String(localized: "Cet avis n'existe plus.")
+        case "REVIEW_EXISTS": return String(localized: "Vous avez déjà donné votre avis : modifiez-le.")
         case "INVALID_TITLE": return String(localized: "Le titre est obligatoire (120 caractères au plus).")
         case "INVALID_DESCRIPTION": return String(localized: "La description est trop longue (5 000 caractères au plus).")
         case "INVALID_TEXT": return String(localized: "Texte trop long (5 000 caractères au plus).")

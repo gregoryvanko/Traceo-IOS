@@ -7,6 +7,13 @@ enum Figures {
     static func meters(_ value: Double) -> String { "\(value.formatted(.number.precision(.fractionLength(0)))) m" }
     static func date(_ date: Date) -> String { date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()) }
 
+    /// « AAAA-MM » de l'API : « décembre 2026 ».
+    static func month(_ text: String) -> String? {
+        let parts = text.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        return Calendar(identifier: .gregorian).date(from: DateComponents(year: parts[0], month: parts[1], day: 15))?.formatted(.dateTime.month(.wide).year())
+    }
+
     /// Distance, D+ et étapes sur une ligne ; sans trace, pas d'étapes (A-70).
     static func line(distance: Double, ascent: Double, stageCount: Int) -> String {
         var parts = [km(distance), "↑ \(meters(ascent))"]

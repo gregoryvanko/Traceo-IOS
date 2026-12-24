@@ -138,8 +138,8 @@ public struct APIClient: Sendable {
         return AreaContent(items: answer.places, isTruncated: answer.truncated)
     }
 
-    public func favorites() async throws -> [FavoriteItem] {
-        struct Answer: Decodable { let favorites: [FavoriteItem] }
+    public func favorites() async throws -> [PublicItem] {
+        struct Answer: Decodable { let favorites: [PublicItem] }
         return try await (call("GET", "account/favorites") as Answer).favorites
     }
 
@@ -164,6 +164,15 @@ public struct APIClient: Sendable {
 
     public func updateHike(_ id: String, title: String, description: String) async throws -> Hike {
         try await (call("PATCH", "hikes/\(id)", body: ["title": title, "description": description]) as HikeAnswer).hike
+    }
+
+    /// B-02 : une randonnée publique a toujours une description, qui part avec la publication.
+    public func publishHike(_ id: String, description: String) async throws -> Hike {
+        try await (call("PATCH", "hikes/\(id)", body: ["visibility": "public", "description": description]) as HikeAnswer).hike
+    }
+
+    public func unpublishHike(_ id: String) async throws -> Hike {
+        try await (call("PATCH", "hikes/\(id)", body: ["visibility": "private"]) as HikeAnswer).hike
     }
 
     public func deleteHike(_ id: String) async throws { try await send("DELETE", "hikes/\(id)") }
@@ -265,6 +274,41 @@ public struct APIClient: Sendable {
     public func photo(_ id: String, of place: Place, size: PlacePhoto.Size) async throws -> Data {
         try await answer("GET", "\(path(place.kind, place.id))/photos/\(id)/\(size.rawValue)", timeout: 60).0
     }
+
+    // MARK: Communauté
+
+    /// `parameters` : ceux de `SearchCriteria` ; pages à partir de 1.
+    public func search(_ parameters: [String: String], page: Int) async throws -> PublicPage {
+        try await call("GET", "search", query: parameters.merging(["page": String(page)]) { $1 })
+    }
+
+    public func profile(of login: String) async throws -> UserProfile {
+        struct Answer: Decodable { let user: UserProfile }
+        return try await (call("GET", "users/\(login)") as Answer).user
+    }
+
+    public func publicContent(of login: String, _ kind: PublicKind, page: Int) async throws -> PublicPage {
+        try await call("GET", "users/\(login)/\(kind.rawValue)", query: ["page": String(page)])
+    }
+
+    public func setFavorite(_ isFavorite: Bool, _ item: SharedItem) async throws {
+        let target = switch item {
+        case .hike(let id): "hikes/\(id)"
+        case .place(let place): path(place.kind, place.id)
+        }
+        try await send(isFavorite ? "PUT" : "DELETE", "\(target)/favorite")
+    }
+
+    public func reviews(of target: ReviewTarget, page: Int = 1) async throws -> ReviewPage {
+        try await call("GET", target.path, query: ["page": String(page)])
+    }
+
+    /// `id` : avis à modifier ; `nil` : nouvel avis.
+    public func saveReview(_ draft: ReviewDraft, id: String? = nil, on target: ReviewTarget) async throws {
+        try await send(id == nil ? "POST" : "PATCH", id.map { "\(target.path)/\($0)" } ?? target.path, body: draft.body)
+    }
+
+    public func deleteReview(_ id: String, on target: ReviewTarget) async throws { try await send("DELETE", "\(target.path)/\(id)") }
 
     // MARK: Appels
 

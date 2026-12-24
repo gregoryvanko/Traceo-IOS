@@ -5,6 +5,7 @@ struct AccountScreen: View {
     let user: User
     @Environment(Session.self) private var session
     @Environment(\.openURL) private var openURL
+    @Environment(ProfileNavigator.self) private var profiles
     @State private var summary: AccountSummary?
     @State private var problem: String?
     @State private var verificationMessage: String?
@@ -20,9 +21,8 @@ struct AccountScreen: View {
                     } else if let email = user.email {
                         LabeledContent("Adresse e-mail", value: email)
                     }
-                    if let month = summary.flatMap({ Self.month($0.since) }) {
-                        LabeledContent("Inscription", value: month.formatted(.dateTime.month(.wide).year()))
-                    }
+                    if let month = summary.flatMap({ Figures.month($0.since) }) { LabeledContent("Inscription", value: month) }
+                    Button("Voir mon profil public") { profiles.open(user.login) }
                 }
                 if user.needsEmailVerification { verification }
                 if let summary { figures(summary) } else if let problem {
@@ -100,11 +100,5 @@ struct AccountScreen: View {
         } catch {
             if summary == nil { problem = message(for: error) }
         }
-    }
-
-    private static func month(_ text: String) -> Date? {
-        let parts = text.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 2 else { return nil }
-        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: 15))
     }
 }

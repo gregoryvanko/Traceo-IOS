@@ -26,12 +26,17 @@ import TraceoKit
         }
     }
     var target: Target?
+    /// Dans mes favoris (B-41).
+    var isFavorite: Bool
+    let reviews: ReviewsModel
     /// A-24 : réticule au centre, affiché sur demande.
     var showsReticle = false
 
     init(_ opened: OpenedHike, editor: TrackEditor? = nil) {
         original = opened
         self.editor = editor
+        isFavorite = opened.hike.isFavorite
+        reviews = ReviewsModel(.hike(opened.hike.id), summary: opened.hike.reviews)
     }
 
     var opened: OpenedHike { editor?.opened ?? original }

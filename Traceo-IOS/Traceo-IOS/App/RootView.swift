@@ -44,6 +44,7 @@ struct MainTabs: View {
     @State private var section = Section.map
     @State private var map: MapModel
     @State private var importer: GPXImporter
+    @State private var profiles = ProfileNavigator()
 
     init(user: User, session: Session) {
         self.user = user
@@ -62,10 +63,17 @@ struct MainTabs: View {
             Tab("Compte", systemImage: "person.crop.circle", value: .account) { AccountScreen(user: user) }
                 .badge(user.needsEmailVerification ? Text(verbatim: "!") : nil)
             Tab("Rechercher", systemImage: "magnifyingglass", value: .search, role: .search) {
-                ComingSoon(title: "Rechercher", systemImage: "magnifyingglass")
+                SearchScreen(map: map) { section = .map }
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .environment(profiles)
+        .sheet(item: Bindable(profiles).shown) { profile in
+            ProfileSheet(login: profile.id) { item in
+                map.open(item)
+                section = .map
+            }
+        }
         .modifier(GPXImportPresenter(importer: importer) { section = .map })
         .onChange(of: session.receivedFile?.name, initial: true) {
             guard let file = session.receivedFile else { return }
@@ -76,19 +84,6 @@ struct MainTabs: View {
             Button("OK") {}
         } message: {
             Text(session.welcome ?? "")
-        }
-    }
-}
-
-/// Onglets construits dans les lots suivants.
-private struct ComingSoon: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView("Bientôt disponible", systemImage: systemImage, description: Text("Cette partie de Traceo arrive dans une prochaine version de l'application."))
-                .navigationTitle(title)
         }
     }
 }

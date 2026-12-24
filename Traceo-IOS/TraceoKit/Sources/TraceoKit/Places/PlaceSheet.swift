@@ -87,11 +87,15 @@ public struct PlaceSheet: Decodable, Equatable, Sendable {
     public let publicHikeCount: Int
     /// Toutes celles des autres, pour qui peut supprimer.
     public let otherHikeCount: Int
+    /// Dans mes favoris, à l'ouverture (B-41).
+    public let isFavorite: Bool
+    /// Partagé, et créé par un autre.
+    public let canFavorite: Bool
     public internal(set) var photos: PlacePhotos
     public internal(set) var requests: [PlaceRequest]
 
     private enum Keys: String, CodingKey {
-        case kind, description, attributes, remarks, canEdit, readOnly, communityAt, hikes, publicHikes, otherHikes, photos, photoLimit, requests
+        case kind, description, attributes, remarks, canEdit, readOnly, communityAt, hikes, publicHikes, otherHikes, photos, photoLimit, requests, favorite, canFavorite
     }
     private struct Attributes: Decodable { let water, shelter, flat: PlaceFields.Answer?; let tentCapacity: Int? }
 
@@ -112,10 +116,12 @@ public struct PlaceSheet: Decodable, Equatable, Sendable {
         self.fields = fields
         canEdit = try values.decodeIfPresent(Bool.self, forKey: .canEdit) ?? false
         isReadOnly = try values.decodeIfPresent(Bool.self, forKey: .readOnly) ?? false
-        communityAt = try values.decodeIfPresent(String.self, forKey: .communityAt).flatMap { try? Date($0, strategy: .iso8601.year().month().day().time(includingFractionalSeconds: true)) }
+        communityAt = try values.decodeIfPresent(String.self, forKey: .communityAt).flatMap(Date.init(api:))
         hikes = try values.decodeIfPresent([HikeName].self, forKey: .hikes) ?? []
         publicHikeCount = try values.decodeIfPresent(Int.self, forKey: .publicHikes) ?? 0
         otherHikeCount = try values.decodeIfPresent(Int.self, forKey: .otherHikes) ?? 0
+        isFavorite = try values.decodeIfPresent(Bool.self, forKey: .favorite) ?? false
+        canFavorite = try values.decodeIfPresent(Bool.self, forKey: .canFavorite) ?? false
         photos = PlacePhotos(photos: try values.decodeIfPresent([PlacePhoto].self, forKey: .photos) ?? [], limit: try values.decodeIfPresent(Int.self, forKey: .photoLimit) ?? 0)
         requests = try values.decodeIfPresent([PlaceRequest].self, forKey: .requests) ?? []
     }

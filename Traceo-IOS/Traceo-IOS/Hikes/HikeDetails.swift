@@ -52,16 +52,27 @@ struct StatsRow: View {
     }
 }
 
-/// Auteur et date de publication (randonnée publique), puis description.
+/// Auteur, date de publication et note (randonnée publique), puis description.
 struct HikeIntroduction: View {
     let hike: Hike
+    let reviews: ReviewSummary
+    /// Toucher la note montre les avis.
+    var showReviews: () -> Void = {}
 
     var body: some View {
-        if hike.isPublic || !hike.description.isEmpty {
+        if hike.isPublic || hike.isMine || !hike.description.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 if hike.isPublic, let date = hike.publishedAt.map(Figures.date) {
-                    Text(hike.author.map { String(localized: "Publiée par \($0) le \(date).") } ?? String(localized: "Utilisateur supprimé · publiée le \(date)."))
-                        .foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        LoginLine(text: hike.author.map { String(localized: "Publiée par \($0) le \(date).") } ?? String(localized: "Utilisateur supprimé · publiée le \(date)."), login: hike.author)
+                        Spacer(minLength: 0)
+                        if reviews.count > 0 { Button(action: showReviews) { RatingBadge(summary: reviews) }.buttonStyle(.plain).accessibilityHint("Voir les avis") }
+                    }
+                    .foregroundStyle(.secondary)
+                    // La description, sélectionnable, déborde pour le toucher sur la ligne du dessus.
+                    .zIndex(1)
+                } else if hike.isMine {
+                    Label("Privée : vous seul la voyez.", systemImage: "lock").foregroundStyle(.secondary)
                 }
                 if !hike.description.isEmpty { Text(hike.description).textSelection(.enabled) }
             }

@@ -33,7 +33,9 @@ struct MapScreen: View {
     var body: some View {
         MapView(model: model)
             .ignoresSafeArea()
-            .overlay { controls }
+            // Tout ce qui se tape est en haut. Sans cela, l'iPad tourné pendant qu'un autre onglet est
+            // affiché garde ici la place d'un clavier déjà refermé.
+            .overlay { controls.ignoresSafeArea(.keyboard) }
             .sheet(isPresented: Binding { isListShown && !isWide } set: { if !$0 { isListShown = false } }) {
                 OnMapList(model: model, isPresented: $isListShown, closesOnChoice: true)
                     .presentationDetents([.medium, .large])

@@ -63,9 +63,7 @@ struct OnMapList: View {
                         }
                     }
                     if let problem = model.rangeProblem {
-                        Text(problem == .inverted ? "Dans un filtre, le minimum dépasse le maximum." : "Un filtre contient une valeur invalide.")
-                            .font(.subheadline)
-                            .foregroundStyle(.red)
+                        RangeProblemText(problem: problem)
                     }
                 }
             }
@@ -125,8 +123,18 @@ struct OnMapList: View {
     }
 }
 
+struct RangeProblemText: View {
+    let problem: HikeRanges.Problem
+
+    var body: some View {
+        Text(problem == .inverted ? "Dans un filtre, le minimum dépasse le maximum." : "Un filtre contient une valeur invalide.")
+            .font(.subheadline)
+            .foregroundStyle(.red)
+    }
+}
+
 /// Minimum et maximum, facultatifs ; pris en compte en quittant le champ.
-private struct RangeFields: View {
+struct RangeFields: View {
     let title: LocalizedStringKey
     let name: String
     @Binding var range: HikeRanges.Range

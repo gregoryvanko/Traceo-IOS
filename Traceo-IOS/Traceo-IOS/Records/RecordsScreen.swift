@@ -38,10 +38,7 @@ struct RecordsScreen: View {
     }
 
     private func open(_ item: RecordItem) {
-        switch item {
-        case .hike(let hike, let isMine): map.open(hike, isMine: isMine)
-        case .place(let place, _, _): map.select(place, framed: true)
-        }
+        map.open(item)
         showMap()
     }
 }
@@ -51,6 +48,14 @@ enum RecordItem: Identifiable, Equatable {
     case hike(HikeSummary, isMine: Bool)
     /// `hikeCount` : mes randonnées qui utilisent ce bivouac ; `nil` pour un POI ou un favori.
     case place(Place, isMine: Bool, hikeCount: Int?)
+
+    /// Contenu public : « mien » si j'en suis l'auteur.
+    init(_ item: PublicItem, userID: String?) {
+        self = switch item {
+        case .hike(let hike): .hike(hike, isMine: hike.isMine)
+        case .place(let place): .place(place, isMine: place.creatorID != nil && place.creatorID == userID, hikeCount: nil)
+        }
+    }
 
     var id: String {
         switch self {
@@ -62,6 +67,12 @@ enum RecordItem: Identifiable, Equatable {
         switch self {
         case .hike(let hike, _): hike.title
         case .place(let place, _, _): place.displayName
+        }
+    }
+    var shared: SharedItem {
+        switch self {
+        case .hike(let hike, _): .hike(hike.id)
+        case .place(let place, _, _): .place(place)
         }
     }
     var kind: Place.Kind? { if case .place(let place, _, _) = self { place.kind } else { nil } }
@@ -112,12 +123,7 @@ enum RecordItem: Identifiable, Equatable {
             let answer: Content = switch section {
             case .hikes: Content(items: try await session.guarded { try await $0.myHikes(sortedBy: sort) }.map { .hike($0, isMine: true) })
             case .places: try await myPlaces()
-            case .favorites: Content(items: try await session.guarded { try await $0.favorites() }.map {
-                switch $0 {
-                case .hike(let hike): .hike(hike, isMine: false)
-                case .place(let place): .place(place, isMine: false, hikeCount: nil)
-                }
-            })
+            case .favorites: Content(items: try await session.guarded { try await $0.favorites() }.map { RecordItem($0, userID: nil) })
             }
             guard !Task.isCancelled else { return }
             content[section] = answer
@@ -136,6 +142,15 @@ enum RecordItem: Identifiable, Equatable {
         }
     }
 
+    func removeFavorite(_ item: RecordItem) async {
+        do {
+            try await session.guarded { try await $0.setFavorite(false, item.shared) }
+            content[.favorites]?.items.removeAll { $0.id == item.id }
+        } catch {
+            problem = message(for: error)
+        }
+    }
+
     private func myPlaces() async throws -> Content {
         let answer = try await session.guarded { try await $0.myPlaces() }
         return Content(items: answer.items.map { .place($0.place, isMine: true, hikeCount: $0.place.kind == .bivouac ? $0.hikeCount : nil) }, isTruncated: answer.isTruncated)
@@ -149,9 +164,12 @@ private struct RecordsList: View {
     let choice: RecordItem?
     let showMap: () -> Void
     let choose: (RecordItem) -> Void
+    @Environment(Session.self) private var session
     @State private var exported: HikeSummary?
     @State private var isCreationShown = false
     @State private var deleted: HikeSummary?
+    @State private var published: Publishing?
+    @State private var unpublished: Publishing?
 
     var body: some View {
         List {
@@ -204,6 +222,7 @@ private struct RecordsList: View {
         } message: { _ in
             Text("Ses bivouacs sont conservés.")
         }
+        .modifier(PublishingActions(published: $published, unpublished: $unpublished, model: map) { Task { await model.load() } })
         .sheet(item: $exported) { GPXExportSheet(id: $0.id, title: $0.title, stages: []) }
     }
 
@@ -235,8 +254,8 @@ private struct RecordsList: View {
         .buttonStyle(.plain)
         .listRowBackground(item.id == choice?.id ? Color.accentColor.opacity(0.18) : nil)
         .accessibilityAddTraits(item.id == choice?.id ? .isSelected : [])
-        .contextMenu { exportButton(item); deleteButton(item) }
-        .swipeActions { deleteButton(item).tint(.red); exportButton(item).tint(.accentColor) }
+        .contextMenu { publishButton(item); exportButton(item); favoriteButton(item); deleteButton(item) }
+        .swipeActions { deleteButton(item).tint(.red); favoriteButton(item, short: true).tint(.orange); exportButton(item).tint(.accentColor) }
     }
 
     @ViewBuilder private func deleteButton(_ item: RecordItem) -> some View {
@@ -244,9 +263,29 @@ private struct RecordsList: View {
         if case .hike(let hike, true) = item { Button("Supprimer", systemImage: "trash") { deleted = hike } }
     }
 
+    @ViewBuilder private func publishButton(_ item: RecordItem) -> some View {
+        if case .hike(let hike, true) = item {
+            let publishing = Publishing(id: hike.id, title: hike.title, description: nil, isMine: true)
+            if hike.isPublic {
+                ShareLink("Partager", item: session.server.link(to: .hike(hike.id)), subject: Text(hike.title), preview: SharePreview(hike.title))
+                Button("Rendre privée", systemImage: "lock") { unpublished = publishing }
+            } else {
+                Button("Publier", systemImage: "globe") { published = publishing }
+            }
+        }
+    }
+
+    /// `short` : une action glissée a la largeur de son texte, qui chasserait la ligne de l'écran.
+    @ViewBuilder private func favoriteButton(_ item: RecordItem, short: Bool = false) -> some View {
+        if model.section == .favorites {
+            Button(short ? "Retirer" : "Retirer de mes favoris", systemImage: "star.slash") { Task { await model.removeFavorite(item) } }
+                .accessibilityLabel("Retirer de mes favoris")
+        }
+    }
+
     @ViewBuilder private func exportButton(_ item: RecordItem) -> some View {
         if case .hike(let hike, _) = item, hike.stageCount > 0 {
-            Button("Exporter en GPX", systemImage: "square.and.arrow.up") { exported = hike }
+            Button("Exporter en GPX", systemImage: "arrow.down.document") { exported = hike }
         }
     }
 
@@ -265,8 +304,11 @@ private struct RecordsList: View {
     }
 }
 
-private struct RecordRow: View {
+struct RecordRow: View {
+    /// Mes enregistrements ; contenu public de tous ; ou d'une seule personne, déjà nommée.
+    enum Style { case records, community, profile }
     let item: RecordItem
+    var style = Style.records
 
     var body: some View {
         switch item {
@@ -275,12 +317,13 @@ private struct RecordRow: View {
                 Text(hike.title).font(.headline)
                 Text(Figures.line(distance: hike.distance, ascent: hike.ascent, stageCount: hike.stageCount)).font(.subheadline).foregroundStyle(.secondary)
                 HStack(spacing: 6) {
-                    if isMine {
+                    if style == .records, isMine {
                         Text(hike.isPublic ? "publique" : "privée")
                         if let date = hike.updatedAt.map(Figures.date) { Text(verbatim: "·"); Text("modifiée le \(date)") }
-                    } else {
-                        Text(Figures.byline(isMine: false, hike.author))
+                    } else if style != .profile {
+                        Text(Figures.byline(isMine: isMine, hike.author))
                     }
+                    RatingBadge(summary: hike.reviews)
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -291,7 +334,12 @@ private struct RecordRow: View {
                 Image(uiImage: MarkerArt.image(for: [.place(place)])).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(place.displayName).font(.headline)
-                    Text(details(place, isMine: isMine, hikeCount: hikeCount)).font(.subheadline).foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        Text(details(place, isMine: isMine, hikeCount: hikeCount))
+                        RatingBadge(summary: place.reviews)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -300,6 +348,10 @@ private struct RecordRow: View {
 
     private func details(_ place: Place, isMine: Bool, hikeCount: Int?) -> String {
         var parts = [place.kind.label]
+        if style != .records {
+            // La recherche ne donne pas le créateur d'un point.
+            return (parts + [place.elevation.map(Figures.meters)].compactMap(\.self)).joined(separator: " · ")
+        }
         if !isMine { parts.append(Figures.byline(isMine: false, place.creator)) }
         if place.isPending { parts.append(String(localized: "Pas encore public")) }
         if let hikeCount {
@@ -310,7 +362,7 @@ private struct RecordRow: View {
 }
 
 /// Aperçu de l'iPad, sans carte.
-private struct RecordPreview: View {
+struct RecordPreview: View {
     let item: RecordItem
     let open: () -> Void
     @Environment(Session.self) private var session
@@ -342,7 +394,13 @@ private struct RecordPreview: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if focus?.opened.stages.isEmpty == false {
-                ToolbarItem { Button("Exporter en GPX", systemImage: "square.and.arrow.up") { isExportShown = true } }
+                ToolbarItem { Button("Exporter en GPX", systemImage: "arrow.down.document") { isExportShown = true } }
+            }
+            if let focus, focus.opened.hike.isPublic {
+                if !focus.opened.hike.isMine {
+                    ToolbarItem { FavoriteButton(item: item.shared, isOn: Bindable(focus).isFavorite) }
+                }
+                ToolbarItem { ShareLink("Partager", item: session.server.link(to: item.shared), subject: Text(item.title), preview: SharePreview(item.title)) }
             }
             ToolbarItem(placement: .primaryAction) { Button("Ouvrir sur la carte", systemImage: "map", action: open) }
         }
@@ -354,12 +412,13 @@ private struct RecordPreview: View {
     }
 
     @ViewBuilder private func hike(_ focus: HikeFocus) -> some View {
-        HikeIntroduction(hike: focus.opened.hike)
+        HikeIntroduction(hike: focus.opened.hike, reviews: focus.reviews.summary)
         if !focus.opened.stages.isEmpty {
             StatsRow(stats: focus.opened.stats)
             ProfileChart(focus: focus).frame(height: 200)
         }
         StageList(focus: focus)
+        if focus.opened.hike.isPublic { ReviewSection(model: focus.reviews) }
     }
 
     private func load() async {

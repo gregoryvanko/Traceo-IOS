@@ -84,6 +84,8 @@ struct MapView: UIViewRepresentable {
         private var aimed: (at: CLLocationCoordinate2D, scale: Double)?
         private var settling: Task<Void, Never>?
         private var isCenterStale = false
+        /// Carte au repos : où tombe le centre de la caméra dans la vue, et sa distance pour une échelle de 1.
+        private var resting: (anchor: CGPoint, distance: Double)?
         private var isAwaitingUser = false
         private var isMovedByUser = false
 
@@ -548,11 +550,18 @@ struct MapView: UIViewRepresentable {
             // Le centre de la caméra n'est pas celui de la vue : MapKit tient compte des marges de l'écran.
             if isCenterStale { refreshCenter() }
             let camera = map.camera.copy() as! MKMapCamera
-            let anchor = map.convert(camera.centerCoordinate, toPointTo: map)
+            let from = MKMapPoint(camera.centerCoordinate), shown = MKMapPoint(map.centerCoordinate)
+            // Carte en vol : la caméra est déjà celle d'arrivée, mais échelle et conversions sont encore celles du départ.
+            if resting == nil || hypot(from.x - shown.x, from.y - shown.y) < map.mapPointsPerPoint {
+                resting = (
+                    map.convert(camera.centerCoordinate, toPointTo: map),
+                    camera.centerCoordinateDistance / map.mapPointsPerPoint / cos(camera.centerCoordinate.latitude * .pi / 180)
+                )
+            }
+            guard let (anchor, distance) = resting else { return }
             let target = MKMapPoint(x: center.x + (anchor.x - middle.x) * scale, y: center.y + (anchor.y - middle.y) * scale).coordinate
             // La distance est en mètres au sol, l'échelle dans une projection qui les étire vers les pôles.
-            let stretch = cos(target.latitude * .pi / 180) / cos(camera.centerCoordinate.latitude * .pi / 180)
-            camera.centerCoordinateDistance *= scale / map.mapPointsPerPoint * stretch
+            camera.centerCoordinateDistance = distance * scale * cos(target.latitude * .pi / 180)
             camera.centerCoordinate = target
             map.setCamera(camera, animated: animated && !UIAccessibility.isReduceMotionEnabled)
         }

@@ -15,6 +15,9 @@ struct HikeCard: View {
     @State private var sheet: Sheet?
     @State private var isDeletionAsked = false
     @State private var problem: String?
+    @State private var published: Publishing?
+    @State private var unpublished: Publishing?
+    @Environment(Session.self) private var session
 
     private enum Sheet: Identifiable {
         case export, details, stage(Stage)
@@ -58,6 +61,7 @@ struct HikeCard: View {
                 }
             }
         }
+        .modifier(PublishingActions(published: $published, unpublished: $unpublished, model: model))
         .confirmationDialog("Supprimer la randonnée « \(hike.title) » ?", isPresented: $isDeletionAsked, titleVisibility: .visible) {
             Button("Supprimer définitivement", role: .destructive) {
                 Task { do { try await model.delete(hike.id) } catch { problem = message(for: error) } }
@@ -107,17 +111,16 @@ struct HikeCard: View {
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let focus = hike.focus {
-                if focus.editor == nil {
-                    if !focus.opened.stages.isEmpty { exportButton.labelStyle(.iconOnly).frame(width: 44, height: 44).contentShape(.rect) }
-                } else {
-                    if !focus.isEditing {
-                        Button("Modifier la trace", systemImage: "pencil") { withAnimation(.snappy) { focus.isEditing = true } }
-                            .labelStyle(.iconOnly)
-                            .frame(width: 44, height: 44)
-                            .contentShape(.rect)
-                    }
-                    menu(focus)
+                if focus.opened.hike.isPublic, !hike.isMine {
+                    FavoriteButton(item: .hike(hike.id), isOn: Bindable(focus).isFavorite).frame(width: 44, height: 44).contentShape(.rect)
                 }
+                if focus.editor != nil, !focus.isEditing {
+                    Button("Modifier la trace", systemImage: "pencil") { withAnimation(.snappy) { focus.isEditing = true } }
+                        .labelStyle(.iconOnly)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                menu(focus)
             }
             Button("Fermer", systemImage: "xmark") { model.deselect() }
                 .labelStyle(.iconOnly)
@@ -130,7 +133,7 @@ struct HikeCard: View {
     }
 
     private var exportButton: some View {
-        Button("Exporter en GPX", systemImage: "square.and.arrow.up") {
+        Button("Exporter en GPX", systemImage: "arrow.down.document") {
             Task {
                 await hike.focus?.editor?.flush() // le fichier vient du serveur
                 sheet = .export
@@ -140,11 +143,24 @@ struct HikeCard: View {
 
     private func menu(_ focus: HikeFocus) -> some View {
         Menu {
-            Button("Titre et description", systemImage: "character.cursor.ibeam") { sheet = .details }
-            Button("Ajouter une étape depuis un GPX", systemImage: "square.and.arrow.down") { importer.pick(into: hike.id) }
+            let opened = focus.opened.hike
+            if opened.isPublic {
+                ShareLink("Partager", item: session.server.link(to: .hike(hike.id)), subject: Text(hike.title), preview: SharePreview(hike.title))
+            }
             if !focus.opened.stages.isEmpty { exportButton }
-            Divider()
-            Button("Supprimer la randonnée", systemImage: "trash", role: .destructive) { isDeletionAsked = true }
+            if focus.editor != nil {
+                Divider()
+                Button("Titre et description", systemImage: "character.cursor.ibeam") { sheet = .details }
+                Button("Ajouter une étape depuis un GPX", systemImage: "square.and.arrow.down") { importer.pick(into: hike.id) }
+                let publishing = Publishing(id: hike.id, title: hike.title, description: opened.description, isMine: hike.isMine)
+                if opened.isPublic {
+                    Button("Rendre privée", systemImage: "lock") { unpublished = publishing }
+                } else if hike.isMine {
+                    Button("Publier", systemImage: "globe") { published = publishing }
+                }
+                Divider()
+                Button("Supprimer la randonnée", systemImage: "trash", role: .destructive) { isDeletionAsked = true }
+            }
         } label: {
             Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect)
         }
@@ -185,14 +201,15 @@ struct HikeCard: View {
     }
 
     private var details: some View {
-        ScrollView {
+        ScrollViewReader { scroll in ScrollView {
             VStack(spacing: 0) {
                 figures
                 chart
                 if let focus = hike.focus {
                     VStack(spacing: 16) {
-                        HikeIntroduction(hike: focus.opened.hike)
+                        HikeIntroduction(hike: focus.opened.hike, reviews: focus.reviews.summary) { withAnimation { scroll.scrollTo("reviews", anchor: .top) } }
                         StageList(focus: focus, actions: actions(focus)) { shown() }
+                        if focus.opened.hike.isPublic { ReviewSection(model: focus.reviews).id("reviews") }
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)
@@ -200,7 +217,7 @@ struct HikeCard: View {
                 }
             }
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .scrollBounceBehavior(.basedOnSize) }
     }
 
     private func choose(_ stage: Stage) {

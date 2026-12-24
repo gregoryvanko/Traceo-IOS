@@ -60,10 +60,12 @@ public struct Place: Decodable, Identifiable, Equatable, Sendable {
     public let isPending: Bool
     /// Je peux le renommer et le déplacer sans demande : le mien avant sa publication, ou administrateur.
     public let canMove: Bool
+    /// Bivouac seulement : un POI ne reçoit pas d'avis.
+    public let reviews: ReviewSummary
     /// Date ISO 8601 : l'ordre alphabétique est celui du temps.
     let updatedAt: String
 
-    private enum Keys: String, CodingKey { case id, kind, name, lat, lon, elevation, creator, pending, canMove, updatedAt }
+    private enum Keys: String, CodingKey { case id, kind, name, lat, lon, elevation, creator, pending, canMove, reviews, updatedAt }
     private struct Creator: Decodable { let id: String?; let login: String? }
 
     public init(from decoder: any Decoder) throws {
@@ -78,6 +80,7 @@ public struct Place: Decodable, Identifiable, Equatable, Sendable {
         creator = author?.login
         isPending = try values.decodeIfPresent(Bool.self, forKey: .pending) ?? false
         canMove = try values.decodeIfPresent(Bool.self, forKey: .canMove) ?? isPending
+        reviews = try values.decodeIfPresent(ReviewSummary.self, forKey: .reviews) ?? .none
         updatedAt = try values.decodeIfPresent(String.self, forKey: .updatedAt) ?? ""
     }
 
