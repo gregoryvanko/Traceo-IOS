@@ -5,6 +5,8 @@ public enum APIError: Error, Equatable {
     case network
     /// Erreur de l'API : `code` est stable, `retryAfter` en secondes.
     case server(status: Int, code: String, retryAfter: Int?)
+    /// COM-10 : un point du même type à moins de 50 m. `name` est `nil` s'il n'est pas encore public.
+    case tooClose(name: String?)
     /// Une réponse, mais pas celle d'un serveur Traceo.
     case notTraceo
 
@@ -177,14 +179,6 @@ public struct APIClient: Sendable {
         return try await (call("POST", "route", body: ["from": Point(from), "to": Point(to)]) as Answer).coordinates
     }
 
-    /// Point de la trace converti en bivouac. `isReused` : un bivouac à moins de 50 m est repris à la place.
-    public func createBivouac(at point: Coordinate, name: String, description: String) async throws -> (place: Place, isReused: Bool) {
-        struct Body: Encodable { let lat, lon: Double; let name, description: String; let forTrack = true }
-        struct Answer: Decodable { let bivouac: Place; let reused: Bool? }
-        let answer: Answer = try await call("POST", "bivouacs", body: Body(lat: point.latitude, lon: point.longitude, name: name, description: description))
-        return (answer.bivouac, answer.reused ?? false)
-    }
-
     public func renameBivouac(_ id: String, to name: String) async throws -> Place {
         struct Answer: Decodable { let bivouac: Place }
         return try await (call("PATCH", "bivouacs/\(id)", body: ["name": name]) as Answer).bivouac
@@ -203,10 +197,82 @@ public struct APIClient: Sendable {
         return .done(OpenedHike(answer.hike))
     }
 
+    // MARK: Bivouacs et POI
+
+    private struct SheetAnswer: Decodable {
+        let sheet: PlaceSheet
+        let isReused: Bool
+        private enum Keys: String, CodingKey { case bivouac, poi, reused }
+        init(from decoder: any Decoder) throws {
+            let values = try decoder.container(keyedBy: Keys.self)
+            sheet = try values.decodeIfPresent(PlaceSheet.self, forKey: .bivouac) ?? values.decode(PlaceSheet.self, forKey: .poi)
+            isReused = try values.decodeIfPresent(Bool.self, forKey: .reused) ?? false
+        }
+    }
+
+    private func path(_ kind: Place.Kind, _ id: String) -> String { "\(kind == .bivouac ? "bivouacs" : "pois")/\(id)" }
+
+    public func openPlace(_ kind: Place.Kind, _ id: String) async throws -> PlaceSheet {
+        try await (call("GET", path(kind, id)) as SheetAnswer).sheet
+    }
+
+    /// `key` : tirée une fois par saisie ; un envoi répété ne crée pas de doublon. `forTrack` : un bivouac à moins
+    /// de 50 m est repris à la place (`isReused`).
+    public func createPlace(_ fields: PlaceFields, at point: Coordinate, key: UUID, forTrack: Bool = false) async throws -> (sheet: PlaceSheet, isReused: Bool) {
+        var body = fields.changes(from: PlaceFields(kind: fields.kind))
+        body["clientId"] = .text(key.uuidString)
+        body["lat"] = .degrees(point.latitude)
+        body["lon"] = .degrees(point.longitude)
+        if fields.kind != .bivouac { body["type"] = .text(fields.kind.rawValue) }
+        if forTrack { body["forTrack"] = .flag(true) }
+        let answer: SheetAnswer = try await call("POST", fields.kind == .bivouac ? "bivouacs" : "pois", body: body, timeout: 30)
+        return (answer.sheet, answer.isReused)
+    }
+
+    public func updatePlace(_ sheet: PlaceSheet, to fields: PlaceFields) async throws -> PlaceSheet {
+        try await (call("PATCH", path(sheet.place.kind, sheet.place.id), body: fields.changes(from: sheet.fields)) as SheetAnswer).sheet
+    }
+
+    public func movePlace(_ place: Place, to point: Coordinate) async throws -> PlaceSheet {
+        let body: [String: JSONValue] = ["lat": .degrees(point.latitude), "lon": .degrees(point.longitude)]
+        return try await (call("PATCH", path(place.kind, place.id), body: body, timeout: 30) as SheetAnswer).sheet
+    }
+
+    public func deletePlace(_ place: Place) async throws { try await send("DELETE", path(place.kind, place.id)) }
+
+    private struct RequestsAnswer: Decodable { let requests: [PlaceRequest] }
+
+    /// Demandes en attente sur ce point, la nouvelle comprise.
+    public func propose(_ proposal: PlaceProposal, on place: Place, comment: String) async throws -> [PlaceRequest] {
+        try await (call("POST", "\(path(place.kind, place.id))/requests", body: proposal.body(comment: comment)) as RequestsAnswer).requests
+    }
+
+    public func cancelRequest(_ id: String, on place: Place) async throws -> [PlaceRequest] {
+        try await (call("DELETE", "\(path(place.kind, place.id))/requests/\(id)") as RequestsAnswer).requests
+    }
+
+    /// `jpeg` : préparée par `PhotoFile`.
+    public func addPhoto(_ jpeg: Data, to place: Place) async throws -> PlacePhotos {
+        let (data, response) = try await exchange("POST", "\(path(place.kind, place.id))/photos", query: [:], content: (jpeg, "image/jpeg"), timeout: 120)
+        try check(data, response)
+        return try decode(data)
+    }
+
+    public func deletePhoto(_ id: String, of place: Place) async throws -> PlacePhotos {
+        try await call("DELETE", "\(path(place.kind, place.id))/photos/\(id)")
+    }
+
+    public func photo(_ id: String, of place: Place, size: PlacePhoto.Size) async throws -> Data {
+        try await answer("GET", "\(path(place.kind, place.id))/photos/\(id)/\(size.rawValue)", timeout: 60).0
+    }
+
     // MARK: Appels
 
     private func call<Answer: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, timeout: Double? = nil) async throws -> Answer {
-        let data = try await send(method, path, query: query, body: body, timeout: timeout)
+        try decode(await send(method, path, query: query, body: body, timeout: timeout))
+    }
+
+    private func decode<Answer: Decodable>(_ data: Data) throws -> Answer {
         do { return try JSONDecoder().decode(Answer.self, from: data) } catch { throw APIError.notTraceo }
     }
 
@@ -251,11 +317,12 @@ public struct APIClient: Sendable {
 
     private func check(_ data: Data, _ response: HTTPURLResponse) throws {
         guard !(200..<300).contains(response.statusCode) else { return }
-        struct Failure: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
+        struct Failure: Decodable { struct Near: Decodable { let name: String? }; struct Detail: Decodable { let code: String; let near: Near? }; let error: Detail }
         guard let failure = try? JSONDecoder().decode(Failure.self, from: data) else {
             // Page d'erreur d'un proxy devant un serveur arrêté : une panne, pas un autre site.
             throw response.statusCode >= 500 ? APIError.network : APIError.notTraceo
         }
+        if failure.error.code == "PLACE_TOO_CLOSE" { throw APIError.tooClose(name: failure.error.near.map { $0.name ?? "" }) }
         throw APIError.server(
             status: response.statusCode, code: failure.error.code,
             retryAfter: response.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)

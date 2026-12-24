@@ -162,7 +162,7 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 
 - **Mêmes chiffres que le web** : une randonnée de référence (saut, altitudes manquantes, étapes) est calculée par le code JavaScript du web ; le code Swift doit retrouver chaque distance, altitude et statistique, étape par étape. Ce test est rejoué avec les autres. Rayon terrestre et arrondis repris du web.
 - **Vérifié** : fiche à trois hauteurs sur iPhone, panneau latéral sur iPad et iPhone en paysage, rotation dans les deux sens, profil → trace et trace → profil, étape mise en évidence sur la carte et le profil, randonnées publiques d'un autre avec leur bivouac pas encore public, export GPX d'une randonnée entière jusqu'à la feuille de partage (fichier valide, une trace par jour), « Mes enregistrements » (trois listes, en deux colonnes avec aperçu sur iPad), serveur arrêté puis « Réessayer », anglais.
-- **Écarts avec le web** : l'export est aussi proposé sur la fiche de ses propres randonnées ; une randonnée ouverte prend la place de « Sur la carte » sur iPad ; un bivouac ou un POI ouvert depuis les enregistrements montre encore un résumé (lot 5).
+- **Écarts avec le web** : l'export est aussi proposé sur la fiche de ses propres randonnées ; une randonnée ouverte prend la place de « Sur la carte » sur iPad.
 - **Favoris** : la liste se lit dès maintenant ; l'étoile pour en ajouter ou en retirer arrive au lot 6. L'onglet « Hors ligne » arrive au lot 7.
 - **Reste à vérifier** : exports ZIP, en une seule trace et d'une étape seule, pas essayés à l'écran, tri et filtre des listes, randonnée réelle très longue, `traceo.vanko.be`, vrai iPhone.
 - **À reprendre au lot 8** : sur iPad en portrait, le fond gris de la liste s'arrête sous la barre d'onglets.
@@ -175,9 +175,22 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - **Mêmes règles que le web** : 248 modifications au hasard sont jouées par le code JavaScript du web ; le code Swift doit donner la même trace à chaque fois. Ce test est rejoué avec les autres.
 - **Gestes** : toucher la carte ajoute un point, glisser un point le déplace, toucher un point ou un segment ouvre son menu, appui long sur un segment y insère un point. Un réticule permet de viser au centre de la carte.
 - **Vérifié** : annuler, inverser, boucler, « aucun chemin » (pointillés rouges), étapes (renommer, note, supprimer), titre, suppression d'une randonnée, import GPX (deux traces, fichier invalide, étape ajoutée, « Ouvrir avec Traceo » depuis Fichiers), calcul en panne puis « Recalculer », serveur arrêté puis enregistrement à son retour, app quittée juste après un geste, iPad en portrait et en paysage, anglais.
-- **Choix faits** : modifier le titre et la description et supprimer une randonnée sont inclus dans ce lot ; pendant l'édition, le double toucher ne zoome pas (sinon chaque point posé attendrait) et la barre d'onglets est masquée. Créer un bivouac ou un POI par **+** reste au lot 5, publier au lot 6.
+- **Choix faits** : modifier le titre et la description et supprimer une randonnée sont inclus dans ce lot ; pendant l'édition, le double toucher ne zoome pas (sinon chaque point posé attendrait) et la barre d'onglets est masquée. Publier est au lot 6.
 - **Limite connue** : si l'app est fermée de force avant le retour du serveur, la dernière modification est perdue, comme sur le web. À revoir avec le hors ligne (lot 7).
 - **Reste à vérifier** : vrai BRouter et `traceo.vanko.be`, gestes sur un vrai iPhone, « Rétablir » et le refus de déplacer un bivouac partagé à l'écran, trace proche de la limite de 500 points.
+
+### Résultat du lot 5 (24/12/2026)
+
+Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Traceo local et jetable, deux comptes et l'administrateur. **BRouter était simulé**, donc les altitudes calculées aussi.
+
+- **Critère atteint** : un bivouac est créé, reçoit une photo, est déplacé, modifié puis supprimé depuis l'app. Un point communautaire reçoit les quatre sortes de demandes ; déplacement et retrait de photo ont été acceptés, la suppression refusée, et l'app montre le résultat.
+- **Créer** : **+** sur la carte ou dans « Enregistrements », la croix au centre désigne l'endroit, puis le formulaire. Revenir à la croix ne perd pas la saisie.
+- **Règle des 50 m** : le point gênant est nommé, sauf s'il est encore caché, et la carte reste sur l'endroit visé.
+- **Photos** : réduites à 2 048 pixels et débarrassées de leurs métadonnées, position comprise, **sur l'appareil** avant l'envoi.
+- **Vérifié aussi** : trois photos au plus, fiche longue, conversion d'un point de la trace en bivouac, randonnée recalculée après le déplacement de son bivouac, serveur qui ne répond pas, rotation de l'iPad pendant un placement, anglais.
+- **Écarts avec le web** : le crayon ouvre un menu au lieu d'un mode de modification ; un déplacement se fait à la croix, pas en glissant le marqueur ; une photo se supprime depuis son affichage en grand ; le commentaire d'une proposition est dans le même formulaire.
+- **Pas encore dans l'app** : l'administrateur traite les demandes sur le web jusqu'au lot 9 ; favoris, avis, partage et profils au lot 6 ; création sans réseau au lot 7.
+- **Reste à vérifier** : appareil photo (absent du simulateur), vrai BRouter, `traceo.vanko.be`, vrai iPhone.
 
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.
 

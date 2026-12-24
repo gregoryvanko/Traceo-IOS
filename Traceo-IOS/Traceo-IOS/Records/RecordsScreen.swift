@@ -185,7 +185,9 @@ private struct RecordsList: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 options
-                if model.section == .hikes {
+                if model.section == .places {
+                    Menu("Créer", systemImage: "plus") { PlaceCreationButtons(model: map, onStart: showMap) }
+                } else if model.section == .hikes {
                     Menu("Créer", systemImage: "plus") {
                         Button("Nouvelle randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath") { isCreationShown = true }
                         Button("Importer un GPX", systemImage: "square.and.arrow.down") { importer.pick() }
@@ -313,6 +315,7 @@ private struct RecordPreview: View {
     let open: () -> Void
     @Environment(Session.self) private var session
     @State private var focus: HikeFocus?
+    @State private var place: PlaceFocus?
     @State private var problem: String?
     @State private var isExportShown = false
 
@@ -326,9 +329,9 @@ private struct RecordPreview: View {
                         Text(problem).foregroundStyle(.secondary)
                         Button("Réessayer") { Task { await load() } }
                     } else { ProgressView().frame(maxWidth: .infinity) }
-                case .place(let place, _, _):
+                case .place:
                     RecordRow(item: item)
-                    if let elevation = place.elevation { LabeledContent("Altitude", value: Figures.meters(elevation)) }
+                    if let place { PlaceDetails(focus: place) }
                 }
             }
             .frame(maxWidth: 640)
@@ -344,6 +347,7 @@ private struct RecordPreview: View {
             ToolbarItem(placement: .primaryAction) { Button("Ouvrir sur la carte", systemImage: "map", action: open) }
         }
         .task { await load() }
+        .modifier(PlaceActions(focus: place))
         .sheet(isPresented: $isExportShown) {
             if let opened = focus?.opened { GPXExportSheet(id: opened.hike.id, title: opened.hike.title, stages: opened.stages) }
         }
@@ -359,6 +363,11 @@ private struct RecordPreview: View {
     }
 
     private func load() async {
+        if case .place(let chosen, _, _) = item, place == nil {
+            let focus = PlaceFocus(chosen, session: session)
+            place = focus
+            await focus.load()
+        }
         guard case .hike(let hike, _) = item, focus == nil else { return }
         problem = nil
         do {

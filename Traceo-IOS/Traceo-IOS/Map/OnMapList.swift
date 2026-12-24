@@ -173,7 +173,6 @@ struct HikeRow: View {
 struct PlaceRow: View {
     let place: Place
     let isMine: Bool
-    var showsElevation = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -188,7 +187,6 @@ struct PlaceRow: View {
 
     private var details: String {
         var parts = [place.kind.label]
-        if showsElevation, let elevation = place.elevation { parts.append(Figures.meters(elevation)) }
         parts.append(Figures.byline(isMine: isMine, place.creator))
         if place.isPending { parts.append(String(localized: "Pas encore public")) }
         return parts.joined(separator: " · ")

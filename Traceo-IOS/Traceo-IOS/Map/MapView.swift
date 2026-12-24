@@ -50,6 +50,8 @@ struct MapView: UIViewRepresentable {
         map.overrideUserInterfaceStyle = .light // les fonds sont clairs
         map.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 200)
         context.coordinator.attach(to: map)
+        // La barre d'onglets se cache après coup : la croix doit rester au milieu de ce qui est visible.
+        map.onInsetsChange = { [weak coordinator = context.coordinator] in coordinator?.insetsChanged() }
         return map
     }
 
@@ -76,6 +78,12 @@ struct MapView: UIViewRepresentable {
         private var foundDot: DotAnnotation?
 
         private var cameraID = 0
+        private var lastMove: (move: CameraMove, clear: CGRect, date: Date)?
+        private var seen: (clear: CGRect, bounds: CGRect) = (.zero, .zero)
+        /// Endroit sous la croix pendant un placement, et échelle de la carte.
+        private var aimed: (at: CLLocationCoordinate2D, scale: Double)?
+        private var settling: Task<Void, Never>?
+        private var isCenterStale = false
         private var isAwaitingUser = false
         private var isMovedByUser = false
 
@@ -118,7 +126,7 @@ struct MapView: UIViewRepresentable {
             let focus = model.focus, isEditing = focus?.isEditing ?? false
             showHike(model.selection?.hike.map { DrawnHike(hike: $0, opened: focus?.opened, isEditing: isEditing) })
             showHighlight(highlighted(focus))
-            handles.update(clear: clearFrame)
+            clearFrameChanged()
             showCursor(model.focus?.cursorPoint?.coordinate)
             showFoundPlace(model.foundPlace)
             let icons = model.showsTraces ? [] : model.shownHikes.filter { $0.id != model.selection?.hikeID }.map(MarkerItem.hike)
@@ -349,6 +357,7 @@ struct MapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, didSelect annotation: any MKAnnotation) {
             mapView.deselectAnnotation(annotation, animated: false)
             guard let marker = annotation as? MarkerAnnotation, map.isScrollEnabled else { return }
+            if model.placing != nil { return aim(at: marker.coordinate) }
             if marker.members.count > 1 {
                 if marker.members.count > MarkerLayout.fanLimit { zoomIn(on: marker.members) }
                 else if markers.isOpen(marker) { markers.closeFan(animated: true) }
@@ -362,10 +371,70 @@ struct MapView: UIViewRepresentable {
             }
         }
 
+        func insetsChanged() {
+            isCenterStale = true
+            clearFrameChanged()
+        }
+
+        /// Un mouvement tout juste demandé vise le milieu de ce qui est visible à la fin, pas au début.
+        private func clearFrameChanged() {
+            let clear = clearFrame
+            let isNew = seen.clear != clear || seen.bounds != map.bounds
+            seen = (clear, map.bounds)
+            // Avant tout mouvement : ceux qui suivent ne doivent pas changer l'endroit visé.
+            if isNew, model.placing != nil { settleAimLater() }
+            handles.update(clear: clear)
+            if model.placing == nil { aimed = nil }
+            if let last = lastMove, last.clear != clear, last.date.timeIntervalSinceNow > -1 {
+                perform(last.move)
+            } else if model.placing != nil {
+                // La croix garde le même endroit quand la barre du bas change de hauteur ou que l'appareil tourne.
+                if let aimed { if isNew { set(center: MKMapPoint(aimed.at), scale: aimed.scale) } }
+                else { readAim() }
+            }
+        }
+
+        private func readAim() { aimed = handles.aim.map { ($0.location, map.mapPointsPerPoint) } }
+
+        /// MapKit ne recale son centre et son échelle qu'après une rotation ou un changement de marges, sans toujours
+        /// l'annoncer : une fois l'écran stable, la croix revient exactement sur l'endroit visé.
+        private func settleAimLater() {
+            settling?.cancel()
+            settling = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(600))
+                for _ in 0..<4 {
+                    guard !Task.isCancelled, let self, self.settleAim() else { break }
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                if !Task.isCancelled { self?.settling = nil }
+            }
+        }
+
+        /// Vrai s'il a fallu bouger la carte.
+        private func settleAim() -> Bool {
+            guard model.placing != nil, let aimed else { return false }
+            if abs(map.mapPointsPerPoint / aimed.scale - 1) > 0.01 {
+                set(center: MKMapPoint(aimed.at), scale: aimed.scale, animated: false)
+                return true
+            }
+            let at = map.convert(aimed.at, toPointTo: map), clear = clearFrame
+            guard hypot(at.x - clear.midX, at.y - clear.midY) > 1 else { return false }
+            let center = map.convert(map.centerCoordinate, toPointTo: map)
+            map.setCenter(map.convert(CGPoint(x: center.x + at.x - clear.midX, y: center.y + at.y - clear.midY), toCoordinateFrom: map), animated: false)
+            return true
+        }
+
+        /// L'endroit touché vient sous la croix.
+        private func aim(at point: CLLocationCoordinate2D) {
+            let point = Coordinate(latitude: point.latitude, longitude: point.longitude)
+            if let box = BoundingBox(around: [point]) { model.move(.center(box)) }
+        }
+
         // MARK: Toucher une trace
 
         @objc private func tapped(_ gesture: UITapGestureRecognizer) {
             markers.closeFan(animated: true)
+            if model.placing != nil { return aim(at: map.convert(gesture.location(in: map), toCoordinateFrom: map)) }
             if model.focus?.isEditing == true { return handles.tapped(at: gesture.location(in: map)) }
             let scale = map.mapPointsPerPoint
             let at = MKMapPoint(map.convert(gesture.location(in: map), toCoordinateFrom: map))
@@ -411,6 +480,11 @@ struct MapView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
             isMovedByUser = mapView.subviews.first?.gestureRecognizers?.contains { [.began, .changed, .ended].contains($0.state) } ?? false
+            // Le doigt reprend la main.
+            if isMovedByUser {
+                settling?.cancel()
+                settling = nil
+            }
         }
 
         func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) { markers.zoomChanging() }
@@ -418,6 +492,8 @@ struct MapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             guard mapView.bounds.width > 0, (mapView as? ViewpointMapView)?.pendingViewpoint == nil else { return }
             markers.zoomChanged()
+            // Tant que le cadre change, l'endroit visé reste celui d'avant.
+            if model.placing != nil, settling == nil, seen.bounds == mapView.bounds, seen.clear == clearFrame { readAim() }
             let rect = mapView.visibleMapRect
             let topLeft = rect.origin.coordinate, bottomRight = MKMapPoint(x: rect.maxX, y: rect.maxY).coordinate
             let zoom = mapView.zoom(forScale: mapView.mapPointsPerPoint)
@@ -434,8 +510,8 @@ struct MapView: UIViewRepresentable {
         /// Partie de la carte que rien ne recouvre.
         private var clearFrame: CGRect {
             let safe = map.safeAreaInsets, covered = model.covered
-            // Dans le panneau latéral, la randonnée ouverte ne prend rien en bas.
-            let hasCard = model.selection != nil && !(model.selection?.hike != nil && covered.leading > 0 && model.focus?.isEditing != true)
+            // Dans le panneau latéral, une fiche ne prend rien en bas.
+            let hasCard = model.placing != nil || model.focus?.isEditing == true || (model.selection != nil && covered.leading == 0)
             let card = hasCard ? model.cardHeight + 8 : 0
             let frame = map.bounds.inset(by: UIEdgeInsets(
                 top: safe.top + covered.top, left: safe.left + covered.leading,
@@ -446,6 +522,7 @@ struct MapView: UIViewRepresentable {
 
         private func perform(_ move: CameraMove) {
             isAwaitingUser = false
+            lastMove = (move, clearFrame, .now)
             let scale = map.mapPointsPerPoint
             switch move {
             case .fit(let box, let maxZoom):
@@ -465,10 +542,29 @@ struct MapView: UIViewRepresentable {
             max(rect.width / clearFrame.width, rect.height / clearFrame.height)
         }
 
-        private func set(center: MKMapPoint, scale: Double) {
+        private func set(center: MKMapPoint, scale: Double, animated: Bool = true) {
+            if model.placing != nil { aimed = (center.coordinate, scale) }
             let middle = CGPoint(x: clearFrame.midX, y: clearFrame.midY)
-            let rect = MKMapRect(x: center.x - middle.x * scale, y: center.y - middle.y * scale, width: map.bounds.width * scale, height: map.bounds.height * scale)
-            map.setVisibleMapRect(rect, animated: !UIAccessibility.isReduceMotionEnabled)
+            // Le centre de la caméra n'est pas celui de la vue : MapKit tient compte des marges de l'écran.
+            if isCenterStale { refreshCenter() }
+            let camera = map.camera.copy() as! MKMapCamera
+            let anchor = map.convert(camera.centerCoordinate, toPointTo: map)
+            let target = MKMapPoint(x: center.x + (anchor.x - middle.x) * scale, y: center.y + (anchor.y - middle.y) * scale).coordinate
+            // La distance est en mètres au sol, l'échelle dans une projection qui les étire vers les pôles.
+            let stretch = cos(target.latitude * .pi / 180) / cos(camera.centerCoordinate.latitude * .pi / 180)
+            camera.centerCoordinateDistance *= scale / map.mapPointsPerPoint * stretch
+            camera.centerCoordinate = target
+            map.setCamera(camera, animated: animated && !UIAccessibility.isReduceMotionEnabled)
+        }
+
+        /// Quand les marges changent, MapKit garde l'ancien centre jusqu'au mouvement suivant, qui tombe alors à
+        /// côté. Deux centrages qui s'annulent le remettent à jour sans que la carte bouge.
+        private func refreshCenter() {
+            isCenterStale = false
+            let center = map.centerCoordinate, before = map.convert(center, toPointTo: map)
+            map.setCenter(center, animated: false)
+            let after = map.convert(center, toPointTo: map)
+            map.setCenter(map.convert(CGPoint(x: 2 * after.x - before.x, y: 2 * after.y - before.y), toCoordinateFrom: map), animated: false)
         }
 
         /// Groupe trop nombreux pour un éventail : au moins un niveau de plus. Avec des randonnées, pas plus loin
@@ -535,6 +631,12 @@ private extension MKMapRect {
 /// Le zoom dépend de la taille de la vue, connue seulement à la première mise en page.
 private final class ViewpointMapView: MKMapView {
     var pendingViewpoint: MapViewpoint?
+    var onInsetsChange: () -> Void = {}
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        onInsetsChange()
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

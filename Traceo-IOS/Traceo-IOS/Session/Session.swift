@@ -129,6 +129,10 @@ func message(for error: any Error) -> String {
         return String(localized: "Le serveur ne répond pas. Vérifiez votre connexion et l'adresse du serveur.")
     case APIError.notTraceo:
         return String(localized: "Cette adresse ne répond pas comme un serveur Traceo.")
+    case APIError.tooClose(nil):
+        return String(localized: "Un point du même type est en cours de création à moins de 50 m.")
+    case APIError.tooClose(let name?):
+        return name.isEmpty ? String(localized: "Un point du même type existe déjà à moins de 50 m.") : String(localized: "Un point du même type existe déjà à moins de 50 m : « \(name) ».")
     case APIError.server(_, "ACCOUNT_LOCKED", let seconds):
         let minutes = max(1, Int((Double(seconds ?? 900) / 60).rounded(.up)))
         return String(localized: "Trop d'échecs de connexion. Réessayez dans \(minutes) min.")
@@ -150,10 +154,19 @@ func message(for error: any Error) -> String {
         case "HIKE_READ_ONLY": return String(localized: "Cette randonnée est celle d'un autre : elle se consulte, sans modification.")
         case "PUBLISH_INCOMPLETE": return String(localized: "Une randonnée publique doit avoir un titre et une description.")
         case "INVALID_TITLE": return String(localized: "Le titre est obligatoire (120 caractères au plus).")
-        case "INVALID_DESCRIPTION", "INVALID_TEXT": return String(localized: "La description est trop longue (5 000 caractères au plus).")
+        case "INVALID_DESCRIPTION": return String(localized: "La description est trop longue (5 000 caractères au plus).")
+        case "INVALID_TEXT": return String(localized: "Texte trop long (5 000 caractères au plus).")
         case "NAME_REQUIRED", "INVALID_NAME": return String(localized: "Le nom est obligatoire (120 caractères au plus).")
         case "PLACE_LOCKED": return String(localized: "Ce point est partagé : le modifier passe par une demande à l'administrateur.")
-        case "PLACE_TOO_CLOSE": return String(localized: "Un point du même type existe déjà à moins de 50 m.")
+        case "BIVOUAC_NOT_FOUND", "POI_NOT_FOUND": return String(localized: "Ce point n'est plus disponible.")
+        case "INVALID_REQUEST": return String(localized: "Demande refusée : le commentaire ne peut pas dépasser 500 caractères.")
+        case "REQUEST_PENDING": return String(localized: "Vous avez déjà une demande de ce type en attente.")
+        case "REQUEST_NOT_NEEDED": return String(localized: "Vous pouvez faire ce changement vous-même.")
+        case "PHOTO_LOCKED": return String(localized: "Cette photo a été envoyée par un autre utilisateur : demandez son retrait à l'administrateur.")
+        case "PHOTO_LIMIT_REACHED": return String(localized: "Nombre maximal de photos atteint.")
+        case "PHOTO_NOT_FOUND": return String(localized: "Cette photo n'existe plus.")
+        case "PHOTO_TOO_LARGE": return String(localized: "Photo trop lourde : 10 Mo au plus.")
+        case "INVALID_PHOTO", "EMPTY_PHOTO", "UNSUPPORTED_PHOTO_FORMAT": return String(localized: "Cette image est illisible.")
         case "GPX_INVALID": return String(localized: "Ce fichier n'est pas un GPX valide.")
         case "GPX_EMPTY": return String(localized: "Ce fichier ne contient ni trace ni route.")
         case "GPX_TOO_LARGE": return String(localized: "Ce fichier a trop de points (500 points de passage au plus).")

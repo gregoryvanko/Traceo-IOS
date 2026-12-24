@@ -19,13 +19,16 @@ struct MapScreen: View {
     /// iPad, et iPhone en paysage : la carte garde toute la hauteur, à côté d'un panneau.
     private var isWide: Bool { width == .regular || height == .compact }
     /// Une randonnée ouverte prend la place de la liste, qui revient quand on la ferme.
-    private var panelHike: SelectedHike? { isWide ? model.selection?.hike : nil }
+    private var panelHike: SelectedHike? { isWide && model.placing == nil ? model.selection?.hike : nil }
+    private var panelPlace: PlaceFocus? { isWide && model.placing == nil ? model.placeFocus : nil }
     /// Randonnée en cours d'édition : le reste de l'écran s'efface.
     private var editing: (focus: HikeFocus, editor: TrackEditor)? {
         guard let focus = model.focus, focus.isEditing, let editor = focus.editor else { return nil }
         return (focus, editor)
     }
-    private var hasPanel: Bool { isWide && (isListShown || panelHike != nil) }
+    /// Édition d'une trace ou choix d'un endroit : seuls restent la carte et l'outil.
+    private var isToolShown: Bool { editing != nil || model.placing != nil }
+    private var hasPanel: Bool { isWide && model.placing == nil && (isListShown || panelHike != nil || panelPlace != nil) }
 
     var body: some View {
         MapView(model: model)
@@ -37,7 +40,9 @@ struct MapScreen: View {
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
             .sheet(isPresented: $isCreationShown) { HikeDetailsSheet(model: model) }
-            .toolbarVisibility(editing == nil ? .automatic : .hidden, for: .tabBar)
+            .modifier(PlaceActions(focus: model.placeFocus))
+            .modifier(PlacingForms(model: model))
+            .toolbarVisibility(isToolShown ? .hidden : .automatic, for: .tabBar)
             .onChange(of: phase) { if phase != .active { saveNow() } }
             .onChange(of: covered, initial: true) { model.covered = covered }
             // Rotation : la randonnée ouverte ne doit pas se retrouver sous sa fiche. La carte n'a sa taille
@@ -64,7 +69,13 @@ struct MapScreen: View {
                     .padding([.leading, .top], 12)
                     .padding(.bottom, Self.legalLinkHeight)
                     .transition(.move(edge: .leading).combined(with: .opacity))
-            } else if isWide, isListShown {
+            } else if let panelPlace {
+                PlaceCard(focus: panelPlace, model: model)
+                    .frame(width: Self.panelWidth)
+                    .padding([.leading, .top], 12)
+                    .padding(.bottom, Self.legalLinkHeight)
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+            } else if hasPanel {
                 OnMapList(model: model, isPresented: $isListShown, closesOnChoice: false)
                     .frame(width: Self.panelWidth)
                     .clipShape(.rect(cornerRadius: 24))
@@ -74,7 +85,7 @@ struct MapScreen: View {
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
             VStack(spacing: 8) {
-                if editing == nil {
+                if !isToolShown {
                     HStack(alignment: .top, spacing: 8) {
                         if !hasPanel { listButton }
                         PlaceSearch(model: model).frame(maxWidth: 420)
@@ -104,7 +115,8 @@ struct MapScreen: View {
         }
         .animation(.snappy, value: isListShown)
         .animation(.snappy, value: panelHike?.id)
-        .animation(.snappy, value: editing == nil)
+        .animation(.snappy, value: panelPlace?.place.id)
+        .animation(.snappy, value: isToolShown)
         .onGeometryChange(for: Double.self) { $0.size.height } action: { screenHeight = $0 }
     }
 
@@ -112,11 +124,14 @@ struct MapScreen: View {
     private var bottomCard: some View {
         Group {
             switch model.selection {
+            case _ where model.placing != nil:
+                if let placing = model.placing { PlacingBar(placing: placing, model: model) }
             case .hike where editing != nil:
                 if let editing { EditBar(focus: editing.focus, editor: editing.editor, model: model) }
             case .hike(let hike) where !isWide:
                 HikeCard(hike: hike, model: model, importer: importer, level: $cardLevel, maxHeight: min(screenHeight * 0.62, screenHeight - 230))
-            case .place(let place): PlaceCard(place: place, model: model)
+            case .place where !isWide:
+                if let focus = model.placeFocus { PlaceCard(focus: focus, model: model, maxHeight: min(screenHeight * 0.5, screenHeight - 230)) }
             default: EmptyView()
             }
         }
@@ -191,7 +206,7 @@ struct MapScreen: View {
     private var mapButtons: some View {
         VStack(spacing: 10) {
             layerButtons
-            if editing == nil { createButton }
+            if !isToolShown { createButton }
         }
     }
 
@@ -199,6 +214,8 @@ struct MapScreen: View {
         Menu {
             Button("Nouvelle randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath") { isCreationShown = true }
             Button("Importer un GPX", systemImage: "square.and.arrow.down") { importer.pick() }
+            Divider()
+            PlaceCreationButtons(model: model)
         } label: {
             Image(systemName: "plus").font(.title2.weight(.semibold)).foregroundStyle(.white).frame(width: 48, height: 48).contentShape(.circle)
         }
@@ -244,23 +261,33 @@ private struct Banner<Action: View>: View {
     }
 }
 
-/// Bivouac ou POI choisi sur la carte. Sa fiche complète arrive au lot 5.
-private struct PlaceCard: View {
-    let place: Place
+/// « Créer » : l'endroit se choisit ensuite sur la carte.
+struct PlaceCreationButtons: View {
     let model: MapModel
+    var onStart: () -> Void = {}
 
     var body: some View {
-        HStack(spacing: 12) {
-            PlaceRow(place: place, isMine: model.isMine(place), showsElevation: true)
-            Spacer(minLength: 0)
-            Button("Fermer", systemImage: "xmark") { model.deselect() }
-                .labelStyle(.iconOnly)
-                .frame(width: 44, height: 44)
-                .contentShape(.rect)
+        ForEach(Place.Kind.allCases, id: \.self) { kind in
+            Button(kind.label, systemImage: kind.symbol) {
+                model.startCreating(kind)
+                onStart()
+            }
         }
-        .padding(.leading, 16)
-        .padding(.trailing, 6)
-        .padding(.vertical, 12)
-        .glassEffect(in: .rect(cornerRadius: 24))
+    }
+}
+
+/// Une fois l'endroit confirmé : la fiche du nouveau point, ou la demande de déplacement. Fermer sans
+/// enregistrer revient à la croix, sans perdre la saisie.
+private struct PlacingForms: ViewModifier {
+    let model: MapModel
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: Binding { model.placing?.draft } set: { model.placing?.draft = $0 }) { draft in
+                PlaceForm(draft: draft, purpose: .creation) { _ in try await model.create(draft) }
+            }
+            .sheet(item: Binding { model.placing?.proposal } set: { model.placing?.proposal = $0 }) { proposal in
+                if let focus = model.placeFocus { ProposalForm(proposal: proposal.content, focus: focus) { model.stopPlacing() } }
+            }
     }
 }

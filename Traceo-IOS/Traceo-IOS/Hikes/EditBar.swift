@@ -7,13 +7,8 @@ struct EditBar: View {
     let focus: HikeFocus
     let editor: TrackEditor
     let model: MapModel
-    /// Point à convertir en bivouac, dont le nom est demandé.
-    @State private var bivouacPoint: BivouacPoint?
-
-    private struct BivouacPoint: Identifiable {
-        let coordinate: Coordinate
-        var id: String { "\(coordinate.latitude) \(coordinate.longitude)" }
-    }
+    /// Point à convertir en bivouac, dont la fiche est à remplir.
+    @State private var bivouac: PlaceDraft?
 
     var body: some View {
         VStack(spacing: 10) {
@@ -25,10 +20,8 @@ struct EditBar: View {
         }
         .padding(12)
         .glassEffect(in: .rect(cornerRadius: 24))
-        .sheet(item: $bivouacPoint) { point in
-            BivouacNameSheet { name, description in
-                try await model.createBivouac(at: point.coordinate, name: name, description: description)
-            }
+        .sheet(item: $bivouac) { draft in
+            PlaceForm(draft: draft, purpose: .creation) { _ in try await model.createBivouac(draft) }
         }
     }
 
@@ -119,7 +112,7 @@ struct EditBar: View {
         }
         choices("Ce point") {
             choice("Simple", "circle", isOn: point.stop == nil) { focus.edit { $0.setting(nil, at: index) } }
-            choice("Bivouac", "tent", isOn: point.stop == .bivouac) { bivouacPoint = BivouacPoint(coordinate: point.coordinate) }
+            choice("Bivouac", "tent", isOn: point.stop == .bivouac) { bivouac = PlaceDraft(PlaceFields(kind: .bivouac), at: point.coordinate) }
             choice("Fin d'étape", "flag", isOn: point.stop == .end) { focus.edit { $0.setting(.end, at: index) } }
         }
         if index > 0 {

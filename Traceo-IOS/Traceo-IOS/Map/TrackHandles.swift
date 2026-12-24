@@ -39,7 +39,7 @@ final class TrackHandles: NSObject, UIGestureRecognizerDelegate {
         let finish: (Coordinate) -> Void
     }
     private var drag: Drag?
-    private var revealed: (target: HikeFocus.Target?, clear: CGRect) = (nil, .zero)
+    private var revealed: (point: Coordinate?, clear: CGRect) = (nil, .zero)
     /// Où le doigt s'est posé : iOS n'annonce un glisser qu'après une dizaine de points.
     private var start = CGPoint.zero
 
@@ -78,6 +78,7 @@ final class TrackHandles: NSObject, UIGestureRecognizerDelegate {
         }
         placeReticle(at: center)
         if drag != nil, isEditing { return } // la poignée suit le doigt
+        defer { reveal(in: clear) }
         let points = track?.waypoints ?? []
         let chosen: Int? = if case .point(let index) = focus?.target { index } else { nil }
         if handles.count > points.count {
@@ -100,19 +101,17 @@ final class TrackHandles: NSObject, UIGestureRecognizerDelegate {
             if let view = map.view(for: handle) { self.style(view, for: handle) }
         }
         if !added.isEmpty { map.addAnnotations(added) }
-        reveal(in: clear)
     }
 
-    /// Le menu d'un point ne doit pas cacher ce point : la carte glisse juste assez.
+    /// Un menu ou une fiche ne doit pas cacher son point : la carte glisse juste assez.
     private func reveal(in clear: CGRect) {
-        let target = focus?.target
-        guard target != revealed.target || clear != revealed.clear else { return }
-        revealed = (target, clear)
-        let point: Coordinate? = switch target {
+        let point: Coordinate? = switch focus?.target {
         case .point(let index): focus?.editor?.track.waypoints[index].coordinate
         case .segment(_, let at): at
-        case nil: nil
+        case nil: model.placing == nil ? model.placeFocus?.place.coordinate : nil
         }
+        guard point != revealed.point || clear != revealed.clear else { return }
+        revealed = (point, clear)
         guard let point else { return }
         let at = map.convert(point.location, toPointTo: map), area = clear.insetBy(dx: 0, dy: 24)
         guard area.height > 0, at.y > area.maxY else { return }
@@ -126,12 +125,12 @@ final class TrackHandles: NSObject, UIGestureRecognizerDelegate {
     }
 
     func placeReticle(at center: CGPoint) {
-        reticle.isHidden = focus?.showsReticle != true
+        reticle.isHidden = focus?.showsReticle != true && model.placing == nil
         reticle.center = center
         if !reticle.isHidden { map.bringSubviewToFront(reticle) }
     }
 
-    /// Endroit visé par le réticule.
+    /// Endroit visé par le réticule ou la croix.
     var aim: Coordinate? { reticle.isHidden ? nil : coordinate(at: reticle.center) }
 
     func style(_ view: MKAnnotationView, for handle: HandleAnnotation) {

@@ -1,0 +1,186 @@
+import Observation
+import SwiftUI
+import TraceoKit
+
+/// Saisie d'un bivouac ou d'un POI, gardée tant que son endroit n'est pas confirmé.
+@Observable final class PlaceDraft: Identifiable {
+    var fields: PlaceFields
+    /// Où créer le point ; `nil` : il existe déjà.
+    var point: Coordinate?
+    /// Un envoi répété après une panne ne crée pas de doublon.
+    @ObservationIgnored let key = UUID()
+
+    init(_ fields: PlaceFields, at point: Coordinate? = nil) { (self.fields, self.point) = (fields, point) }
+}
+
+/// Endroit à choisir sur la carte, sous la croix.
+@Observable final class Placing {
+    enum Purpose { case creation(PlaceDraft), move(PlaceFocus) }
+    let kind: Place.Kind
+    let purpose: Purpose
+    /// Endroit confirmé d'une création : sa fiche s'ouvre.
+    var draft: PlaceDraft?
+    /// Déplacement à demander à l'administrateur.
+    var proposal: PlaceFocus.Proposal?
+    fileprivate(set) var isWorking = false
+    fileprivate(set) var problem: String?
+
+    init(creating kind: Place.Kind) { (self.kind, purpose) = (kind, .creation(PlaceDraft(PlaceFields(kind: kind)))) }
+    init(moving focus: PlaceFocus) { (kind, purpose) = (focus.place.kind, .move(focus)) }
+
+    /// `true` : c'est fini, la croix disparaît.
+    func confirm(_ point: Coordinate) async -> Bool {
+        problem = nil
+        switch purpose {
+        case .creation(let draft):
+            draft.point = point
+            self.draft = draft
+            return false
+        case .move(let focus) where focus.sheet?.canEdit == true:
+            isWorking = true
+            defer { isWorking = false }
+            do { try await focus.move(to: point) } catch { problem = message(for: error); return false }
+            return true
+        case .move:
+            proposal = .init(.move(point))
+            return false
+        }
+    }
+}
+
+/// Bivouac ou POI ouvert : sa fiche, ses photos et ce que l'on en fait.
+@Observable final class PlaceFocus {
+    struct Proposal: Identifiable {
+        let id = UUID()
+        let content: PlaceProposal
+        init(_ content: PlaceProposal) { self.content = content }
+    }
+    /// Ce qui s'ouvre par-dessus la fiche.
+    enum Action {
+        case edit(PlaceDraft), propose(Proposal), deletion, library, camera, viewer(Int)
+    }
+    enum Change { case updated, deleted, gone }
+
+    private(set) var place: Place
+    private(set) var sheet: PlaceSheet?
+    private(set) var isFailing = false
+    private(set) var isUploading = false
+    /// Photos déjà reçues, en mémoire seulement : elles ne sont jamais écrites sur l'appareil.
+    private(set) var images: [String: UIImage] = [:]
+    var action: Action?
+    var message: (text: String, isProblem: Bool)?
+    @ObservationIgnored var onChange: (Change) -> Void = { _ in }
+    @ObservationIgnored private let session: Session
+
+    init(_ place: Place, session: Session) { (self.place, self.session) = (place, session) }
+
+    /// Point qui vient d'être créé.
+    init(_ sheet: PlaceSheet, session: Session) { (place, self.sheet, self.session) = (sheet.place, sheet, session) }
+
+    private func show(_ sheet: PlaceSheet) {
+        self.sheet = sheet
+        place = sheet.place
+        isFailing = false
+    }
+
+    private func call<Answer: Sendable>(_ request: (APIClient) async throws -> Answer) async throws -> Answer {
+        message = nil
+        do {
+            return try await session.guarded(request)
+        } catch let error as APIError where error.code == "BIVOUAC_NOT_FOUND" || error.code == "POI_NOT_FOUND" {
+            onChange(.gone)
+            throw error
+        }
+    }
+
+    func load() async {
+        isFailing = false
+        let place = place
+        do {
+            show(try await call { try await $0.openPlace(place.kind, place.id) })
+            onChange(.updated)
+        } catch {
+            if !Task.isCancelled { isFailing = true }
+        }
+    }
+
+    // MARK: Modifier, déplacer, supprimer
+
+    func save(_ fields: PlaceFields) async throws {
+        guard let sheet, fields.differs(from: sheet.fields) else { return }
+        show(try await call { try await $0.updatePlace(sheet, to: fields) })
+        onChange(.updated)
+    }
+
+    func move(to point: Coordinate) async throws {
+        let place = place
+        show(try await call { try await $0.movePlace(place, to: point) })
+        onChange(.updated)
+    }
+
+    func delete() async {
+        let place = place
+        do {
+            try await call { try await $0.deletePlace(place) }
+            onChange(.deleted)
+        } catch {
+            message = (Traceo_IOS.message(for: error), true)
+        }
+    }
+
+    // MARK: Demandes à l'administrateur
+
+    func propose(_ proposal: PlaceProposal, comment: String) async throws {
+        let place = place
+        sheet = sheet?.with(requests: try await call { try await $0.propose(proposal, on: place, comment: comment) })
+        message = (String(localized: "Demande envoyée à l'administrateur."), false)
+    }
+
+    func cancel(_ request: PlaceRequest) async {
+        let place = place
+        do {
+            sheet = sheet?.with(requests: try await call { try await $0.cancelRequest(request.id, on: place) })
+        } catch {
+            // Déjà traitée ou annulée ailleurs : la fiche le montrera.
+            if (error as? APIError)?.code == "REQUEST_NOT_FOUND" { return await load() }
+            message = (Traceo_IOS.message(for: error), true)
+        }
+    }
+
+    // MARK: Photos
+
+    func addPhoto(_ data: Data?) async {
+        guard !isUploading else { return }
+        isUploading = true
+        defer { isUploading = false }
+        let place = place
+        // Réduire une photo prend un instant : pas sur le fil de l'écran.
+        guard let data, let jpeg = await Task.detached(operation: { PhotoFile.prepare(data) }).value else {
+            return message = (String(localized: "Cette image est illisible."), true)
+        }
+        do {
+            sheet = sheet?.with(photos: try await call { try await $0.addPhoto(jpeg, to: place) })
+        } catch {
+            message = (Traceo_IOS.message(for: error), true)
+        }
+    }
+
+    func deletePhoto(_ id: String) async throws {
+        let place = place
+        sheet = sheet?.with(photos: try await call { try await $0.deletePhoto(id, of: place) })
+        for size in [PlacePhoto.Size.thumb, .full] { images[key(id, size)] = nil }
+    }
+
+    func image(_ id: String, _ size: PlacePhoto.Size) -> UIImage? { images[key(id, size)] }
+    private func key(_ id: String, _ size: PlacePhoto.Size) -> String { "\(id) \(size.rawValue)" }
+
+    /// `false` : la photo n'a pas pu être reçue.
+    func loadImage(_ id: String, _ size: PlacePhoto.Size) async -> Bool {
+        let key = key(id, size), place = place
+        if images[key] != nil { return true }
+        guard let data = try? await session.guarded({ try await $0.photo(id, of: place, size: size) }) else { return Task.isCancelled }
+        guard let image = await UIImage(data: data)?.byPreparingForDisplay() else { return false }
+        images[key] = image
+        return true
+    }
+}

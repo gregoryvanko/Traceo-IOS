@@ -6,17 +6,28 @@ struct FormSheet<Fields: View>: View {
     let title: LocalizedStringKey
     let confirm: LocalizedStringKey
     let isValid: Bool
+    /// Une saisie en cours ne se perd pas d'un glissement du doigt.
+    var hasChanges = false
     let submit: () async throws -> Void
     @ViewBuilder let fields: Fields
     @Environment(\.dismiss) private var dismiss
     @State private var isWorking = false
     @State private var problem: String?
+    private let problemID = "problem"
 
     var body: some View {
         NavigationStack {
-            Form {
-                fields
-                if let problem { Section { Text(problem).foregroundStyle(.red) } }
+            ScrollViewReader { scroll in
+                Form {
+                    // En tête : en bas d'une longue fiche, le clavier la cacherait.
+                    if let problem { Section { Text(problem).foregroundStyle(.red) }.id(problemID) }
+                    fields
+                }
+                .onChange(of: problem) {
+                    guard let problem else { return }
+                    withAnimation { scroll.scrollTo(problemID, anchor: .top) }
+                    AccessibilityNotification.Announcement(problem).post()
+                }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -27,7 +38,7 @@ struct FormSheet<Fields: View>: View {
                 }
             }
         }
-        .interactiveDismissDisabled(isWorking)
+        .interactiveDismissDisabled(isWorking || hasChanges)
         .presentationDetents([.medium, .large])
     }
 
@@ -75,28 +86,6 @@ struct HikeDetailsSheet: View {
             TextField("Description (facultative)", text: $text, axis: .vertical).lineLimit(3...10)
         }
         .onAppear { if hike == nil { isTitleFocused = true } }
-    }
-}
-
-/// A-41 : le nom d'un bivouac est obligatoire ; rien n'est créé avant « Enregistrer ».
-struct BivouacNameSheet: View {
-    let save: (_ name: String, _ description: String) async throws -> Void
-    @State private var name = ""
-    @State private var text = ""
-    @FocusState private var isNameFocused: Bool
-
-    var body: some View {
-        FormSheet(title: "Nouveau bivouac", confirm: "Enregistrer", isValid: !name.isBlank) {
-            try await save(name.trimmed, text.trimmed)
-        } fields: {
-            Section {
-                TextField("Nom", text: $name).focused($isNameFocused)
-                TextField("Description (facultative)", text: $text, axis: .vertical).lineLimit(3...10)
-            } footer: {
-                Text("Vous seul le voyez d'abord. Il devient ensuite visible de tous, après le délai fixé par votre serveur.")
-            }
-        }
-        .onAppear { isNameFocused = true }
     }
 }
 

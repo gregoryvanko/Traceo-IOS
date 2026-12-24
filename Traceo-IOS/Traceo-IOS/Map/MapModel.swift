@@ -105,7 +105,18 @@ enum CameraMove {
     private(set) var showsTraces = false
     private(set) var isLoaded = false
     private(set) var isLoadFailing = false
-    private(set) var selection: MapSelection? { didSet { leave(oldValue?.hike) } }
+    private(set) var selection: MapSelection? {
+        didSet {
+            leave(oldValue?.hike)
+            if selection?.placeID == nil { placeFocus = nil }
+        }
+    }
+    /// Fiche du bivouac ou du POI choisi.
+    private(set) var placeFocus: PlaceFocus?
+    /// Endroit en cours de choix, pour un nouveau point ou un déplacement.
+    private(set) var placing: Placing?
+    /// Randonnée ouverte avant un point : elle revient quand on le ferme.
+    @ObservationIgnored private var hikeBehind: SelectedHike?
     private(set) var foundPlace: FoundPlace?
     /// Message passager, effacé quand la carte bouge.
     var notice: String?
@@ -277,14 +288,20 @@ enum CameraMove {
     }
 
     func reopen() {
-        if let hike = selection?.hike { open(SelectedHike(id: hike.id, title: hike.title, isMine: hike.isMine, line: hike.line), framed: true) }
+        if let hike = selection?.hike { reopen(hike, framed: true) }
     }
 
-    private func open(_ hike: SelectedHike, framed: Bool) {
+    private func reopen(_ hike: SelectedHike, framed: Bool?) {
+        open(SelectedHike(id: hike.id, title: hike.title, isMine: hike.isMine, line: hike.line), framed: framed)
+    }
+
+    /// `framed` : `nil` laisse la carte où elle est.
+    private func open(_ hike: SelectedHike, framed: Bool?) {
         opening?.cancel()
+        hikeBehind = nil
         selection = .hike(hike)
         func show(_ points: [Coordinate]) {
-            guard let box = BoundingBox(around: points) else { return }
+            guard let framed, let box = BoundingBox(around: points) else { return }
             move(framed ? .fit(box, maxZoom: 17) : .center(box))
         }
         if !hike.line.isEmpty { show(hike.line) }
@@ -296,7 +313,7 @@ enum CameraMove {
                     guard !Task.isCancelled, selection?.hikeID == hike.id else { return }
                     if !editor.isSaved {
                         unsaved[hike.id] = nil
-                        return present(editor.opened, editor: editor, line: hike.line, framed: hike.line.isEmpty)
+                        return present(editor.opened, editor: editor, line: hike.line, framed: framed != nil && hike.line.isEmpty)
                     }
                 }
                 let opened = try await session.guarded { try await $0.openHike(hike.id) }
@@ -321,6 +338,7 @@ enum CameraMove {
     /// Randonnée déjà complète : ouverte, créée ou importée.
     func present(_ opened: OpenedHike, editor: TrackEditor? = nil, line: [Coordinate] = [], framed: Bool = true) {
         opening?.cancel()
+        hikeBehind = nil
         let hike = opened.hike
         let focus = HikeFocus(opened, editor: editor ?? (hike.canEdit ? makeEditor(opened) : nil))
         // Sans aucun point, elle s'ouvre en édition (A-26).
@@ -409,12 +427,12 @@ enum CameraMove {
     }
 
     /// A-41 : le point devient un bivouac, créé d'abord sur le serveur.
-    func createBivouac(at point: Coordinate, name: String, description: String) async throws {
-        guard let editor = focus?.editor else { return }
-        let (place, isReused) = try await session.guarded { try await $0.createBivouac(at: point, name: name, description: description) }
+    func createBivouac(_ draft: PlaceDraft) async throws {
+        guard let editor = focus?.editor, let point = draft.point else { return }
+        let (sheet, isReused) = try await session.guarded { try await $0.createPlace(draft.fields, at: point, key: draft.key, forTrack: true) }
         focus?.target = nil
-        editor.setBivouac(place, at: point)
-        if isReused { notice = String(localized: "Un bivouac existe déjà à moins de 50 m : « \(place.displayName) » est repris.") }
+        editor.setBivouac(sheet.place, at: point)
+        if isReused { notice = String(localized: "Un bivouac existe déjà à moins de 50 m : « \(sheet.place.displayName) » est repris.") }
         reload()
     }
 
@@ -433,15 +451,74 @@ enum CameraMove {
         move(.fit(box, maxZoom: 17))
     }
 
-    func select(_ place: Place, framed: Bool) {
-        opening?.cancel()
-        selection = .place(place)
-        if framed { move(.point(place.coordinate)) }
-    }
-
     func deselect() {
         opening?.cancel()
+        hikeBehind = nil
         selection = nil
+    }
+
+    // MARK: Bivouacs et POI
+
+    func select(_ place: Place, framed: Bool) {
+        let focus = PlaceFocus(place, session: session)
+        show(focus)
+        if framed { move(.point(place.coordinate)) }
+        Task { await focus.load() }
+    }
+
+    private func show(_ focus: PlaceFocus) {
+        opening?.cancel()
+        placing = nil
+        if let hike = selection?.hike { hikeBehind = hike }
+        focus.onChange = { [weak self, weak focus] change in
+            if let self, let focus { changed(focus, change) }
+        }
+        selection = .place(focus.place)
+        placeFocus = focus
+    }
+
+    private func changed(_ focus: PlaceFocus, _ change: PlaceFocus.Change) {
+        let place = focus.place
+        if change != .updated {
+            if change == .gone { notice = String(localized: "Ce point n'est plus disponible.") }
+            places.removeAll { $0.id == place.id }
+            if placeFocus === focus { closePlace() }
+            return reload(after: .zero)
+        }
+        guard case .place(let shown) = selection, placeFocus === focus,
+              shown.coordinate != place.coordinate || shown.name != place.name || shown.kind != place.kind || shown.isPending != place.isPending else { return }
+        selection = .place(place)
+        reload(after: .zero)
+    }
+
+    /// Revient à la randonnée d'où l'on venait, relue : ses bivouacs ont pu changer.
+    func closePlace() {
+        placing = nil
+        if let hikeBehind { reopen(hikeBehind, framed: nil) } else { deselect() }
+    }
+
+    func startCreating(_ kind: Place.Kind) {
+        notice = nil
+        placing = Placing(creating: kind)
+    }
+
+    func startMoving(_ focus: PlaceFocus) {
+        focus.message = nil
+        placing = Placing(moving: focus)
+        move(.point(focus.place.coordinate))
+    }
+
+    func stopPlacing() { placing = nil }
+
+    func create(_ draft: PlaceDraft) async throws {
+        guard let point = draft.point else { return }
+        let sheet = try await session.guarded { try await $0.createPlace(draft.fields, at: point, key: draft.key) }.sheet
+        // Un filtre ne doit pas cacher le point que l'on vient de créer.
+        if !filter.accepts(sheet.place.kind) { filter = .all }
+        let focus = PlaceFocus(sheet, session: session)
+        focus.message = (String(localized: "Enregistré. Vous pouvez maintenant ajouter des photos."), false)
+        show(focus)
+        reload(after: .zero)
     }
 
     // MARK: Recherche de lieu
