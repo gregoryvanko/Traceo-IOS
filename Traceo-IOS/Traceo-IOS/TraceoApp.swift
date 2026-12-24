@@ -1,10 +1,9 @@
 import SwiftUI
 
-
-@main struct MyApp: App {
+@main struct TraceoApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MapScreen()
         }
     }
 }
