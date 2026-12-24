@@ -43,7 +43,7 @@ public struct ServerAddress: Hashable, Sendable {
         return url.scheme == "https" ? String(text.dropFirst("https://".count)) : text
     }
 
-    private static func isLocal(host: String?) -> Bool {
+    static func isLocal(host: String?) -> Bool {
         ["localhost", "127.0.0.1"].contains(host?.lowercased())
     }
 

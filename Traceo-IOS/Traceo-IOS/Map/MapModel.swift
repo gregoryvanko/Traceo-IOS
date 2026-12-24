@@ -88,8 +88,17 @@ enum CameraMove {
     // MARK: Fond
 
     var background: MapBackground {
-        didSet { defaults.set(background.rawValue, forKey: "map.background"); isBackgroundFailing = false }
+        get { followBackground ?? chosenBackground }
+        set {
+            isBackgroundFailing = false
+            if followBackground != nil { return followBackground = newValue }
+            chosenBackground = newValue
+            defaults.set(newValue.rawValue, forKey: "map.background")
+        }
     }
+    private var chosenBackground: MapBackground
+    /// Fond le temps d'un suivi : la carte de l'appareil d'office.
+    private var followBackground: MapBackground?
     /// Source du fond injoignable : la carte garde ce qu'elle montre déjà.
     private(set) var isBackgroundFailing = false
     /// Augmente à chaque demande de rechargement du fond.
@@ -128,6 +137,15 @@ enum CameraMove {
     var ranges: HikeRanges { didSet { if ranges != oldValue { applyRanges() } } }
     private(set) var rangeProblem: HikeRanges.Problem?
     private var rangeParameters: [String: String] = [:]
+
+    // MARK: Suivi et hors ligne
+
+    /// Randonnée suivie : la carte ne montre plus qu'elle, les bivouacs, les POI et la position (C-20).
+    private(set) var following: Following?
+    let offline: OfflineLibrary
+    /// Enregistrement proposé ou demandé.
+    var offlineRequest: OfflineRequest?
+    @ObservationIgnored private var isStarted = false
 
     // MARK: Caméra et position
 
@@ -170,11 +188,13 @@ enum CameraMove {
         let network = URLSession(configuration: configuration)
         // Le serveur choisi donne l'adresse de la source ; les tuiles en viennent directement (C-22).
         let api = session.api
-        tiles = HikingTileProvider(source: VectorTileSource(session: network) { try await api.vectorTilesURL() })
+        offline = OfflineLibrary(session: session, userID: userID, network: network)
+        let store = offline.store
+        tiles = HikingTileProvider(source: VectorTileSource(session: network, saved: { store.tile($0) }) { try await api.vectorTilesURL() })
         rasterTiles = RasterTileProvider(session: network)
 
         // H-25 : OSM au premier lancement, puis le dernier fond choisi.
-        background = defaults.string(forKey: "map.background").flatMap(MapBackground.init) ?? .osm
+        chosenBackground = defaults.string(forKey: "map.background").flatMap(MapBackground.init) ?? .osm
         filter = defaults.string(forKey: "map.filter").flatMap(MapFilter.init) ?? .all
         mineOnly = defaults.bool(forKey: "map.mineOnly")
         ranges = defaults.data(forKey: "map.ranges").flatMap { try? JSONDecoder().decode(HikeRanges.self, from: $0) } ?? HikeRanges()
@@ -182,10 +202,22 @@ enum CameraMove {
         rangeParameters = (try? ranges.parameters()) ?? [:]
         showsUser = location.isAllowed // C-10 : montrée d'office si l'autorisation est déjà donnée
         location.onChange = { [weak self] in self?.locationAnswered() }
+        location.onPosition = { [weak self] in self?.following?.moved(to: $0) }
+        location.onLost = { [weak self] in self?.following?.signalLost() }
+        offline.isFollowed = { [weak self] in self?.following?.hike.id == $0 }
+        offline.onMessage = { [weak self] in self?.notice = $0 }
+        offline.pending.onSent = { [weak self] in self?.sent($0, $1) }
+        offline.pending.onRefused = { [weak self] entry in
+            guard let self else { return }
+            notice = String(localized: "« \(entry.place.fields.name) » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger.")
+            if placeFocus?.place.id == entry.id { select(PlaceSheet(entry).place, framed: false) }
+        }
     }
 
     func backgroundLoaded(_ succeeded: Bool) {
-        if isBackgroundFailing == succeeded { isBackgroundFailing = !succeeded }
+        // Hors de la zone enregistrée, sans réseau : c'est normal, et déjà dit.
+        let isFailing = !succeeded && !(background == .vector && following?.pack != nil && !session.connection.isOnline)
+        if isBackgroundFailing != isFailing { isBackgroundFailing = isFailing }
     }
 
     func reloadBackground() {
@@ -195,8 +227,12 @@ enum CameraMove {
 
     // MARK: Zone visible
 
-    var shownHikes: [MapHike] { filter.showsHikes ? hikes.filter { !mineOnly || $0.isMine } : [] }
-    var shownPlaces: [Place] { places.filter { filter.accepts($0.kind) && (!mineOnly || isMine($0)) } }
+    var shownHikes: [MapHike] { following != nil ? [] : filter.showsHikes ? hikes.filter { !mineOnly || $0.isMine } : [] }
+    /// En suivi, les filtres ne cachent rien.
+    var shownPlaces: [Place] {
+        let all = offline.pending.list.map { PlaceSheet($0).place } + places
+        return following != nil ? all : all.filter { filter.accepts($0.kind) && (!mineOnly || isMine($0)) }
+    }
     var isFiltered: Bool { filter != .all || mineOnly || !rangeParameters.isEmpty }
     func isMine(_ place: Place) -> Bool { place.creatorID == userID }
 
@@ -224,6 +260,7 @@ enum CameraMove {
         loading = Task {
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
+            if following != nil { return await loadPlaces(area.box) }
             async let hikes: Void = loadHikes(area.box, traces: area.zoom >= MapHike.tracesMinZoom)
             async let places: Void = loadPlaces(area.box)
             _ = await (hikes, places)
@@ -239,7 +276,15 @@ enum CameraMove {
     }
 
     private func loadPlaces(_ box: BoundingBox) async {
-        guard let answer = await load({ try await $0.places(in: box) }) else { return }
+        let saved = following?.pack == nil ? nil : following?.savedPlaces.map(\.place)
+        if let saved, !session.connection.isOnline {
+            if places != saved { places = saved }
+            return
+        }
+        guard let answer = await load({ try await $0.places(in: box) }) else {
+            if let saved, !Task.isCancelled { places = saved }
+            return
+        }
         if places != answer.items { places = answer.items }
         warn("places", answer.isTruncated, String(localized: "Trop de bivouacs et de POI dans cette zone : zoomez pour les voir tous."))
     }
@@ -278,7 +323,9 @@ enum CameraMove {
 
     // MARK: Sélection
 
-    var focus: HikeFocus? { selection?.hike?.focus }
+    /// Randonnée dessinée : en suivi, elle reste là quand un point est ouvert.
+    var openHike: SelectedHike? { selection?.hike ?? following?.hike }
+    var focus: HikeFocus? { openHike?.focus }
 
     /// `framed` : choisie dans la liste ou un éventail, la randonnée est cadrée en entier.
     func select(_ hike: MapHike, framed: Bool) {
@@ -296,6 +343,10 @@ enum CameraMove {
         case .hike(let hike, let isMine): open(hike, isMine: isMine)
         case .place(let place, _, _): select(place, framed: true)
         }
+    }
+
+    func open(_ entry: OfflineLibrary.Entry) {
+        open(SelectedHike(id: entry.id, title: entry.pack.title, isMine: hikes.first { $0.id == entry.id }?.isMine ?? false, line: []), framed: true)
     }
 
     func reopen() {
@@ -464,7 +515,7 @@ enum CameraMove {
     /// A-41 : le point devient un bivouac, créé d'abord sur le serveur.
     func createBivouac(_ draft: PlaceDraft) async throws {
         guard let editor = focus?.editor, let point = draft.point else { return }
-        let (sheet, isReused) = try await session.guarded { try await $0.createPlace(draft.fields, at: point, key: draft.key, forTrack: true) }
+        let (sheet, isReused, _) = try await session.guarded { try await $0.createPlace(draft.fields, at: point, key: draft.key, forTrack: true) }
         focus?.target = nil
         editor.setBivouac(sheet.place, at: point)
         if isReused { notice = String(localized: "Un bivouac existe déjà à moins de 50 m : « \(sheet.place.displayName) » est repris.") }
@@ -489,13 +540,13 @@ enum CameraMove {
     func deselect() {
         opening?.cancel()
         hikeBehind = nil
-        selection = nil
+        selection = following.map { .hike($0.hike) }
     }
 
     // MARK: Bivouacs et POI
 
     func select(_ place: Place, framed: Bool) {
-        let focus = PlaceFocus(place, session: session)
+        let focus = PlaceFocus(place, session: session, saved: following?.savedPlaces.first { $0.place.id == place.id }, offline: offline)
         notice = nil
         show(focus)
         if framed { move(.point(place.coordinate)) }
@@ -505,7 +556,7 @@ enum CameraMove {
     private func show(_ focus: PlaceFocus) {
         opening?.cancel()
         placing = nil
-        if let hike = selection?.hike { hikeBehind = hike }
+        if following == nil, let hike = selection?.hike { hikeBehind = hike }
         focus.onChange = { [weak self, weak focus] change in
             if let self, let focus { changed(focus, change) }
         }
@@ -521,6 +572,7 @@ enum CameraMove {
             if placeFocus === focus { closePlace() }
             return reload(after: .zero)
         }
+        if place.queue != nil, placeFocus === focus { selection = .place(place) } // il n'est que sur l'appareil
         guard case .place(let shown) = selection, placeFocus === focus,
               shown.coordinate != place.coordinate || shown.name != place.name || shown.kind != place.kind || shown.isPending != place.isPending else { return }
         selection = .place(place)
@@ -548,6 +600,7 @@ enum CameraMove {
 
     func create(_ draft: PlaceDraft) async throws {
         guard let point = draft.point else { return }
+        if following != nil { return try await createWhileFollowing(draft, at: point) }
         let sheet = try await session.guarded { try await $0.createPlace(draft.fields, at: point, key: draft.key) }.sheet
         // Un filtre ne doit pas cacher le point que l'on vient de créer.
         if !filter.accepts(sheet.place.kind) { filter = .all }
@@ -555,6 +608,144 @@ enum CameraMove {
         focus.message = (String(localized: "Enregistré. Vous pouvez maintenant ajouter des photos."), false)
         show(focus)
         reload(after: .zero)
+    }
+
+    /// C-24, C-25 : avec ou sans réseau, la saisie n'est jamais perdue.
+    private func createWhileFollowing(_ draft: PlaceDraft, at point: Coordinate) async throws {
+        if session.connection.isOnline {
+            do {
+                let sheet = try await session.guarded { try await $0.createPlace(draft.fields, at: point, key: draft.key) }.sheet
+                placing = nil
+                notice = String(localized: "« \(sheet.place.name) » est enregistré.")
+                await offline.keep(sheet, forHike: following?.hike.id)
+                return reload(after: .zero)
+            } catch where PendingPlaces.isTemporary(error) && !(error is CancellationError) {}
+        }
+        if let near = PendingPlaces.near(point, draft.fields.kind, among: shownPlaces) { throw APIError.tooClose(name: near.name) }
+        try offline.pending.add(draft.fields, at: point, key: draft.key, creator: session.user?.login, hikeID: following?.hike.id)
+        placing = nil
+        notice = String(localized: "Gardé sur l'appareil. Il sera envoyé dès que Traceo répondra.")
+        Task { await offline.pending.sync() }
+    }
+
+    private func sent(_ entry: PendingPlace, _ sheet: PlaceSheet) {
+        notice = String(localized: "« \(sheet.place.name) » est envoyé.")
+        places.append(sheet.place)
+        if placeFocus?.place.id == entry.id { select(sheet.place, framed: false) }
+        Task { await offline.keep(sheet, forHike: entry.hikeID) }
+        reload()
+    }
+
+    // MARK: Suivre une randonnée
+
+    /// Au lancement : la randonnée suivie se rouvre, carte laissée où elle était.
+    func start() async {
+        guard !isStarted else { return }
+        isStarted = true
+        await offline.load()
+        if let memory = FollowMemory.saved {
+            if memory.userID != userID { FollowMemory.saved = nil }
+            else if let entry = offline.entry(memory.hikeID), await follow(entry.pack, framed: false, distance: memory.distance) {}
+            else {
+                await session.verify()
+                if let opened = try? await session.guarded({ try await $0.openHike(memory.hikeID) }), !opened.profile.points.isEmpty { begin(opened, framed: false, distance: memory.distance) }
+            }
+        }
+        await connected()
+    }
+
+    /// Traceo répond de nouveau.
+    func connected() async {
+        await session.verify()
+        reload()
+        reloadBackground()
+        await offline.pending.sync()
+        await offline.check()
+    }
+
+    /// Bouton « Suivre » : propose d'abord d'enregistrer la randonnée, ou de la mettre à jour.
+    func follow() async {
+        guard let hike = selection?.hike, let focus = hike.focus else { return }
+        await focus.editor?.flush()
+        // Pas encore sur le serveur : on suit ce que l'on voit.
+        if let editor = focus.editor, !editor.isSaved { return begin(editor.opened, framed: false) }
+        if session.connection.isOnline {
+            await offline.check()
+            guard selection?.hikeID == hike.id, following == nil else { return }
+        }
+        let pack = offline.entry(hike.id)?.pack
+        if session.connection.isOnline, pack?.status != .ready || pack?.isChanged == true {
+            offlineRequest = OfflineRequest(id: hike.id, title: hike.title) { [weak self] in
+                Task { await self?.followNow(hike.id) }
+            }
+        } else {
+            await followNow(hike.id)
+        }
+    }
+
+    private func followNow(_ id: String) async {
+        guard let focus = selection?.hike?.focus, focus.opened.hike.id == id else { return }
+        if let pack = offline.entry(id)?.pack, pack.status == .ready, await follow(pack, framed: false) { return }
+        begin(focus.opened, framed: false)
+    }
+
+    /// Faux : la copie est illisible.
+    @discardableResult func follow(_ pack: OfflinePack, framed: Bool = true, distance: Double? = nil) async -> Bool {
+        guard let (plan, places) = await offline.plan(pack) else { return false }
+        begin(OpenedHike(plan.hike), pack: pack, savedPlaces: places, framed: framed, distance: distance)
+        if pack.isGone { notice = String(localized: "« \(pack.title) » n'est plus publique ou a été supprimée. Elle sera effacée de l'appareil quand vous la fermerez.") }
+        else if pack.status != .ready { notice = String(localized: "Enregistrement incomplet : la carte peut avoir des trous.") }
+        return true
+    }
+
+    private func begin(_ opened: OpenedHike, pack: OfflinePack? = nil, savedPlaces: [PlaceSheet] = [], framed: Bool, distance: Double? = nil) {
+        opening?.cancel()
+        loading?.cancel()
+        (placing, hikeBehind, foundPlace, notice) = (nil, nil, nil, nil)
+        let hike = SelectedHike(id: opened.hike.id, title: opened.hike.title, isMine: opened.hike.isMine, line: [], focus: HikeFocus(opened))
+        following = Following(hike, pack: pack, savedPlaces: savedPlaces, userID: userID, distance: distance)
+        session.holdsExpiry = true
+        if pack != nil {
+            followBackground = .vector
+            if !savedPlaces.isEmpty { places = savedPlaces.map(\.place) }
+        }
+        selection = .hike(hike)
+        startPosition()
+        if framed { frameFocus() }
+        reload(after: .zero)
+    }
+
+    /// × en suivi. La randonnée reste ouverte, relue sur le serveur s'il répond ; plus lisible, elle est effacée.
+    func stopFollowing() async {
+        guard let former = following else { return }
+        following = nil
+        followBackground = nil
+        FollowMemory.saved = nil
+        location.stop()
+        selection = .hike(former.hike)
+        let isGone = offline.entry(former.hike.id)?.pack.isGone ?? false
+        if isGone {
+            deselect()
+            await offline.remove(former.hike.id)
+            notice = String(localized: "« \(former.hike.title) » a été effacée de l'appareil.")
+        }
+        await session.verify()
+        session.holdsExpiry = false
+        guard session.user != nil else { return }
+        if !isGone, session.connection.isOnline, selection?.hikeID == former.hike.id { reopen(former.hike, framed: nil) }
+        reload(after: .zero)
+    }
+
+    /// La copie est plus lisible sur le serveur : fermer l'effacera.
+    var isFollowedGone: Bool { following.flatMap { offline.entry($0.hike.id)?.pack.isGone } ?? false }
+
+    private func startPosition() {
+        location.start()
+        switch location.status {
+        case .notDetermined: location.ask()
+        case .authorizedWhenInUse, .authorizedAlways: showsUser = true
+        default: locationRefused()
+        }
     }
 
     // MARK: Recherche de lieu
@@ -608,7 +799,13 @@ enum CameraMove {
 private final class LocationAccess: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     var onChange: (() -> Void)?
+    var onPosition: (CLLocation) -> Void = { _ in }
+    var onLost: () -> Void = {}
     var wasAsked = false
+    private var watch: Task<Void, Never>?
+    private var lastFix = Date.distantPast
+    /// Sans nouvelle position depuis ce délai, la dernière n'est plus sûre.
+    private static let staleDelay = 30.0
 
     override init() {
         super.init()
@@ -621,6 +818,37 @@ private final class LocationAccess: NSObject, CLLocationManagerDelegate {
     func ask() {
         wasAsked = true
         manager.requestWhenInUseAuthorization()
+    }
+
+    /// Suivi : la position arrive tant que l'app est à l'écran ; aucun suivi en arrière-plan.
+    func start() {
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.startUpdatingLocation()
+        watch?.cancel()
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                guard let self else { return }
+                if lastFix.timeIntervalSinceNow < -Self.staleDelay { onLost() }
+            }
+        }
+    }
+
+    func stop() {
+        watch?.cancel()
+        manager.stopUpdatingLocation()
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let last = locations.last else { return }
+        Task { @MainActor in
+            lastFix = last.timestamp
+            if last.timestamp.timeIntervalSinceNow > -Self.staleDelay { onPosition(last) }
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
+        Task { @MainActor in onLost() }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

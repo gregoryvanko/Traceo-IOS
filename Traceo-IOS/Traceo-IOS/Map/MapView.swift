@@ -74,6 +74,7 @@ struct MapView: UIViewRepresentable {
         private var selectionDots: [DotAnnotation] = []
         private var highlight: (points: [[Coordinate]], line: StageHighlight)?
         private var cursorDot: MovingDot?
+        private var wayBack: (points: [Coordinate], line: WayBack)?
         private var foundPlace: FoundPlace?
         private var foundDot: DotAnnotation?
 
@@ -124,12 +125,13 @@ struct MapView: UIViewRepresentable {
 
         func update() {
             showBackground(model.background, reloads: model.reloads)
-            showTraces(model.showsTraces ? model.shownHikes : [], selectedID: model.selection?.hikeID)
+            showTraces(model.showsTraces ? model.shownHikes : [], selectedID: model.openHike?.id)
             let focus = model.focus, isEditing = focus?.isEditing ?? false
-            showHike(model.selection?.hike.map { DrawnHike(hike: $0, opened: focus?.opened, isEditing: isEditing) })
+            showHike(model.openHike.map { DrawnHike(hike: $0, opened: focus?.opened, isEditing: isEditing) })
             showHighlight(highlighted(focus))
             clearFrameChanged()
             showCursor(model.focus?.cursorPoint?.coordinate)
+            showWayBack(model.following)
             showFoundPlace(model.foundPlace)
             let icons = model.showsTraces ? [] : model.shownHikes.filter { $0.id != model.selection?.hikeID }.map(MarkerItem.hike)
             // Les bivouacs de la randonnée ouverte se montrent toujours, même filtrés ou pas encore publics.
@@ -176,14 +178,23 @@ struct MapView: UIViewRepresentable {
             let onResult: @Sendable (Bool) -> Void = { [weak model] succeeded in
                 Task { @MainActor in if model?.background == wanted { model?.backgroundLoaded(succeeded) } }
             }
-            let overlay: MKTileOverlay = if let raster = wanted.raster {
+            let overlay: BackgroundOverlay = if let raster = wanted.raster {
                 RasterTileOverlay(provider: model.rasterTiles, source: raster, onResult: onResult)
             } else {
                 HikingTileOverlay(provider: model.tiles, language: Language.current, onResult: onResult)
             }
-            backgroundRenderer = MKTileOverlayRenderer(tileOverlay: overlay)
+            let renderer = MKTileOverlayRenderer(tileOverlay: overlay)
+            backgroundRenderer = renderer
             map.insertOverlay(overlay, at: 0, level: .aboveLabels)
             if let former { map.removeOverlay(former) }
+            // Sans réseau, MapKit peut ne demander aucune tuile tant que la carte ne bouge pas (iOS 27.3).
+            Task {
+                for _ in 0..<10 {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    guard !overlay.wasAsked, backgroundRenderer === renderer else { return }
+                    renderer.reloadData()
+                }
+            }
         }
 
         // MARK: Traces
@@ -276,6 +287,20 @@ struct MapView: UIViewRepresentable {
             map.addAnnotation(dot)
         }
 
+        /// Loin de la trace : une ligne vers son point le plus proche (C-13).
+        private func showWayBack(_ following: Following?) {
+            map.view(for: map.userLocation)?.tintColor = following?.isStale == true ? .systemGray : nil
+            let wanted = following.flatMap { following -> [Coordinate]? in
+                guard let place = following.place, place.isFar, let position = following.position else { return nil }
+                return [position, place.passage.coordinate]
+            }
+            guard wanted != wayBack?.points else { return }
+            let former = wayBack
+            wayBack = wanted.map { ($0, WayBack(coordinates: $0.map(\.location), count: $0.count)) }
+            if let line = wayBack?.line { map.addOverlay(line, level: .aboveLabels) }
+            if let former { map.removeOverlay(former.line) }
+        }
+
         private func showFoundPlace(_ wanted: FoundPlace?) {
             guard wanted != foundPlace else { return }
             foundPlace = wanted
@@ -304,6 +329,13 @@ struct MapView: UIViewRepresentable {
                 renderer.lineWidth = 11
                 renderer.lineCap = .round
                 renderer.lineJoin = .round
+                return renderer
+            case let line as WayBack:
+                let renderer = MKPolylineRenderer(polyline: line)
+                renderer.strokeColor = UIColor(hex: 0xC62828)
+                renderer.lineWidth = 3
+                renderer.lineCap = .round
+                renderer.lineDashPattern = [2, 8]
                 return renderer
             case let leg as FanLeg:
                 let renderer = MKPolylineRenderer(polyline: leg)
@@ -492,7 +524,7 @@ struct MapView: UIViewRepresentable {
         func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) { markers.zoomChanging() }
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
-            guard mapView.bounds.width > 0, (mapView as? ViewpointMapView)?.pendingViewpoint == nil else { return }
+            guard mapView.bounds.width > 0, (mapView as? ViewpointMapView)?.isPlaced == true else { return }
             markers.zoomChanged()
             // Tant que le cadre change, l'endroit visé reste celui d'avant.
             if model.placing != nil, settling == nil, seen.bounds == mapView.bounds, seen.clear == clearFrame { readAim() }
@@ -611,6 +643,7 @@ struct MapView: UIViewRepresentable {
 }
 
 nonisolated private final class StageHighlight: MKMultiPolyline {}
+nonisolated private final class WayBack: MKPolyline {}
 
 /// Aspect d'un segment selon son état.
 nonisolated private enum LineStyle: CaseIterable {
@@ -640,6 +673,8 @@ private extension MKMapRect {
 /// Le zoom dépend de la taille de la vue, connue seulement à la première mise en page.
 private final class ViewpointMapView: MKMapView {
     var pendingViewpoint: MapViewpoint?
+    /// La vue de départ est en place : les mouvements comptent à partir de là.
+    private(set) var isPlaced = false
     var onInsetsChange: () -> Void = {}
 
     override func safeAreaInsetsDidChange() {
@@ -655,6 +690,12 @@ private final class ViewpointMapView: MKMapView {
         let size = MKMapSize(width: bounds.width * scale, height: bounds.height * scale)
         let center = MKMapPoint(viewpoint.center)
         setVisibleMapRect(MKMapRect(origin: MKMapPoint(x: center.x - size.width / 2, y: center.y - size.height / 2), size: size), animated: false)
+        // MapKit fait tenir la zone entre les marges de l'écran : sans cela, la carte reculerait à chaque lancement.
+        let camera = camera.copy() as! MKMapCamera
+        camera.centerCoordinateDistance *= scale / mapPointsPerPoint
+        setCamera(camera, animated: false)
+        setCenter(viewpoint.center, animated: false)
+        isPlaced = true
         // La toute première zone doit charger son contenu, même si MapKit n'annonce aucun mouvement.
         delegate?.mapView?(self, regionDidChangeAnimated: false)
     }

@@ -5,6 +5,9 @@ import TraceoKit
 struct MapScreen: View {
     let model: MapModel
     let importer: GPXImporter
+    /// Montre les randonnées enregistrées.
+    let showSaved: () -> Void
+    @Environment(Session.self) private var session
     @State private var isCreationShown = false
     @Environment(\.scenePhase) private var phase
     @Environment(\.horizontalSizeClass) private var width
@@ -28,6 +31,7 @@ struct MapScreen: View {
     }
     /// Édition d'une trace ou choix d'un endroit : seuls restent la carte et l'outil.
     private var isToolShown: Bool { editing != nil || model.placing != nil }
+    private var isFollowing: Bool { model.following != nil }
     private var hasPanel: Bool { isWide && model.placing == nil && (isListShown || panelHike != nil || panelPlace != nil) }
 
     var body: some View {
@@ -44,7 +48,10 @@ struct MapScreen: View {
             .sheet(isPresented: $isCreationShown) { HikeDetailsSheet(model: model) }
             .modifier(PlaceActions(focus: model.placeFocus))
             .modifier(PlacingForms(model: model))
-            .toolbarVisibility(isToolShown ? .hidden : .automatic, for: .tabBar)
+            .sheet(item: Bindable(model).offlineRequest) { OfflineSheet(request: $0, library: model.offline) }
+            .environment(\.isFollowing, isFollowing)
+            .toolbarVisibility(isToolShown || isFollowing ? .hidden : .automatic, for: .tabBar)
+            .background { SidebarHider(isHidden: isToolShown || isFollowing).accessibilityHidden(true) }
             .onChange(of: phase) { if phase != .active { saveNow() } }
             .onChange(of: covered, initial: true) { model.covered = covered }
             // Rotation : la randonnée ouverte ne doit pas se retrouver sous sa fiche. La carte n'a sa taille
@@ -56,11 +63,12 @@ struct MapScreen: View {
                 }
             }
             .onChange(of: model.selection?.hikeID) { cardLevel = .figures }
+            .onChange(of: isFollowing) { isListShown = false }
     }
 
     /// Ce que la carte centre doit tomber dans sa partie visible.
     private var covered: EdgeInsets {
-        EdgeInsets(top: 60, leading: hasPanel ? Self.panelWidth + 16 : 0, bottom: 52, trailing: 0)
+        EdgeInsets(top: isFollowing ? 84 : 60, leading: hasPanel ? Self.panelWidth + 16 : 0, bottom: 52, trailing: 0)
     }
 
     private var controls: some View {
@@ -87,7 +95,8 @@ struct MapScreen: View {
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
             VStack(spacing: 8) {
-                if !isToolShown {
+                if let following = model.following { FollowBar(following: following).frame(maxWidth: .infinity, alignment: .leading) }
+                if !isToolShown, !isFollowing {
                     HStack(alignment: .top, spacing: 8) {
                         if !hasPanel { listButton }
                         PlaceSearch(model: model).frame(maxWidth: 420)
@@ -153,7 +162,20 @@ struct MapScreen: View {
         .accessibilityValue(model.isFiltered ? Text("Filtres actifs") : Text(verbatim: ""))
     }
 
+    /// C-15 : pas de réseau, ou Traceo ne répond pas.
+    private var offlinePill: some View {
+        Button(action: showSaved) {
+            Label("Hors ligne", systemImage: "wifi.slash").font(.subheadline.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 8)
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(!isFollowing)
+        .glassEffect(.regular.interactive(!isFollowing), in: .capsule)
+        .accessibilityHint(isFollowing ? "" : "Voir les randonnées enregistrées")
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @ViewBuilder private var messages: some View {
+        if !session.connection.isOnline { offlinePill }
         if model.isBackgroundFailing {
             Banner(text: String(localized: "Fond de carte indisponible.")) {
                 Button("Réessayer") { model.reloadBackground() }.bold()
@@ -214,15 +236,17 @@ struct MapScreen: View {
 
     private var createButton: some View {
         Menu {
-            Button("Nouvelle randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath") { isCreationShown = true }
-            Button("Importer un GPX", systemImage: "square.and.arrow.down") { importer.pick() }
-            Divider()
+            if !isFollowing {
+                Button("Nouvelle randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath") { isCreationShown = true }
+                Button("Importer un GPX", systemImage: "square.and.arrow.down") { importer.pick() }
+                Divider()
+            }
             PlaceCreationButtons(model: model)
         } label: {
             Image(systemName: "plus").font(.title2.weight(.semibold)).foregroundStyle(.white).frame(width: 48, height: 48).contentShape(.circle)
         }
         .glassEffect(.regular.tint(.accentColor).interactive(), in: .circle)
-        .accessibilityLabel("Créer")
+        .accessibilityLabel(isFollowing ? "Ajouter un bivouac ou un POI" : "Créer")
     }
 
     private var layerButtons: some View {
@@ -291,5 +315,29 @@ private struct PlacingForms: ViewModifier {
             .sheet(item: Binding { model.placing?.proposal } set: { model.placing?.proposal = $0 }) { proposal in
                 if let focus = model.placeFocus { ProposalForm(proposal: proposal.content, focus: focus) { model.stopPlacing() } }
             }
+    }
+}
+
+/// Sur iPad, `toolbarVisibility` masque la barre d'onglets mais pas la barre latérale.
+private struct SidebarHider: UIViewControllerRepresentable {
+    let isHidden: Bool
+
+    final class Coordinator { var hidByUs = false }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {
+        let isHidden = isHidden, state = context.coordinator
+        // Au premier affichage, la vue n'est pas encore dans les onglets.
+        Task { @MainActor in
+            guard let sidebar = controller.tabBarController?.sidebar else { return }
+            if isHidden, !sidebar.isHidden {
+                sidebar.isHidden = true
+                state.hidByUs = true
+            } else if !isHidden, state.hidByUs {
+                sidebar.isHidden = false
+                state.hidByUs = false
+            }
+        }
     }
 }

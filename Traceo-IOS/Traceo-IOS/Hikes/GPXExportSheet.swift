@@ -14,6 +14,7 @@ struct GPXExportSheet: View {
     /// Vide : la randonnée n'est pas encore ouverte, on ne propose pas d'étape seule.
     let stages: [Stage]
     @Environment(Session.self) private var session
+    @Environment(OfflineLibrary.self) private var offline
     @Environment(\.dismiss) private var dismiss
     @State private var format = GPXFormat.tracks
     @State private var stage: Int?
@@ -34,7 +35,8 @@ struct GPXExportSheet: View {
                     Picker("Format", selection: $format) {
                         Text("Une trace par jour (conseillé)").tag(GPXFormat.tracks)
                         Text("Une seule trace, un segment par jour").tag(GPXFormat.segments)
-                        Text("Un fichier par jour (archive ZIP)").tag(GPXFormat.files)
+                        // L'archive vient du serveur (C-14).
+                        if session.connection.isOnline { Text("Un fichier par jour (archive ZIP)").tag(GPXFormat.files) }
                     }
                     .pickerStyle(.inline)
                 }
@@ -62,6 +64,17 @@ struct GPXExportSheet: View {
         .presentationDetents([.medium, .large])
     }
 
+    /// Du serveur ; sans réseau, fait d'après la copie de l'appareil (C-14). `nil` : pas de copie.
+    private func fetch(_ id: String, _ format: GPXFormat, _ stage: Int?) async throws -> DownloadedFile? {
+        if session.connection.isOnline {
+            do {
+                return try await session.guarded { try await $0.exportGPX(ofHike: id, format: format, stage: stage, language: Language.current) }
+            } catch APIError.network where offline.entry(id) != nil {}
+        }
+        guard let pack = offline.entry(id)?.pack, let (plan, places) = await offline.plan(pack) else { return nil }
+        return GPXExport.file(OpenedHike(plan.hike), places: places, format: format, stage: stage, language: Language.current)
+    }
+
     private func export() {
         isWorking = true
         problem = nil
@@ -69,7 +82,7 @@ struct GPXExportSheet: View {
             defer { isWorking = false }
             do {
                 let (id, format, stage) = (id, format, stage)
-                let answer = try await session.guarded { try await $0.exportGPX(ofHike: id, format: format, stage: stage, language: Language.current) }
+                guard let answer = try await fetch(id, format, stage) else { return problem = String(localized: "Sans réseau, seule une randonnée enregistrée sur l'appareil peut être exportée.") }
                 // Un seul export gardé à la fois ; iOS vide ce dossier de lui-même.
                 let folder = URL.temporaryDirectory.appending(path: "export", directoryHint: .isDirectory)
                 try? FileManager.default.removeItem(at: folder)

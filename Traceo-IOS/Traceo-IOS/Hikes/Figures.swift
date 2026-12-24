@@ -5,6 +5,9 @@ import TraceoKit
 enum Figures {
     static func km(_ meters: Double) -> String { "\((meters / 1000).formatted(.number.precision(.fractionLength(0...1)))) km" }
     static func meters(_ value: Double) -> String { "\(value.formatted(.number.precision(.fractionLength(0)))) m" }
+    static func bytes(_ count: Int) -> String {
+        "\((max(0.1, Double(count) / 1e6)).formatted(.number.precision(.fractionLength(0...(count < 10_000_000 ? 1 : 0))))) \(String(localized: "Mo"))"
+    }
     static func date(_ date: Date) -> String { date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()) }
 
     /// « AAAA-MM » de l'API : « décembre 2026 ».

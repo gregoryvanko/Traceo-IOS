@@ -17,6 +17,8 @@ struct HikeCard: View {
     @State private var problem: String?
     @State private var published: Publishing?
     @State private var unpublished: Publishing?
+    @State private var isStarting = false
+    @State private var isErasureAsked = false
     @Environment(Session.self) private var session
 
     private enum Sheet: Identifiable {
@@ -69,6 +71,11 @@ struct HikeCard: View {
         } message: {
             Text("Ses bivouacs sont conservés.")
         }
+        .confirmationDialog("Fermer « \(hike.title) » ?", isPresented: $isErasureAsked, titleVisibility: .visible) {
+            Button("Fermer et effacer", role: .destructive) { Task { await model.stopFollowing() } }
+        } message: {
+            Text("Elle n'est plus publique ou a été supprimée : elle sera effacée de l'appareil, sans retour possible.")
+        }
         .alert("Suppression impossible", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
             Button("OK") {}
         } message: {
@@ -111,7 +118,7 @@ struct HikeCard: View {
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let focus = hike.focus {
-                if focus.opened.hike.isPublic, !hike.isMine {
+                if focus.opened.hike.isPublic, !hike.isMine, !isFollowing {
                     FavoriteButton(item: .hike(hike.id), isOn: Bindable(focus).isFavorite).frame(width: 44, height: 44).contentShape(.rect)
                 }
                 if focus.editor != nil, !focus.isEditing {
@@ -120,9 +127,10 @@ struct HikeCard: View {
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
+                if !isFollowing, !focus.isEditing, !focus.opened.profile.points.isEmpty { followButton }
                 menu(focus)
             }
-            Button("Fermer", systemImage: "xmark") { model.deselect() }
+            Button(isFollowing ? "Quitter le suivi" : "Fermer", systemImage: "xmark") { close() }
                 .labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
@@ -130,6 +138,27 @@ struct HikeCard: View {
         .padding(.leading, 16)
         .padding(.trailing, 6)
         if let level { content.contentShape(.rect).gesture(resize(level)) } else { content.padding(.top, 8) }
+    }
+
+    private var isFollowing: Bool { model.following != nil }
+
+    /// C-20.
+    private var followButton: some View {
+        Button {
+            isStarting = true
+            Task {
+                await model.follow()
+                isStarting = false
+            }
+        } label: {
+            Group { if isStarting { ProgressView() } else { Image(systemName: "figure.hiking") } }.frame(width: 44, height: 44).contentShape(.rect)
+        }
+        .disabled(isStarting)
+        .accessibilityLabel("Suivre cette randonnée")
+    }
+
+    private func close() {
+        if !isFollowing { model.deselect() } else if model.isFollowedGone { isErasureAsked = true } else { Task { await model.stopFollowing() } }
     }
 
     private var exportButton: some View {
@@ -144,10 +173,20 @@ struct HikeCard: View {
     private func menu(_ focus: HikeFocus) -> some View {
         Menu {
             let opened = focus.opened.hike
-            if opened.isPublic {
+            if opened.isPublic, !isFollowing {
                 ShareLink("Partager", item: session.server.link(to: .hike(hike.id)), subject: Text(hike.title), preview: SharePreview(hike.title))
             }
-            if !focus.opened.stages.isEmpty { exportButton }
+            if !focus.opened.stages.isEmpty {
+                exportButton
+                if !isFollowing, opened.isPublic || hike.isMine {
+                    Button(model.offline.entry(hike.id)?.pack.status == .ready ? "Disponible hors ligne" : "Rendre disponible hors ligne", systemImage: "arrow.down.circle") {
+                        Task {
+                            await focus.editor?.flush() // la copie vient du serveur
+                            model.offlineRequest = OfflineRequest(id: hike.id, title: hike.title)
+                        }
+                    }
+                }
+            }
             if focus.editor != nil {
                 Divider()
                 Button("Titre et description", systemImage: "character.cursor.ibeam") { sheet = .details }
@@ -196,7 +235,7 @@ struct HikeCard: View {
 
     @ViewBuilder private var chart: some View {
         if let focus = hike.focus, !focus.opened.stages.isEmpty {
-            ProfileChart(focus: focus).frame(height: 130).padding(.horizontal, 12).padding(.vertical, 12)
+            ProfileChart(focus: focus, place: model.following?.place, isStale: model.following?.isStale ?? false).frame(height: 130).padding(.horizontal, 12).padding(.vertical, 12)
         }
     }
 
@@ -207,9 +246,9 @@ struct HikeCard: View {
                 chart
                 if let focus = hike.focus {
                     VStack(spacing: 16) {
-                        HikeIntroduction(hike: focus.opened.hike, reviews: focus.reviews.summary) { withAnimation { scroll.scrollTo("reviews", anchor: .top) } }
+                        HikeIntroduction(hike: focus.opened.hike, reviews: isFollowing ? .none : focus.reviews.summary) { withAnimation { scroll.scrollTo("reviews", anchor: .top) } }
                         StageList(focus: focus, actions: actions(focus)) { shown() }
-                        if focus.opened.hike.isPublic { ReviewSection(model: focus.reviews).id("reviews") }
+                        if focus.opened.hike.isPublic, !isFollowing { ReviewSection(model: focus.reviews).id("reviews") }
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)

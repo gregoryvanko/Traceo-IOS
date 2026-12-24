@@ -68,15 +68,19 @@ import TraceoKit
     let reviews: ReviewsModel
     private(set) var isFailing = false
     private(set) var isUploading = false
-    /// Photos déjà reçues, en mémoire seulement : elles ne sont jamais écrites sur l'appareil.
+    /// Photos déjà reçues, en mémoire seulement.
     private(set) var images: [String: UIImage] = [:]
     var action: Action?
     var message: (text: String, isProblem: Bool)?
     @ObservationIgnored var onChange: (Change) -> Void = { _ in }
     @ObservationIgnored private let session: Session
 
-    init(_ place: Place, session: Session) {
-        (self.place, self.session) = (place, session)
+    /// Fiche gardée avec la randonnée suivie.
+    @ObservationIgnored private let saved: PlaceSheet?
+    @ObservationIgnored private let offline: OfflineLibrary?
+
+    init(_ place: Place, session: Session, saved: PlaceSheet? = nil, offline: OfflineLibrary? = nil) {
+        (self.place, self.session, self.saved, self.offline) = (place, session, saved, offline)
         reviews = ReviewsModel(.bivouac(place.id), summary: place.reviews)
     }
 
@@ -103,14 +107,33 @@ import TraceoKit
         }
     }
 
+    /// Point en attente d'envoi : il se modifie sur l'appareil (C-24).
+    var entry: PendingPlace? { offline?.pending.find(place.id) }
+
+    /// Montre ce que l'appareil garde du point en attente ; ce qui a changé partira avec lui.
+    private func changePending(_ change: (PendingPlaces) throws -> Void) throws {
+        guard let offline else { return }
+        message = nil
+        try change(offline.pending)
+        if let entry { show(PlaceSheet(entry)) }
+        onChange(.updated)
+        Task { await offline.pending.sync() }
+    }
+
     func load() async {
         isFailing = false
+        if place.queue != nil {
+            if let entry { show(PlaceSheet(entry)) }
+            return
+        }
+        if let saved, !session.connection.isOnline { return show(saved) }
         let place = place
         do {
             show(try await call { try await $0.openPlace(place.kind, place.id) })
             onChange(.updated)
         } catch {
-            if !Task.isCancelled { isFailing = true }
+            if Task.isCancelled { return }
+            if let saved { show(saved) } else { isFailing = true }
         }
     }
 
@@ -118,12 +141,14 @@ import TraceoKit
 
     func save(_ fields: PlaceFields) async throws {
         guard let sheet, fields.differs(from: sheet.fields) else { return }
+        if place.queue != nil { return try changePending { try $0.update(place.id, fields: fields) } }
         show(try await call { try await $0.updatePlace(sheet, to: fields) })
         onChange(.updated)
     }
 
     func move(to point: Coordinate) async throws {
         let place = place
+        if place.queue != nil { return try changePending { try $0.update(place.id, point: point) } }
         show(try await call { try await $0.movePlace(place, to: point) })
         onChange(.updated)
     }
@@ -131,7 +156,7 @@ import TraceoKit
     func delete() async {
         let place = place
         do {
-            try await call { try await $0.deletePlace(place) }
+            if place.queue != nil { try offline?.pending.remove(place.id) } else { try await call { try await $0.deletePlace(place) } }
             onChange(.deleted)
         } catch {
             message = (Traceo_IOS.message(for: error), true)
@@ -188,7 +213,9 @@ import TraceoKit
     func loadImage(_ id: String, _ size: PlacePhoto.Size) async -> Bool {
         let key = key(id, size), place = place
         if images[key] != nil { return true }
-        guard let data = try? await session.guarded({ try await $0.photo(id, of: place, size: size) }) else { return Task.isCancelled }
+        var data = await offline?.photo(id, size)
+        if data == nil { data = try? await session.guarded { try await $0.photo(id, of: place, size: size) } }
+        guard let data else { return Task.isCancelled }
         guard let image = await UIImage(data: data)?.byPreparingForDisplay() else { return false }
         images[key] = image
         return true

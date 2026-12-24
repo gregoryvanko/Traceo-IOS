@@ -12,6 +12,7 @@ struct PlaceForm: View {
     @State private var comment = ""
     @State private var delay: String?
     @FocusState private var isNameFocused: Bool
+    @Environment(\.isFollowing) private var isFollowing
 
     private var isCreation: Bool { if case .creation = purpose { true } else { false } }
     private var isProposal: Bool { if case .proposal = purpose { true } else { false } }
@@ -38,7 +39,8 @@ struct PlaceForm: View {
                 TextField("Remarques (facultatives)", text: $draft.fields.remarks, axis: .vertical).lineLimit(2...10)
             } footer: {
                 if isCreation {
-                    if let delay { Text("Vous seul le verrez pendant \(delay), puis il sera partagé avec la communauté.") }
+                    if isFollowing, !session.connection.isOnline { Text("Hors ligne : il sera gardé sur l'appareil, puis envoyé dès que Traceo répondra.") }
+                    else if let delay { Text("Vous seul le verrez pendant \(delay), puis il sera partagé avec la communauté.") }
                     else { Text("Vous seul le voyez d'abord. Il devient ensuite visible de tous, après le délai fixé par votre serveur.") }
                 } else if isProposal {
                     Text("Vos changements seront proposés à l'administrateur ; rien ne change avant sa décision.")

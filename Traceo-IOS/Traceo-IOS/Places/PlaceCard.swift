@@ -7,6 +7,7 @@ struct PlaceCard: View {
     let model: MapModel
     /// Hauteur au plus, en bas de l'iPhone ; `nil` : panneau latéral, qui prend toute la hauteur.
     var maxHeight: Double?
+    @Environment(\.isFollowing) private var isFollowing
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,7 +46,7 @@ struct PlaceCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let sheet = focus.sheet, !sheet.isReadOnly { menu(sheet) }
+            if let sheet = focus.sheet, !sheet.isReadOnly, !isFollowing || focus.place.queue != nil { menu(sheet) }
             Button("Fermer", systemImage: "xmark") { model.closePlace() }
                 .labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
@@ -81,6 +82,7 @@ struct PlaceDetails: View {
     let focus: PlaceFocus
     @Environment(Session.self) private var session
     @State private var isWarningShown = false
+    @Environment(\.isFollowing) private var isFollowing
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -105,6 +107,7 @@ struct PlaceDetails: View {
     }
 
     @ViewBuilder private func content(_ sheet: PlaceSheet) -> some View {
+        if let entry = focus.entry { waiting(entry) }
         if !sheet.photos.photos.isEmpty || focus.isUploading { PhotoStrip(focus: focus, photos: sheet.photos.photos) }
         let facts = facts(sheet.fields)
         if !facts.isEmpty {
@@ -121,11 +124,25 @@ struct PlaceDetails: View {
         }
         if !sheet.fields.description.isEmpty { Text(sheet.fields.description).textSelection(.enabled) }
         if !sheet.fields.remarks.isEmpty { Text(sheet.fields.remarks).textSelection(.enabled) }
-        origin(sheet)
+        if sheet.place.queue == nil { origin(sheet) }
         if let usage = usage(sheet) { Text(usage).foregroundStyle(.secondary) }
-        ForEach(sheet.requests) { request in row(request) }
+        if !isFollowing { ForEach(sheet.requests) { request in row(request) } }
         // Pas d'avis sur un POI, ni sur un bivouac pas encore partagé.
-        if sheet.place.kind == .bivouac, !sheet.place.isPending { ReviewSection(model: focus.reviews) }
+        if sheet.place.kind == .bivouac, !sheet.place.isPending, !isFollowing, !sheet.isReadOnly { ReviewSection(model: focus.reviews) }
+    }
+
+    @ViewBuilder private func waiting(_ entry: PendingPlace) -> some View {
+        if let refusal = entry.refusal {
+            Label {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(message(for: refusal.error))
+                    Text("Il reste sur l'appareil : corrigez-le pour qu'il reparte.")
+                }
+            } icon: { Image(systemName: "exclamationmark.circle.fill") }.foregroundStyle(.red)
+        } else {
+            Label("Gardé sur cet appareil seulement. Il sera envoyé dès que Traceo répondra ; vous pourrez alors ajouter des photos.", systemImage: "arrow.up.circle.fill")
+                .foregroundStyle(Color(uiColor: .traceoBlue))
+        }
     }
 
     // MARK: Origine
@@ -151,7 +168,7 @@ struct PlaceDetails: View {
                         }
                 }
                 Spacer(minLength: 0)
-                if !sheet.place.isPending {
+                if !sheet.place.isPending, !isFollowing {
                     Group {
                         if sheet.canFavorite { FavoriteButton(item: .place(sheet.place), isOn: Bindable(focus).isFavorite) }
                         ShareLink("Partager", item: session.server.link(to: .place(sheet.place)), subject: Text(sheet.place.displayName), preview: SharePreview(sheet.place.displayName))

@@ -11,6 +11,11 @@ public struct TileID: Hashable, Sendable {
         self.y = y
     }
 
+    /// Adresse chez la source, d'après son modèle {z}/{x}/{y}.
+    func url(_ template: String) -> URL? {
+        URL(string: template.replacing("{z}", with: "\(z)").replacing("{x}", with: "\(x)").replacing("{y}", with: "\(y)"))
+    }
+
     /// La tuile de zoom `zoom` (plus faible ou égal) qui contient celle-ci.
     public func ancestor(at zoom: Int) -> TileID {
         guard zoom < z else { return self }

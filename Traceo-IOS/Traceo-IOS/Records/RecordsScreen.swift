@@ -4,19 +4,12 @@ import TraceoKit
 /// « Mes enregistrements » : mes randonnées, mes bivouacs et POI, mes favoris. Toucher un élément l'ouvre
 /// sur la carte ; sur iPad, un aperçu d'abord, à côté de la liste.
 struct RecordsScreen: View {
+    let model: RecordsModel
     let map: MapModel
     let importer: GPXImporter
     let showMap: () -> Void
     @Environment(\.horizontalSizeClass) private var width
-    @State private var model: RecordsModel
     @State private var choice: RecordItem?
-
-    init(session: Session, map: MapModel, importer: GPXImporter, showMap: @escaping () -> Void) {
-        self.map = map
-        self.importer = importer
-        self.showMap = showMap
-        _model = State(initialValue: RecordsModel(session: session))
-    }
 
     var body: some View {
         if width == .regular {
@@ -80,12 +73,13 @@ enum RecordItem: Identifiable, Equatable {
 
 @Observable final class RecordsModel {
     enum Section: String, CaseIterable {
-        case hikes, places, favorites
+        case hikes, places, offline, favorites
 
         var label: LocalizedStringKey {
             switch self {
             case .hikes: "Randonnées"
-            case .places: "Bivouacs et POI"
+            case .places: "Points"
+            case .offline: "Hors ligne"
             case .favorites: "Favoris"
             }
         }
@@ -123,6 +117,7 @@ enum RecordItem: Identifiable, Equatable {
             let answer: Content = switch section {
             case .hikes: Content(items: try await session.guarded { try await $0.myHikes(sortedBy: sort) }.map { .hike($0, isMine: true) })
             case .places: try await myPlaces()
+            case .offline: Content(items: []) // tenu par OfflineLibrary
             case .favorites: Content(items: try await session.guarded { try await $0.favorites() }.map { RecordItem($0, userID: nil) })
             }
             guard !Task.isCancelled else { return }
@@ -165,6 +160,9 @@ private struct RecordsList: View {
     let showMap: () -> Void
     let choose: (RecordItem) -> Void
     @Environment(Session.self) private var session
+    @Environment(OfflineLibrary.self) private var offline
+    @State private var offlineRequest: OfflineRequest?
+    @State private var offlineRemoved: OfflineLibrary.Entry?
     @State private var exported: HikeSummary?
     @State private var isCreationShown = false
     @State private var deleted: HikeSummary?
@@ -188,12 +186,17 @@ private struct RecordsList: View {
                     Button("Réessayer") { Task { await model.load() } }
                 }
             }
-            Section {
-                ForEach(model.shown) { item in row(item) }
-            } footer: {
-                if model.content[model.section]?.isTruncated == true { Text("Seuls les plus récents sont affichés.") }
+            if model.section == .offline {
+                OfflineSections(library: offline, search: model.search, open: openSaved, request: $offlineRequest, removed: $offlineRemoved)
+            } else {
+                Section {
+                    ForEach(model.shown) { item in row(item) }
+                } footer: {
+                    if model.content[model.section]?.isTruncated == true { Text("Seuls les plus récents sont affichés.") }
+                }
             }
         }
+        .offlineActions(library: offline, request: $offlineRequest, removed: $offlineRemoved)
         .listSectionSpacing(.compact)
         .contentMargins(.top, 8, for: .scrollContent)
         .overlay { emptiness }
@@ -213,9 +216,9 @@ private struct RecordsList: View {
                 }
             }
         }
-        .refreshable { await model.load() }
+        .refreshable { await load() }
         // À chaque arrivée sur la page, et à chaque changement d'onglet ou de tri.
-        .task(id: "\(model.section) \(model.sort)") { await model.load() }
+        .task(id: "\(model.section) \(model.sort)") { await load() }
         .sheet(isPresented: $isCreationShown) { HikeDetailsSheet(model: map, onCreated: showMap) }
         .confirmationDialog("Supprimer la randonnée « \(deleted?.title ?? "") » ?", isPresented: Binding { deleted != nil } set: { if !$0 { deleted = nil } }, titleVisibility: .visible, presenting: deleted) { hike in
             Button("Supprimer définitivement", role: .destructive) { Task { await model.delete(hike, on: map) } }
@@ -224,6 +227,16 @@ private struct RecordsList: View {
         }
         .modifier(PublishingActions(published: $published, unpublished: $unpublished, model: map) { Task { await model.load() } })
         .sheet(item: $exported) { GPXExportSheet(id: $0.id, title: $0.title, stages: []) }
+    }
+
+    private func load() async {
+        if model.section == .offline { await offline.check() } else { await model.load() }
+    }
+
+    /// En ligne, elle s'ouvre comme une autre ; sinon, la toucher la suit (C-21).
+    private func openSaved(_ entry: OfflineLibrary.Entry) {
+        if session.connection.isOnline { map.open(entry) } else { Task { await map.follow(entry.pack) } }
+        showMap()
     }
 
     @ViewBuilder private var options: some View {
@@ -243,7 +256,7 @@ private struct RecordsList: View {
                     ForEach(Place.Kind.allCases, id: \.self) { Label($0.label, systemImage: $0.symbol).tag(Place.Kind?.some($0)) }
                 }
             } label: { Label("Filtrer", systemImage: model.kind == nil ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill") }
-        case .favorites: EmptyView()
+        case .offline, .favorites: EmptyView()
         }
     }
 
@@ -290,11 +303,16 @@ private struct RecordsList: View {
     }
 
     @ViewBuilder private var emptiness: some View {
-        if !model.isLoaded {
+        if model.section == .offline {
+            if offline.entries.isEmpty, offline.pending.list.isEmpty {
+                ContentUnavailableView("Rien hors ligne", systemImage: "arrow.down.circle", description: Text("Ouvrez une randonnée sur la carte, puis son menu ⋯ : « Rendre disponible hors ligne »."))
+            }
+        } else if !model.isLoaded {
             if model.problem == nil { ProgressView() }
         } else if model.isEmpty {
             switch model.section {
             case .hikes: ContentUnavailableView("Aucune randonnée", systemImage: "point.topleft.down.to.point.bottomright.curvepath", description: Text("Vos randonnées apparaîtront ici."))
+            case .offline: EmptyView()
             case .places: ContentUnavailableView("Aucun bivouac ni POI", systemImage: "tent", description: Text("Ceux que vous créez apparaîtront ici."))
             case .favorites: ContentUnavailableView("Aucun favori", systemImage: "star", description: Text("Les randonnées, bivouacs et POI d'autres personnes que vous gardez en favoris apparaîtront ici."))
             }

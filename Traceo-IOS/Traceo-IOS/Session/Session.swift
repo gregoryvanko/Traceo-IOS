@@ -22,9 +22,16 @@ import TraceoKit
     /// Fichier GPX ouvert depuis une autre app.
     var receivedFile: GPXImporter.File?
 
+    let connection = Connection()
+    /// Ouverte d'après l'appareil : le serveur n'a pas encore reconnu le jeton.
+    private(set) var isUnverified = false
+    /// En suivi, une session expirée ne ferme rien : elle attend la fin.
+    @ObservationIgnored var holdsExpiry = false { didSet { if !holdsExpiry, isExpired { expire() } } }
+    @ObservationIgnored private var isExpired = false
+
     @ObservationIgnored private let tokens = TokenStore()
     @ObservationIgnored private let defaults = UserDefaults.standard
-    private static let serverKey = "server"
+    private static let serverKey = "server", userKey = "user"
 
     init() {
         let saved = defaults.string(forKey: Self.serverKey)
@@ -32,6 +39,16 @@ import TraceoKit
         let server = saved.flatMap { try? ServerAddress($0) } ?? .standard
         self.server = server
         api = APIClient(server: server, userAgent: Self.userAgent)
+        connection.probe = { [weak self] in
+            guard let self else { return true }
+            do { try await api.health(); return true } catch { return false }
+        }
+    }
+
+    /// Compte gardé pour ouvrir l'app sans réseau : ni jeton, ni adresse e-mail.
+    private var savedUser: User? {
+        get { defaults.data(forKey: Self.userKey).flatMap { try? JSONDecoder().decode(User.self, from: $0) } }
+        set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0.identity) }, forKey: Self.userKey) }
     }
 
     static let userAgent = "Traceo-iOS/\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0")"
@@ -43,14 +60,32 @@ import TraceoKit
         guard let token = tokens.token(for: server) else { return state = .signedOut }
         state = .starting
         api = api.with(token: token)
+        // Une randonnée est suivie : elle se rouvre aussitôt, sans attendre le serveur.
+        if let savedUser, FollowMemory.saved?.userID == savedUser.id {
+            isUnverified = true
+            return state = .signedIn(savedUser)
+        }
         do {
-            state = .signedIn(try await api.me())
+            opened(try await api.me(timeout: 8))
         } catch let error as APIError where error.isExpiredSession {
             expire()
         } catch {
-            state = .unreachable
+            connection.lost()
+            guard let savedUser else { return state = .unreachable }
+            isUnverified = true
+            state = .signedIn(savedUser)
         }
     }
+
+    private func opened(_ user: User) {
+        connection.answered()
+        isUnverified = false
+        savedUser = user
+        state = .signedIn(user)
+    }
+
+    /// Une fois le serveur de retour.
+    func verify() async { if isUnverified { try? await refreshUser() } }
 
     /// Reconnaît le serveur avant tout envoi de mot de passe, puis le retient.
     func use(_ address: ServerAddress) async throws {
@@ -75,32 +110,38 @@ import TraceoKit
         tokens.save(answer.token, for: server)
         api = api.with(token: answer.token)
         notice = nil
-        state = .signedIn(answer.user)
+        opened(answer.user)
     }
 
     /// Le jeton est effacé de l'appareil même si le serveur ne répond pas.
     func logOut() async {
         let client = api
+        FollowMemory.saved = nil
+        holdsExpiry = false
         forget()
         try? await client.logOut()
     }
 
     func refreshUser() async throws {
         let user = try await guarded { try await $0.me() }
-        if self.user != nil { state = .signedIn(user) }
+        if self.user != nil { opened(user) }
     }
 
     /// Appel d'un compte connecté : un jeton refusé ramène à la connexion.
     func guarded<Answer: Sendable>(_ call: (APIClient) async throws -> Answer) async throws -> Answer {
         do {
-            return try await call(api)
-        } catch let error as APIError where error.isExpiredSession {
-            if user != nil { expire() }
+            let answer = try await call(api)
+            connection.answered()
+            return answer
+        } catch let error as APIError {
+            if error.isExpiredSession, user != nil { expire() }
+            if error == .network { connection.check() }
             throw error
         }
     }
 
     private func expire() {
+        if holdsExpiry { return isExpired = true }
         forget()
         notice = String(localized: "Votre session a expiré. Reconnectez-vous.")
     }
@@ -109,6 +150,8 @@ import TraceoKit
         tokens.remove(for: server)
         api = api.with(token: nil)
         welcome = nil
+        savedUser = nil
+        (isUnverified, isExpired) = (false, false)
         state = .signedOut
     }
 }
@@ -152,6 +195,8 @@ func message(for error: any Error) -> String {
         case "GEOCODING_QUOTA": return String(localized: "La recherche de lieux a atteint sa limite pour aujourd'hui. La carte reste utilisable.")
         case "GEOCODING_UNAVAILABLE": return String(localized: "La recherche de lieux est momentanément indisponible. La carte reste utilisable.")
         case "HIKE_NOT_FOUND": return String(localized: "Cette randonnée n'est plus disponible.")
+        case "OFFLINE_FORBIDDEN": return String(localized: "Seules vos randonnées et les randonnées publiques peuvent être gardées sur l'appareil.")
+        case "OFFLINE_ZONE_TOO_LARGE": return String(localized: "Cette randonnée est trop longue pour être gardée sur l'appareil.")
         case "HIKE_WITHOUT_TRACK": return String(localized: "Cette randonnée n'a pas encore de trace.")
         case "HIKE_READ_ONLY": return String(localized: "Cette randonnée est celle d'un autre : elle se consulte, sans modification.")
         case "PUBLISH_INCOMPLETE": return String(localized: "Une randonnée publique doit avoir un titre et une description.")

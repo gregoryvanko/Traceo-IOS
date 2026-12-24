@@ -92,11 +92,12 @@ enum MarkerArt {
         case .hike(let hike):
             // Dans un éventail, les couleurs sont celles de la pastille du groupe.
             let color: UIColor = hike.isMine || isFanned ? .hikeMine : .hikeOther
-            return cached("hike-\(color == .hikeMine)") { disc(symbol: hikeSymbol, fill: color, ink: .white, ring: .white, isPending: false) }
+            return cached("hike-\(color == .hikeMine)") { disc(symbol: hikeSymbol, fill: color, ink: .white, ring: .white, badge: nil) }
         case .place(let place):
             let color: UIColor = isFanned && place.kind != .bivouac ? .traceoInk : place.kind.color
-            return cached("\(place.kind)-\(isFanned)-\(isSelected)-\(place.isPending)") {
-                disc(symbol: place.kind.symbol, fill: isSelected ? color : .white, ink: isSelected ? .white : color, ring: isSelected ? .white : color, isPending: place.isPending)
+            let badge: Badge? = switch place.queue { case .waiting: .waiting; case .refused: .refused; case nil: place.isPending ? .hourglass : nil }
+            return cached("\(place.kind)-\(isFanned)-\(isSelected)-\(badge.map { "\($0)" } ?? "")") {
+                disc(symbol: place.kind.symbol, fill: isSelected ? color : .white, ink: isSelected ? .white : color, ring: isSelected ? .white : color, badge: badge)
             }
         }
     }
@@ -230,7 +231,10 @@ enum MarkerArt {
         return image
     }
 
-    private static func disc(symbol: String, fill: UIColor, ink: UIColor, ring: UIColor, isPending: Bool) -> UIImage {
+    /// Pas encore public ; en attente d'envoi ; refusé par le serveur.
+    private enum Badge { case hourglass, waiting, refused }
+
+    private static func disc(symbol: String, fill: UIColor, ink: UIColor, ring: UIColor, badge: Badge?) -> UIImage {
         let box = CGRect(x: 0, y: 0, width: side, height: side)
         return UIGraphicsImageRenderer(bounds: box.insetBy(dx: -4, dy: -4)).image { context in
             let circle = UIBezierPath(ovalIn: box.insetBy(dx: 1, dy: 1))
@@ -242,14 +246,18 @@ enum MarkerArt {
             circle.lineWidth = 2
             circle.stroke()
             draw(symbol, size: 15, color: ink, center: CGPoint(x: box.midX, y: box.midY))
-            guard isPending else { return }
-            // Sablier d'un point pas encore public.
-            let badge = CGRect(x: side - 13, y: side - 13, width: 16, height: 16)
-            UIColor.white.setFill()
-            UIBezierPath(ovalIn: badge).fill()
-            UIColor.black.withAlphaComponent(0.35).setStroke()
-            UIBezierPath(ovalIn: badge.insetBy(dx: 0.5, dy: 0.5)).stroke()
-            draw("hourglass", size: 9, color: .traceoInk, center: CGPoint(x: badge.midX, y: badge.midY))
+            guard let badge else { return }
+            let corner = CGRect(x: side - 13, y: side - 13, width: 16, height: 16)
+            let (symbol, fill, ink): (String, UIColor, UIColor) = switch badge {
+            case .hourglass: ("hourglass", .white, .traceoInk)
+            case .waiting: ("arrow.up", .traceoBlue, .white)
+            case .refused: ("exclamationmark", UIColor(hex: 0xC62828), .white)
+            }
+            fill.setFill()
+            UIBezierPath(ovalIn: corner).fill()
+            (badge == .hourglass ? UIColor.black.withAlphaComponent(0.35) : .white).setStroke()
+            UIBezierPath(ovalIn: corner.insetBy(dx: 0.5, dy: 0.5)).stroke()
+            draw(symbol, size: 9, color: ink, center: CGPoint(x: corner.midX, y: corner.midY))
         }
     }
 

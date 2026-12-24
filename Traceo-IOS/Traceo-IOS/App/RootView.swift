@@ -44,6 +44,8 @@ struct MainTabs: View {
     @State private var section = Section.map
     @State private var map: MapModel
     @State private var importer: GPXImporter
+    @State private var records: RecordsModel
+    @Environment(\.scenePhase) private var phase
     @State private var profiles = ProfileNavigator()
 
     init(user: User, session: Session) {
@@ -51,14 +53,21 @@ struct MainTabs: View {
         let map = MapModel(session: session, userID: user.id)
         _map = State(initialValue: map)
         _importer = State(initialValue: GPXImporter(session: session, map: map))
+        let records = RecordsModel(session: session)
+        _records = State(initialValue: records)
+        // C-21 : sans réseau, l'app s'ouvre sur les randonnées enregistrées.
+        if !session.connection.isOnline {
+            records.section = .offline
+            _section = State(initialValue: .records)
+        }
     }
 
     var body: some View {
         @Bindable var session = session
         TabView(selection: $section) {
-            Tab("Carte", systemImage: "map", value: .map) { MapScreen(model: map, importer: importer) }
+            Tab("Carte", systemImage: "map", value: .map) { MapScreen(model: map, importer: importer, showSaved: showSaved) }
             Tab("Enregistrements", systemImage: "bookmark", value: .records) {
-                RecordsScreen(session: session, map: map, importer: importer) { section = .map }
+                RecordsScreen(model: records, map: map, importer: importer) { section = .map }
             }
             Tab("Compte", systemImage: "person.crop.circle", value: .account) { AccountScreen(user: user) }
                 .badge(user.needsEmailVerification ? Text(verbatim: "!") : nil)
@@ -68,6 +77,7 @@ struct MainTabs: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         .environment(profiles)
+        .environment(map.offline)
         .sheet(item: Bindable(profiles).shown) { profile in
             ProfileSheet(login: profile.id) { item in
                 map.open(item)
@@ -75,8 +85,12 @@ struct MainTabs: View {
             }
         }
         .modifier(GPXImportPresenter(importer: importer) { section = .map })
-        .onChange(of: session.receivedFile?.name, initial: true) {
-            guard let file = session.receivedFile else { return }
+        .task { await map.start() }
+        .onChange(of: session.connection.isOnline) { if session.connection.isOnline { Task { await map.connected() } } }
+        .onChange(of: phase) { if phase == .active, !session.connection.isOnline { session.connection.check() } }
+        // Un fichier reçu pendant un suivi attend sa fin.
+        .onChange(of: map.following == nil ? session.receivedFile?.name : nil, initial: true) {
+            guard map.following == nil, let file = session.receivedFile else { return }
             session.receivedFile = nil
             Task { if await importer.send(file) { section = .map } }
         }
@@ -85,5 +99,10 @@ struct MainTabs: View {
         } message: {
             Text(session.welcome ?? "")
         }
+    }
+
+    private func showSaved() {
+        records.section = .offline
+        section = .records
     }
 }

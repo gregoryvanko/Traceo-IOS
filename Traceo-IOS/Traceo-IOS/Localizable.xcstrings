@@ -36,6 +36,38 @@
         }
       }
     },
+    "%@ parcourus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ parcourus"
+          }
+        }
+      }
+    },
+    "%@ restants" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restants"
+          }
+        }
+      }
+    },
     "%lld sur 5" : {
       "localizations" : {
         "en" : {
@@ -330,6 +362,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expand details"
+          }
+        }
+      }
+    },
+    "Ajouter un bivouac ou un POI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a bivouac or a POI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un bivouac ou un POI"
           }
         }
       }
@@ -782,6 +830,22 @@
         }
       }
     },
+    "Avant de partir, ouvrez une fois Traceo en mode avion pour vous en assurer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before you leave, open Traceo once in airplane mode to make sure."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de partir, ouvrez une fois Traceo en mode avion pour vous en assurer."
+          }
+        }
+      }
+    },
     "Avec bivouac" : {
       "localizations" : {
         "en" : {
@@ -794,6 +858,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec bivouac"
+          }
+        }
+      }
+    },
+    "Avec les photos des bivouacs et POI (%lld, %@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the photos of bivouacs and POIs (%1$lld, %2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec les photos des bivouacs et POI (%1$lld, %2$@)"
           }
         }
       }
@@ -836,22 +916,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottom"
-          }
-        }
-      }
-    },
-    "Bientôt disponible" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coming soon"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bientôt disponible"
           }
         }
       }
@@ -932,6 +996,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bivouacs et POI (%lld)"
+          }
+        }
+      }
+    },
+    "Bivouacs et POI en attente d'envoi : %lld. Ils partiront dès que Traceo répondra." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouacs and POIs waiting to be sent: %lld. They will go as soon as Traceo responds."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouacs et POI en attente d'envoi : %lld. Ils partiront dès que Traceo répondra."
+          }
+        }
+      }
+    },
+    "Bivouacs et POI pas encore envoyés, qui seront perdus : %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouacs and POIs not sent yet, which will be lost: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bivouacs et POI pas encore envoyés, qui seront perdus : %lld."
           }
         }
       }
@@ -1176,6 +1272,22 @@
         }
       }
     },
+    "Ce qui est déjà arrivé est gardé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What has already arrived is kept."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est déjà arrivé est gardé."
+          }
+        }
+      }
+    },
     "Ce segment" : {
       "localizations" : {
         "en" : {
@@ -1272,22 +1384,6 @@
         }
       }
     },
-    "Cette partie de Traceo arrive dans une prochaine version de l'application." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This part of Traceo is coming in a future version of the app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette partie de Traceo arrive dans une prochaine version de l'application."
-          }
-        }
-      }
-    },
     "Cette photo a été envoyée par un autre utilisateur : demandez son retrait à l'administrateur." : {
       "localizations" : {
         "en" : {
@@ -1332,6 +1428,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette randonnée est celle d'un autre : elle se consulte, sans modification."
+          }
+        }
+      }
+    },
+    "Cette randonnée est trop longue pour être gardée sur l'appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This hike is too long to be kept on the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette randonnée est trop longue pour être gardée sur l'appareil."
           }
         }
       }
@@ -1558,6 +1670,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Content"
+          }
+        }
+      }
+    },
+    "Continuer le téléchargement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue the download"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer le téléchargement"
           }
         }
       }
@@ -1882,6 +2010,22 @@
         }
       }
     },
+    "Disponible hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible hors ligne"
+          }
+        }
+      }
+    },
     "Distance" : {
       "localizations" : {
         "en" : {
@@ -2114,6 +2258,38 @@
         }
       }
     },
+    "Elle n'est plus publique ou a été supprimée : elle sera effacée de l'appareil, sans retour possible." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is no longer public or has been deleted: it will be erased from the device and cannot be recovered."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle n'est plus publique ou a été supprimée : elle sera effacée de l'appareil, sans retour possible."
+          }
+        }
+      }
+    },
+    "Elle ne sera plus disponible sans réseau. La randonnée elle-même n'est pas supprimée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will no longer be available without a network. The hike itself is not deleted."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle ne sera plus disponible sans réseau. La randonnée elle-même n'est pas supprimée."
+          }
+        }
+      }
+    },
     "Elle ne sera plus visible des autres. Elle disparaît de leurs favoris tant qu'elle est privée. Seul son auteur pourra la publier à nouveau." : {
       "localizations" : {
         "en" : {
@@ -2142,6 +2318,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle ne sera plus visible des autres. Elle disparaît de leurs favoris tant qu'elle est privée. Vous pourrez la publier à nouveau."
+          }
+        }
+      }
+    },
+    "Enregistrement incomplet : la carte peut avoir des trous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete copy: the map may have gaps."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement incomplet : la carte peut avoir des trous."
           }
         }
       }
@@ -2194,6 +2386,38 @@
         }
       }
     },
+    "Enregistrer sur l'appareil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save on the device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer sur l'appareil"
+          }
+        }
+      }
+    },
+    "Enregistrer « %@ » pour la suivre sans réseau ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save “%@” to follow it without a network?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer « %@ » pour la suivre sans réseau ?"
+          }
+        }
+      }
+    },
     "Enregistré. Vous pouvez maintenant ajouter des photos." : {
       "localizations" : {
         "en" : {
@@ -2206,6 +2430,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré. Vous pouvez maintenant ajouter des photos."
+          }
+        }
+      }
+    },
+    "Enregistrée le %@, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved on %1$@, %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée le %1$@, %2$@."
           }
         }
       }
@@ -2254,6 +2494,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyer le lien"
+          }
+        }
+      }
+    },
+    "Espace utilisé : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space used: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace utilisé : %@"
           }
         }
       }
@@ -2322,6 +2578,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "Fermer et effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close and erase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer et effacer"
+          }
+        }
+      }
+    },
+    "Fermer « %@ » ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer « %@ » ?"
           }
         }
       }
@@ -2482,6 +2770,86 @@
         }
       }
     },
+    "Gardez Traceo ouvert à l'écran. Fermer cette fenêtre met le téléchargement en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Traceo open on screen. Closing this window pauses the download."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez Traceo ouvert à l'écran. Fermer cette fenêtre met le téléchargement en pause."
+          }
+        }
+      }
+    },
+    "Gardé sur cet appareil seulement. Il sera envoyé dès que Traceo répondra ; vous pourrez alors ajouter des photos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept on this device only. It will be sent as soon as Traceo responds; you can then add photos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardé sur cet appareil seulement. Il sera envoyé dès que Traceo répondra ; vous pourrez alors ajouter des photos."
+          }
+        }
+      }
+    },
+    "Gardé sur l'appareil. Il sera envoyé dès que Traceo répondra." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept on the device. It will be sent as soon as Traceo responds."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardé sur l'appareil. Il sera envoyé dès que Traceo répondra."
+          }
+        }
+      }
+    },
+    "Hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors ligne"
+          }
+        }
+      }
+    },
+    "Hors ligne : il sera gardé sur l'appareil, puis envoyé dès que Traceo répondra." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline: it will be kept on the device, then sent as soon as Traceo responds."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors ligne : il sera gardé sur l'appareil, puis envoyé dès que Traceo répondra."
+          }
+        }
+      }
+    },
     "Il est aussi utilisé par %lld randonnées d'autres personnes." : {
       "localizations" : {
         "en" : {
@@ -2534,6 +2902,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il est utilisé par %@ : son point y deviendra une fin d'étape sans bivouac."
+          }
+        }
+      }
+    },
+    "Il n'y a plus assez de place sur l'appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is not enough space left on the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n'y a plus assez de place sur l'appareil."
+          }
+        }
+      }
+    },
+    "Il reste sur l'appareil : corrigez-le pour qu'il reparte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays on the device: correct it and it will be sent again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste sur l'appareil : corrigez-le pour qu'il reparte."
           }
         }
       }
@@ -2598,6 +2998,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importer un GPX"
+          }
+        }
+      }
+    },
+    "Incomplète : à terminer avec du réseau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete: finish it with a network"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplète : à terminer avec du réseau"
           }
         }
       }
@@ -2714,6 +3130,22 @@
         }
       }
     },
+    "La carte de la zone, la trace, les étapes, les bivouacs et les POI : environ %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map of the area, the track, the stages, the bivouacs and the POIs: about %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carte de la zone, la trace, les étapes, les bivouacs et les POI : environ %@."
+          }
+        }
+      }
+    },
     "La description est trop longue (5 000 caractères au plus)." : {
       "localizations" : {
         "en" : {
@@ -2726,6 +3158,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La description est trop longue (5 000 caractères au plus)."
+          }
+        }
+      }
+    },
+    "La randonnée a été modifiée depuis : mettez-la à jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hike has changed since then: update it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La randonnée a été modifiée depuis : mettez-la à jour."
           }
         }
       }
@@ -2758,6 +3206,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recherche de lieux est momentanément indisponible. La carte reste utilisable."
+          }
+        }
+      }
+    },
+    "La zone est grande : il faudra environ %lld téléchargements, à lancer l'un après l'autre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The area is large: it will take about %lld downloads, started one after the other."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La zone est grande : il faudra environ %lld téléchargements, à lancer l'un après l'autre."
           }
         }
       }
@@ -2842,6 +3306,22 @@
         }
       }
     },
+    "Le réseau est coupé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network is down."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le réseau est coupé."
+          }
+        }
+      }
+    },
     "Le serveur ne répond pas" : {
       "localizations" : {
         "en" : {
@@ -2890,6 +3370,38 @@
         }
       }
     },
+    "Le service de cartes (OpenFreeMap) ne répond pas. Réessayez plus tard." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map service (OpenFreeMap) is not responding. Try again later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service de cartes (OpenFreeMap) ne répond pas. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Le service de cartes limite chaque téléchargement. Ce qui est arrivé est gardé : continuez pour prendre la suite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map service limits each download. What has arrived is kept: continue to get the rest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service de cartes limite chaque téléchargement. Ce qui est arrivé est gardé : continuez pour prendre la suite."
+          }
+        }
+      }
+    },
     "Le titre est obligatoire (120 caractères au plus)." : {
       "localizations" : {
         "en" : {
@@ -2902,6 +3414,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le titre est obligatoire (120 caractères au plus)."
+          }
+        }
+      }
+    },
+    "Le téléchargement s'est arrêté. Réessayez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The download stopped. Try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement s'est arrêté. Réessayez."
           }
         }
       }
@@ -2960,6 +3488,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligne droite"
+          }
+        }
+      }
+    },
+    "Loin de la trace" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Far from the track"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loin de la trace"
           }
         }
       }
@@ -3034,6 +3578,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Highlight this stage"
+          }
+        }
+      }
+    },
+    "Mettre à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
+          }
+        }
+      }
+    },
+    "Mo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mo"
           }
         }
       }
@@ -3130,6 +3706,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier mon avis"
+          }
+        }
+      }
+    },
+    "Modifiée depuis : à mettre à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed since: update it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiée depuis : à mettre à jour"
           }
         }
       }
@@ -3578,6 +4170,22 @@
         }
       }
     },
+    "Ouvrez une randonnée sur la carte, puis son menu ⋯ : « Rendre disponible hors ligne »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a hike on the map, then its ⋯ menu: “Make available offline”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez une randonnée sur la carte, puis son menu ⋯ : « Rendre disponible hors ligne »."
+          }
+        }
+      }
+    },
     "Ouvrir sur la carte" : {
       "localizations" : {
         "en" : {
@@ -3870,6 +4478,22 @@
         }
       }
     },
+    "Points" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points"
+          }
+        }
+      }
+    },
     "Points d'eau" : {
       "localizations" : {
         "en" : {
@@ -3914,6 +4538,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Position pas encore connue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location not known yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position pas encore connue"
           }
         }
       }
@@ -4088,6 +4728,22 @@
         }
       }
     },
+    "Prête hors ligne · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready offline · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête hors ligne · %@"
+          }
+        }
+      }
+    },
     "Pseudo" : {
       "localizations" : {
         "en" : {
@@ -4210,6 +4866,22 @@
         }
       }
     },
+    "Quitter le suivi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop following"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le suivi"
+          }
+        }
+      }
+    },
     "Randonnée (OpenFreeMap)" : {
       "localizations" : {
         "en" : {
@@ -4316,6 +4988,22 @@
         }
       }
     },
+    "Randonnées enregistrées qui seront effacées de l'appareil : %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved hikes that will be erased from the device: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnées enregistrées qui seront effacées de l'appareil : %lld."
+          }
+        }
+      }
+    },
     "Recalculer" : {
       "localizations" : {
         "en" : {
@@ -4376,6 +5064,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remarques (facultatives)"
+          }
+        }
+      }
+    },
+    "Rendre disponible hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make available offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendre disponible hors ligne"
           }
         }
       }
@@ -4461,6 +5165,22 @@
         }
       }
     },
+    "Retirer de l'appareil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from the device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer de l'appareil"
+          }
+        }
+      }
+    },
     "Retirer de mes favoris" : {
       "localizations" : {
         "en" : {
@@ -4473,6 +5193,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer de mes favoris"
+          }
+        }
+      }
+    },
+    "Retirer « %@ » de l'appareil ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@” from the device?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer « %@ » de l'appareil ?"
           }
         }
       }
@@ -4521,6 +5257,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien dans cette zone de la carte."
+          }
+        }
+      }
+    },
+    "Rien hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien hors ligne"
           }
         }
       }
@@ -4625,6 +5377,38 @@
         }
       }
     },
+    "Sans réseau, seule une randonnée enregistrée sur l'appareil peut être exportée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a network, only a hike saved on the device can be exported."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans réseau, seule une randonnée enregistrée sur l'appareil peut être exportée."
+          }
+        }
+      }
+    },
+    "Sans réseau, touchez une randonnée enregistrée pour la suivre. Le reste revient tout seul avec le réseau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a network, tap a saved hike to follow it. Everything else comes back by itself with the network."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans réseau, touchez une randonnée enregistrée pour la suivre. Le reste revient tout seul avec le réseau."
+          }
+        }
+      }
+    },
     "Satellite (Esri)" : {
       "localizations" : {
         "en" : {
@@ -4701,6 +5485,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se déconnecter ?"
+          }
+        }
+      }
+    },
+    "Se déconnecter et effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out and erase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter et effacer"
           }
         }
       }
@@ -4865,6 +5665,22 @@
         }
       }
     },
+    "Seules vos randonnées et les randonnées publiques peuvent être gardées sur l'appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only your hikes and public hikes can be kept on the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seules vos randonnées et les randonnées publiques peuvent être gardées sur l'appareil."
+          }
+        }
+      }
+    },
     "Seuls les plus récents sont affichés." : {
       "localizations" : {
         "en" : {
@@ -4935,6 +5751,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simple"
+          }
+        }
+      }
+    },
+    "Suivi en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivi en cours"
+          }
+        }
+      }
+    },
+    "Suivre cette randonnée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow this hike"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre cette randonnée"
+          }
+        }
+      }
+    },
+    "Suivre sans enregistrer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow without saving"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre sans enregistrer"
           }
         }
       }
@@ -5243,6 +6107,22 @@
         }
       }
     },
+    "Terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        }
+      }
+    },
     "Terrain plat" : {
       "localizations" : {
         "en" : {
@@ -5365,6 +6245,22 @@
         }
       }
     },
+    "Tous les fichiers sont là. Mettez-la à jour avant le départ pour avoir les derniers bivouacs et POI." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All the files are there. Update it before you leave to get the latest bivouacs and POIs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les fichiers sont là. Mettez-la à jour avant le départ pour avoir les derniers bivouacs et POI."
+          }
+        }
+      }
+    },
     "Tout" : {
       "localizations" : {
         "en" : {
@@ -5377,6 +6273,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout"
+          }
+        }
+      }
+    },
+    "Tout est sur l'appareil (%@) et vérifié." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is on the device (%@) and checked."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est sur l'appareil (%@) et vérifié."
           }
         }
       }
@@ -5525,6 +6437,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type"
+          }
+        }
+      }
+    },
+    "Téléchargement de « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement de « %@ »"
           }
         }
       }
@@ -5679,6 +6607,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un point du même type existe déjà à moins de 50 m."
+          }
+        }
+      }
+    },
+    "Un téléchargement a déjà commencé : seul ce qui manque sera demandé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A download has already started: only what is missing will be fetched."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un téléchargement a déjà commencé : seul ce qui manque sera demandé."
           }
         }
       }
@@ -5861,6 +6805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voir les avis"
+          }
+        }
+      }
+    },
+    "Voir les randonnées enregistrées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show saved hikes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir les randonnées enregistrées"
           }
         }
       }
@@ -6261,6 +7221,54 @@
         }
       }
     },
+    "« %@ » : encore un téléchargement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”: one more download"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » : encore un téléchargement"
+          }
+        }
+      }
+    },
+    "« %@ » a été effacée de l'appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” has been erased from the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » a été effacée de l'appareil."
+          }
+        }
+      }
+    },
+    "« %@ » est enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est enregistré."
+          }
+        }
+      }
+    },
     "« %@ » est enregistrée." : {
       "localizations" : {
         "en" : {
@@ -6277,6 +7285,70 @@
         }
       }
     },
+    "« %@ » est envoyé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” has been sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est envoyé."
+          }
+        }
+      }
+    },
+    "« %@ » est prête hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is ready offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est prête hors ligne"
+          }
+        }
+      }
+    },
+    "« %@ » hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » hors ligne"
+          }
+        }
+      }
+    },
+    "« %@ » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be sent. It stays on the device: open its sheet to correct it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger."
+          }
+        }
+      }
+    },
     "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte." : {
       "localizations" : {
         "en" : {
@@ -6289,6 +7361,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte."
+          }
+        }
+      }
+    },
+    "« %@ » n'est pas prête" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not ready"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est pas prête"
+          }
+        }
+      }
+    },
+    "« %@ » n'est plus publique ou a été supprimée : elle a été effacée de l'appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is no longer public or has been deleted: it has been erased from the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est plus publique ou a été supprimée : elle a été effacée de l'appareil."
+          }
+        }
+      }
+    },
+    "« %@ » n'est plus publique ou a été supprimée. Elle sera effacée de l'appareil quand vous la fermerez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is no longer public or has been deleted. It will be erased from the device when you close it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est plus publique ou a été supprimée. Elle sera effacée de l'appareil quand vous la fermerez."
+          }
+        }
+      }
+    },
+    "À faire la veille du départ, en Wi-Fi de préférence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best done the day before you leave, preferably on Wi-Fi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À faire la veille du départ, en Wi-Fi de préférence."
           }
         }
       }

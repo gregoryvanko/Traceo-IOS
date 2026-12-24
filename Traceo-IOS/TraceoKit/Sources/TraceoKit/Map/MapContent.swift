@@ -45,7 +45,10 @@ public struct MapHike: Decodable, Identifiable, Equatable, Sendable {
 
 /// Bivouac ou POI.
 public struct Place: Decodable, Identifiable, Equatable, Sendable {
-    public enum Kind: String, Decodable, CaseIterable, Sendable { case bivouac, water, viewpoint, danger }
+    /// Point qui n'est encore que sur l'appareil (C-24).
+    public enum Queue: Equatable, Sendable { case waiting, refused }
+    public private(set) var queue: Queue?
+    public enum Kind: String, Codable, CaseIterable, Sendable { case bivouac, water, viewpoint, danger }
 
     public let id: String
     public let kind: Kind
@@ -82,6 +85,14 @@ public struct Place: Decodable, Identifiable, Equatable, Sendable {
         canMove = try values.decodeIfPresent(Bool.self, forKey: .canMove) ?? isPending
         reviews = try values.decodeIfPresent(ReviewSummary.self, forKey: .reviews) ?? .none
         updatedAt = try values.decodeIfPresent(String.self, forKey: .updatedAt) ?? ""
+    }
+
+    /// Point décrit sur l'appareil.
+    init(_ local: LocalPlace, queue: Queue?) {
+        self.queue = queue
+        (id, kind, name, coordinate) = (local.id, local.fields.kind, local.fields.name, local.coordinate)
+        elevation = local.fields.elevation.map(Double.init)
+        (creatorID, creator, isPending, canMove, reviews, updatedAt) = (local.creatorID, local.creator, false, queue != nil, .none, "")
     }
 
     /// Les favoris donnent leur créateur à part.

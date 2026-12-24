@@ -1,7 +1,7 @@
 import Foundation
 
 /// Ce que l'on saisit sur un bivouac ou un POI (A-50, A-54).
-public struct PlaceFields: Equatable, Sendable {
+public struct PlaceFields: Codable, Equatable, Sendable {
     public enum Answer: String, Codable, CaseIterable, Sendable { case yes, no, unknown }
     /// Altitudes acceptées par le serveur, en mètres entiers.
     public static let elevations = -500...9000
@@ -126,6 +126,21 @@ public struct PlaceSheet: Decodable, Equatable, Sendable {
         requests = try values.decodeIfPresent([PlaceRequest].self, forKey: .requests) ?? []
     }
 
+    /// En attente d'envoi : il se modifie librement.
+    public init(_ entry: PendingPlace) { self.init(entry.place, queue: entry.refusal == nil ? .waiting : .refused) }
+
+    /// Point décrit sur l'appareil, en lecture s'il n'est pas en attente.
+    init(_ local: LocalPlace, queue: Place.Queue? = nil) {
+        let canEdit = queue != nil
+        place = Place(local, queue: queue)
+        fields = local.fields
+        self.canEdit = canEdit
+        isReadOnly = !canEdit
+        communityAt = nil
+        (hikes, publicHikeCount, otherHikeCount, isFavorite, canFavorite) = ([], 0, 0, false, false)
+        (photos, requests) = (PlacePhotos(photos: [], limit: 0), [])
+    }
+
     public func with(photos: PlacePhotos) -> PlaceSheet { var sheet = self; sheet.photos = photos; return sheet }
     public func with(requests: [PlaceRequest]) -> PlaceSheet { var sheet = self; sheet.requests = requests; return sheet }
 }
@@ -135,6 +150,13 @@ public struct PlacePhoto: Decodable, Identifiable, Equatable, Sendable {
     public let id: String
     /// Envoyée par moi, ou je suis administrateur ; sinon son retrait se demande.
     public let canDelete: Bool
+
+    private enum Keys: String, CodingKey { case id, canDelete }
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: Keys.self)
+        id = try values.decode(String.self, forKey: .id)
+        canDelete = try values.decodeIfPresent(Bool.self, forKey: .canDelete) ?? false // absent d'une copie hors ligne
+    }
 }
 
 public struct PlacePhotos: Decodable, Equatable, Sendable {

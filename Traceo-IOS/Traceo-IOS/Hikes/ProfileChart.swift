@@ -5,11 +5,17 @@ import TraceoKit
 /// Profil altimétrique : le toucher montre l'endroit sur la trace.
 struct ProfileChart: View {
     let focus: HikeFocus
+    /// Où je suis, en suivi.
+    var place: TrackFollower.Place?
+    var isStale = false
 
     var body: some View {
         if focus.opened.profile.hasElevation {
             ProfileCurve(opened: focus.opened, stage: focus.stage)
-                .chartOverlay { chart in CursorLayer(focus: focus, chart: chart) }
+                .chartOverlay { chart in
+                    PlaceLayer(place: place, isStale: isStale, chart: chart)
+                    CursorLayer(focus: focus, chart: chart)
+                }
         } else {
             Text("Pas d'altitude : la trace ne contient que des lignes droites.")
                 .font(.subheadline)
@@ -79,6 +85,26 @@ private struct ProfileCurve: View {
         let low = Double(opened.stats.minElevation ?? 0), high = Double(opened.stats.maxElevation ?? 0)
         let margin = max((high - low) * 0.08, (50 - (high - low)) / 2, 2)
         return (low - margin)...(high + margin)
+    }
+}
+
+/// Ma place sur le profil (C-13).
+private struct PlaceLayer: View {
+    let place: TrackFollower.Place?
+    let isStale: Bool
+    let chart: ChartProxy
+
+    var body: some View {
+        GeometryReader { geometry in
+            if let passage = place?.passage, let elevation = passage.elevation, let plot = chart.plotFrame.map({ geometry[$0] }),
+               let x = chart.position(forX: passage.distance / 1000), let y = chart.position(forY: elevation) {
+                let color = isStale ? Color.gray : place?.isFar == true ? .red : .blue
+                Rectangle().fill(color).frame(width: 1.5, height: plot.height).position(x: plot.minX + x, y: plot.midY)
+                Circle().fill(color).stroke(.white, lineWidth: 2.5).frame(width: 15, height: 15).position(x: plot.minX + x, y: plot.minY + y)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

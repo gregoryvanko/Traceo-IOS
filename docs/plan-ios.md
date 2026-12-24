@@ -67,7 +67,7 @@ Un seul écran, avec « Se connecter » et « Créer un compte » :
 | Carte | **MapKit** (`MKMapView`), fonds OSM, OpenTopoMap, Esri et « Randonnée » (question 1) |
 | Profil | **Swift Charts** |
 | Réseau | `URLSession`, `async/await`, modèles `Codable` |
-| Stockage | Trousseau (jeton), SwiftData (copies hors ligne, file d'attente), fichiers (tuiles, photos) |
+| Stockage | Trousseau (jeton), fichiers (copies hors ligne, tuiles, photos, file d'attente ; SwiftData écarté au lot 7) |
 | Position | Core Location |
 | Photos | Sélecteur du système et appareil photo ; HEIC converti en JPEG et réduit avant l'envoi |
 | Langues | Français et anglais, catalogue de textes Xcode ; langue de l'iPhone, modifiable dans l'app |
@@ -138,7 +138,7 @@ Chaque lot se termine par une version utilisable, testée sur simulateurs iPhone
 Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Traceo local et jetable :
 
 - **Vérifié** : changement de serveur, inscription, mauvais mot de passe, connexion, mot de passe oublié (e-mail reçu), relance sans se reconnecter, adresse vérifiée prise en compte, déconnexion, onglets, Mon compte, écran de connexion en anglais.
-- **Serveur arrêté** : l'app garde la session et propose de réessayer. **Jeton refusé** (`401`) : retour à la connexion avec un message. La carte n'est donc pas encore accessible sans réseau au lancement : c'est le lot 7.
+- **Serveur arrêté** : l'app garde la session et propose de réessayer. **Jeton refusé** (`401`) : retour à la connexion avec un message. Depuis le lot 7, l'app s'ouvre aussi sans réseau.
 - L'adresse du fond « Randonnée » vient maintenant de `GET /api/map`.
 - **Écart avec le web** : la langue se choisit dans les Réglages iOS de l'app, pas dans l'app.
 - « Enregistrements » et « Rechercher » affichent « Bientôt disponible » jusqu'aux lots 3 et 6.
@@ -163,7 +163,7 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - **Mêmes chiffres que le web** : une randonnée de référence (saut, altitudes manquantes, étapes) est calculée par le code JavaScript du web ; le code Swift doit retrouver chaque distance, altitude et statistique, étape par étape. Ce test est rejoué avec les autres. Rayon terrestre et arrondis repris du web.
 - **Vérifié** : fiche à trois hauteurs sur iPhone, panneau latéral sur iPad et iPhone en paysage, rotation dans les deux sens, profil → trace et trace → profil, étape mise en évidence sur la carte et le profil, randonnées publiques d'un autre avec leur bivouac pas encore public, export GPX d'une randonnée entière jusqu'à la feuille de partage (fichier valide, une trace par jour), « Mes enregistrements » (trois listes, en deux colonnes avec aperçu sur iPad), serveur arrêté puis « Réessayer », anglais.
 - **Écarts avec le web** : l'export est aussi proposé sur la fiche de ses propres randonnées ; une randonnée ouverte prend la place de « Sur la carte » sur iPad.
-- **Favoris** : la liste se lit dès ce lot ; l'étoile pour en ajouter ou en retirer est arrivée au lot 6. L'onglet « Hors ligne » arrive au lot 7.
+- **Favoris** : la liste se lit dès ce lot ; l'étoile pour en ajouter ou en retirer est arrivée au lot 6. L'onglet « Hors ligne » est arrivé au lot 7.
 - **Reste à vérifier** : exports ZIP, en une seule trace et d'une étape seule, pas essayés à l'écran, tri et filtre des listes, randonnée réelle très longue, `traceo.vanko.be`, vrai iPhone.
 - **À reprendre au lot 8** : sur iPad en portrait, le fond gris de la liste s'arrête sous la barre d'onglets.
 
@@ -176,7 +176,7 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - **Gestes** : toucher la carte ajoute un point, glisser un point le déplace, toucher un point ou un segment ouvre son menu, appui long sur un segment y insère un point. Un réticule permet de viser au centre de la carte.
 - **Vérifié** : annuler, inverser, boucler, « aucun chemin » (pointillés rouges), étapes (renommer, note, supprimer), titre, suppression d'une randonnée, import GPX (deux traces, fichier invalide, étape ajoutée, « Ouvrir avec Traceo » depuis Fichiers), calcul en panne puis « Recalculer », serveur arrêté puis enregistrement à son retour, app quittée juste après un geste, iPad en portrait et en paysage, anglais.
 - **Choix faits** : modifier le titre et la description et supprimer une randonnée sont inclus dans ce lot ; pendant l'édition, le double toucher ne zoome pas (sinon chaque point posé attendrait) et la barre d'onglets est masquée. Publier est arrivé au lot 6.
-- **Limite connue** : si l'app est fermée de force avant le retour du serveur, la dernière modification est perdue, comme sur le web. À revoir avec le hors ligne (lot 7).
+- **Limite connue** : si l'app est fermée de force avant le retour du serveur, la dernière modification est perdue, comme sur le web. Pas changé au lot 7, à revoir au lot 8.
 - **Reste à vérifier** : vrai BRouter et `traceo.vanko.be`, gestes sur un vrai iPhone, « Rétablir » et le refus de déplacer un bivouac partagé à l'écran, trace proche de la limite de 500 points.
 
 ### Résultat du lot 5 (24/12/2026)
@@ -189,7 +189,7 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces, avec un serveur Tra
 - **Photos** : réduites à 2 048 pixels et débarrassées de leurs métadonnées, position comprise, **sur l'appareil** avant l'envoi.
 - **Vérifié aussi** : trois photos au plus, fiche longue, conversion d'un point de la trace en bivouac, randonnée recalculée après le déplacement de son bivouac, serveur qui ne répond pas, rotation de l'iPad pendant un placement, anglais.
 - **Écarts avec le web** : le crayon ouvre un menu au lieu d'un mode de modification ; un déplacement se fait à la croix, pas en glissant le marqueur ; une photo se supprime depuis son affichage en grand ; le commentaire d'une proposition est dans le même formulaire.
-- **Pas encore dans l'app** : l'administrateur traite les demandes sur le web jusqu'au lot 9 ; création sans réseau au lot 7. Favoris, avis, partage et profils sont arrivés au lot 6.
+- **Pas encore dans l'app** : l'administrateur traite les demandes sur le web jusqu'au lot 9 ; Favoris, avis, partage et profils sont arrivés au lot 6, la création sans réseau au lot 7.
 - **Reste à vérifier** : appareil photo (absent du simulateur), vrai BRouter, `traceo.vanko.be`, vrai iPhone.
 
 ### Résultat du lot 6 (24/12/2026)
@@ -205,6 +205,23 @@ Essayé sur simulateurs iPhone 18 Pro et iPad Pro 11 pouces (portrait et paysage
 - **Écart avec le web** : une ligne de recherche ou de profil montre la sorte, l'altitude et la note d'un point, pas le pseudo de son créateur, que le serveur ne donne que dans la fiche.
 - **Limite connue** : un lien partagé s'ouvre dans Safari, pas dans l'app (section 8, point 2).
 - **Reste à vérifier** : `traceo.vanko.be`, vrai iPhone.
+
+### Résultat du lot 7 (24/12/2026)
+
+Essayé sur simulateurs iPhone 18 Pro (français) et iPad Pro 11 pouces (anglais, portrait et paysage), avec un serveur Traceo local et jetable. « Sans réseau » veut dire serveur et tuiles arrêtés, cache vidé. **Le critère du lot, le mode avion sur un vrai iPhone, reste à vérifier.**
+
+- **Suivre une randonnée** : part parcourue, km faits et restants, place sur le profil, sens de marche, « Loin de la trace » avec une ligne vers le point le plus proche. L'écran se réduit au suivi : ni onglets, ni édition, ni avis. Le suivi reprend au lancement. La position n'est ni envoyée ni enregistrée.
+- **Hors ligne** : avant de suivre, l'app propose d'enregistrer la randonnée (carte de la zone, trace, étapes, bivouacs, POI, photos en option), puis contrôle les fichiers. Onglet « Hors ligne » dans « Enregistrements » : état, taille, mise à jour, retrait.
+- **Sans réseau au lancement** : reprise du suivi en cours, sinon ouverture sur les randonnées enregistrées.
+- **Points créés sans réseau** : gardés sur l'appareil, marqués d'une flèche, envoyés au retour du réseau, sans doublon. Refusé (moins de 50 m d'un autre) : « ! » et explication, on le déplace puis il repart.
+- **GPX sans réseau** : fabriqué sur l'appareil, XML valide.
+- **Randonnée d'un autre devenue privée** : effacée de l'appareil et annoncée ; si elle est suivie, à la fermeture seulement.
+- **Déconnexion** : annonce ce qui sera perdu, puis efface les copies et la file d'attente.
+- **Écart avec le plan** : des fichiers simples à la place de SwiftData. Une copie est un dossier, gardé ou effacé en entier, sans base à faire évoluer.
+- **Écart avec le web** : l'onglet « Bivouacs et POI » s'appelle « Points », faute de place avec quatre onglets.
+- **Corrigés en passant** : la carte reculait un peu à chaque lancement ; elle restait vide au lancement sans réseau tant qu'on ne la bougeait pas ; sur iPad, la barre latérale restait affichée pendant le suivi.
+- **Limite connue** : la position n'est suivie que lorsque l'app est à l'écran, comme sur le web.
+- **Reste à vérifier** : mode avion, GPS et batterie sur un vrai iPhone ; `traceo.vanko.be`.
 
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.
 

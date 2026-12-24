@@ -11,6 +11,8 @@ public struct User: Codable, Equatable, Sendable {
     public let emailVerified: Bool
 
     public var isAdmin: Bool { role == .admin }
+    /// Ce que l'appareil garde pour ouvrir l'app sans réseau : pas d'adresse e-mail.
+    public var identity: User { User(id: id, login: login, role: role, email: nil, emailVerified: emailVerified) }
     /// Sans adresse vérifiée, pas de réinitialisation du mot de passe (T-16).
     public var needsEmailVerification: Bool { !isAdmin && email != nil && !emailVerified }
 }

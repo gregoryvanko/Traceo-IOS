@@ -15,9 +15,10 @@ struct LoginLine: View {
     /// `nil` : utilisateur supprimé, sans profil.
     let login: String?
     @Environment(ProfileNavigator.self) private var profiles
+    @Environment(\.isFollowing) private var isFollowing
 
     var body: some View {
-        if let login {
+        if let login, !isFollowing {
             Button { profiles.open(login) } label: { Text(underlined(login)).multilineTextAlignment(.leading).contentShape(.rect) }
                 .buttonStyle(.plain)
                 .accessibilityHint("Voir le profil de \(login)")

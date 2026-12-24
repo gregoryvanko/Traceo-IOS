@@ -31,13 +31,14 @@ public struct APIClient: Sendable {
         self.fetch = fetch
     }
 
-    public init(server: ServerAddress, token: String? = nil, userAgent: String) {
+    public init(server: ServerAddress, token: String? = nil, userAgent: String, protocols: [AnyClass] = []) {
         // Rien sur le disque : ni cookies, ni réponses privées en cache.
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpAdditionalHeaders = ["User-Agent": userAgent]
         configuration.urlCache = nil
         configuration.httpCookieStorage = nil
         configuration.timeoutIntervalForRequest = 15
+        configuration.protocolClasses = protocols + (configuration.protocolClasses ?? [])
         let session = URLSession(configuration: configuration, delegate: SameOriginRedirects(), delegateQueue: nil)
         self.init(server: server, token: token) { request in
             let (data, response) = try await session.data(for: request)
@@ -49,6 +50,9 @@ public struct APIClient: Sendable {
     public func with(token: String?) -> APIClient { APIClient(server: server, token: token, fetch: fetch) }
 
     // MARK: Compte
+
+    /// Traceo répond-il ? Échoue aussi quand sa base de données est en panne.
+    public func health() async throws { try await send("GET", "health", timeout: 8) }
 
     /// Sert aussi à reconnaître un serveur Traceo, avant de lui envoyer un mot de passe.
     public func legal() async throws -> LegalInfo { try await call("GET", "legal") }
@@ -72,9 +76,9 @@ public struct APIClient: Sendable {
 
     public func logOut() async throws { try await send("POST", "auth/logout") }
 
-    public func me() async throws -> User {
+    public func me(timeout: Double? = nil) async throws -> User {
         struct Answer: Decodable { let user: User }
-        return try await (call("GET", "auth/me") as Answer).user
+        return try await (call("GET", "auth/me", timeout: timeout) as Answer).user
     }
 
     public func accountSummary() async throws -> AccountSummary { try await call("GET", "account/summary") }
@@ -85,7 +89,7 @@ public struct APIClient: Sendable {
     public func vectorTilesURL() async throws -> URL {
         struct Answer: Decodable { struct Vector: Decodable { let url: URL }; let vector: Vector }
         let url = try await (call("GET", "map") as Answer).vector.url
-        guard url.scheme == "https" else { throw APIError.notTraceo }
+        guard url.scheme == "https" || ServerAddress.isLocal(host: url.host()) else { throw APIError.notTraceo }
         return url
     }
 
@@ -154,6 +158,21 @@ public struct APIClient: Sendable {
         return DownloadedFile(name: name.hasSuffix(isArchive ? ".zip" : ".gpx") ? name : isArchive ? "traceo.zip" : "traceo.gpx", data: data)
     }
 
+    // MARK: Hors ligne
+
+    public func offlineSummary(ofHike id: String) async throws -> OfflineSummary {
+        try await call("GET", "hikes/\(id)/offline", query: ["summary": "1"], timeout: 30)
+    }
+
+    /// Ce qu'il faut garder pour suivre la randonnée sans réseau (`OfflinePlan`), tel que le serveur l'envoie.
+    public func offlinePlan(ofHike id: String) async throws -> Data { try await send("GET", "hikes/\(id)/offline", timeout: 60) }
+
+    /// 100 randonnées au plus.
+    public func offlineStatuses(_ ids: [String]) async throws -> [OfflineStatus] {
+        struct Answer: Decodable { let hikes: [OfflineStatus] }
+        return try await (call("GET", "account/offline-hikes", query: ["ids": ids.joined(separator: ",")], timeout: 8) as Answer).hikes
+    }
+
     // MARK: Création et modification
 
     private struct HikeAnswer: Decodable { let hike: Hike }
@@ -211,11 +230,13 @@ public struct APIClient: Sendable {
     private struct SheetAnswer: Decodable {
         let sheet: PlaceSheet
         let isReused: Bool
-        private enum Keys: String, CodingKey { case bivouac, poi, reused }
+        let isKnown: Bool
+        private enum Keys: String, CodingKey { case bivouac, poi, reused, known }
         init(from decoder: any Decoder) throws {
             let values = try decoder.container(keyedBy: Keys.self)
             sheet = try values.decodeIfPresent(PlaceSheet.self, forKey: .bivouac) ?? values.decode(PlaceSheet.self, forKey: .poi)
             isReused = try values.decodeIfPresent(Bool.self, forKey: .reused) ?? false
+            isKnown = try values.decodeIfPresent(Bool.self, forKey: .known) ?? false
         }
     }
 
@@ -226,16 +247,16 @@ public struct APIClient: Sendable {
     }
 
     /// `key` : tirée une fois par saisie ; un envoi répété ne crée pas de doublon. `forTrack` : un bivouac à moins
-    /// de 50 m est repris à la place (`isReused`).
-    public func createPlace(_ fields: PlaceFields, at point: Coordinate, key: UUID, forTrack: Bool = false) async throws -> (sheet: PlaceSheet, isReused: Bool) {
+    /// de 50 m est repris à la place (`isReused`). `isKnown` : créé par un envoi précédent de la même saisie.
+    public func createPlace(_ fields: PlaceFields, at point: Coordinate, key: UUID, forTrack: Bool = false) async throws -> (sheet: PlaceSheet, isReused: Bool, isKnown: Bool) {
         var body = fields.changes(from: PlaceFields(kind: fields.kind))
         body["clientId"] = .text(key.uuidString)
         body["lat"] = .degrees(point.latitude)
         body["lon"] = .degrees(point.longitude)
         if fields.kind != .bivouac { body["type"] = .text(fields.kind.rawValue) }
         if forTrack { body["forTrack"] = .flag(true) }
-        let answer: SheetAnswer = try await call("POST", fields.kind == .bivouac ? "bivouacs" : "pois", body: body, timeout: 30)
-        return (answer.sheet, answer.isReused)
+        let answer: SheetAnswer = try await call("POST", fields.kind == .bivouac ? "bivouacs" : "pois", body: body)
+        return (answer.sheet, answer.isReused, answer.isKnown)
     }
 
     public func updatePlace(_ sheet: PlaceSheet, to fields: PlaceFields) async throws -> PlaceSheet {

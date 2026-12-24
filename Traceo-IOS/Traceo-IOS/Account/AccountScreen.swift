@@ -10,6 +10,8 @@ struct AccountScreen: View {
     @State private var problem: String?
     @State private var verificationMessage: String?
     @State private var isConfirmingLogOut = false
+    @State private var isSending = false
+    @Environment(OfflineLibrary.self) private var offline
 
     var body: some View {
         NavigationStack {
@@ -39,9 +41,25 @@ struct AccountScreen: View {
                     LegalLinks(server: session.server)
                 }
                 Section {
-                    Button("Se déconnecter", role: .destructive) { isConfirmingLogOut = true }
+                    Button("Se déconnecter", role: .destructive) {
+                        // Les points en attente partent d'abord, s'ils le peuvent (C-24).
+                        isSending = true
+                        Task {
+                            await offline.pending.sync()
+                            isSending = false
+                            isConfirmingLogOut = true
+                        }
+                    }
+                        .disabled(isSending)
                         .confirmationDialog("Se déconnecter ?", isPresented: $isConfirmingLogOut, titleVisibility: .visible) {
-                            Button("Se déconnecter", role: .destructive) { Task { await session.logOut() } }
+                            Button(losses.isEmpty ? "Se déconnecter" : "Se déconnecter et effacer", role: .destructive) {
+                                Task {
+                                    await offline.clear()
+                                    await session.logOut()
+                                }
+                            }
+                        } message: {
+                            if !losses.isEmpty { Text(losses) }
                         }
                 } footer: {
                     Text("Pour changer de serveur, déconnectez-vous d'abord.")
@@ -51,6 +69,14 @@ struct AccountScreen: View {
             .refreshable { await load() }
             .task { await load() }
         }
+    }
+
+    /// Ce que la déconnexion efface de l'appareil (C-05).
+    private var losses: String {
+        var parts: [String] = []
+        if !offline.pending.list.isEmpty { parts.append(String(localized: "Bivouacs et POI pas encore envoyés, qui seront perdus : \(offline.pending.list.count).")) }
+        if !offline.entries.isEmpty { parts.append(String(localized: "Randonnées enregistrées qui seront effacées de l'appareil : \(offline.entries.count).")) }
+        return parts.joined(separator: " ")
     }
 
     private var verification: some View {
