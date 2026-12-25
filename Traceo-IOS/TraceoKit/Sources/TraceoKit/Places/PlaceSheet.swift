@@ -50,6 +50,24 @@ public struct PlaceFields: Codable, Equatable, Sendable {
         return changes
     }
 
+    /// Mes changements par rapport à `former`, reportés sur une fiche qui a pu changer depuis.
+    func applied(from former: PlaceFields, to current: PlaceFields) -> PlaceFields {
+        var result = current
+        func take<Value: Equatable>(_ field: WritableKeyPath<PlaceFields, Value>) {
+            if self[keyPath: field] != former[keyPath: field] { result[keyPath: field] = self[keyPath: field] }
+        }
+        take(\.kind)
+        take(\.name)
+        take(\.description)
+        take(\.water)
+        take(\.shelter)
+        take(\.flat)
+        take(\.tents)
+        take(\.remarks)
+        take(\.elevation)
+        return result
+    }
+
     public func differs(from former: PlaceFields) -> Bool { !changes(from: former).isEmpty }
 }
 
@@ -73,8 +91,8 @@ enum JSONValue: Encodable, Equatable, Sendable {
 public struct PlaceSheet: Decodable, Equatable, Sendable {
     public struct HikeName: Decodable, Identifiable, Equatable, Sendable { public let id, title: String }
 
-    public let place: Place
-    public let fields: PlaceFields
+    public private(set) var place: Place
+    public private(set) var fields: PlaceFields
     /// Modifier, déplacer et supprimer sans demande : son créateur avant la publication, ou l'administrateur.
     public let canEdit: Bool
     /// Bivouac récent d'un autre, lu par une randonnée publique : rien à modifier ni à demander.
@@ -141,6 +159,13 @@ public struct PlaceSheet: Decodable, Equatable, Sendable {
         (photos, requests) = (PlacePhotos(photos: [], limit: 0), [])
     }
 
+    /// Partagé avec la communauté, peut-être depuis que la copie est faite : chacun peut proposer un changement.
+    public func isShared(at date: Date = .now) -> Bool { !place.isPending || communityAt.map { $0 <= date } ?? false }
+
+    /// Fiche d'une copie, modifiée depuis : ses photos restent.
+    func with(_ local: LocalPlace) -> PlaceSheet { var sheet = self; (sheet.place, sheet.fields) = (place.with(local), local.fields); return sheet }
+    /// Avec ma modification pas encore envoyée.
+    func with(_ edit: PendingEdit) -> PlaceSheet { var sheet = self; (sheet.place, sheet.fields) = (place.with(edit), edit.fields.applied(from: edit.base, to: fields)); return sheet }
     public func with(photos: PlacePhotos) -> PlaceSheet { var sheet = self; sheet.photos = photos; return sheet }
     public func with(requests: [PlaceRequest]) -> PlaceSheet { var sheet = self; sheet.requests = requests; return sheet }
 }

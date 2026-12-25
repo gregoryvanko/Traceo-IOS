@@ -80,7 +80,7 @@ private struct PhotoViewer: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
-                if let photo, focus.sheet?.isReadOnly == false {
+                if let photo, focus.sheet?.isReadOnly == false, !focus.keepsEdits {
                     ToolbarItem(placement: .destructiveAction) {
                         if isWorking { ProgressView() }
                         else if photo.canDelete { Button("Supprimer la photo", systemImage: "trash") { isDeletionAsked = true } }
@@ -210,8 +210,9 @@ struct PlaceActions: ViewModifier {
                     switch item {
                     case .edit(let draft):
                         let canEdit = focus.sheet?.canEdit == true
-                        PlaceForm(draft: draft, purpose: canEdit ? .edit(former) : .proposal(former)) { comment in
-                            if canEdit { try await focus.save(draft.fields) } else { try await focus.propose(.edit(draft.fields, from: former), comment: comment) }
+                        let isKept = focus.keepsEdits
+                        PlaceForm(draft: draft, purpose: isKept ? .kept(former) : canEdit ? .edit(former) : .proposal(former)) { comment in
+                            if canEdit || isKept { try await focus.save(draft.fields) } else { try await focus.propose(.edit(draft.fields, from: former), comment: comment) }
                         }
                     case .propose(let proposal): ProposalForm(proposal: proposal.content, focus: focus)
                     }

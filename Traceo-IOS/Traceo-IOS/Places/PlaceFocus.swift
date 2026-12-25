@@ -61,12 +61,17 @@ import TraceoKit
     }
     enum Change { case updated, deleted, gone }
 
-    private(set) var place: Place
-    private(set) var sheet: PlaceSheet?
+    /// Ce que le serveur ou l'appareil a donné, sans ma modification en attente.
+    private var known: Place
+    private var source: PlaceSheet?
+    var place: Place { sheet?.place ?? known }
+    var sheet: PlaceSheet? { source.map { offline?.edits.apply(to: $0) ?? $0 } }
     /// Dans mes favoris (B-41).
     var isFavorite = false
     let reviews: ReviewsModel
     private(set) var isFailing = false
+    /// Fiche relue sur l'appareil, faute de réponse du serveur : ses droits ne sont pas sûrs.
+    private(set) var isCopy = false
     private(set) var isUploading = false
     /// Photos déjà reçues, en mémoire seulement.
     private(set) var images: [String: UIImage] = [:]
@@ -78,9 +83,11 @@ import TraceoKit
     /// Fiche gardée avec la randonnée suivie.
     @ObservationIgnored private let saved: PlaceSheet?
     @ObservationIgnored private let offline: OfflineLibrary?
+    /// Randonnée suivie : sans réseau, les modifications sont gardées sur l'appareil.
+    @ObservationIgnored private let followedID: String?
 
-    init(_ place: Place, session: Session, saved: PlaceSheet? = nil, offline: OfflineLibrary? = nil) {
-        (self.place, self.session, self.saved, self.offline) = (place, session, saved, offline)
+    init(_ place: Place, session: Session, saved: PlaceSheet? = nil, offline: OfflineLibrary? = nil, followedID: String? = nil) {
+        (known, self.session, self.saved, self.offline, self.followedID) = (place, session, saved, offline, followedID)
         reviews = ReviewsModel(.bivouac(place.id), summary: place.reviews)
     }
 
@@ -90,9 +97,10 @@ import TraceoKit
         show(sheet)
     }
 
-    private func show(_ sheet: PlaceSheet) {
-        self.sheet = sheet
-        place = sheet.place
+    private func show(_ sheet: PlaceSheet, isCopy: Bool = false) {
+        self.isCopy = isCopy
+        source = sheet
+        known = sheet.place
         isFavorite = sheet.isFavorite
         isFailing = false
     }
@@ -120,20 +128,44 @@ import TraceoKit
         Task { await offline.pending.sync() }
     }
 
+    /// Modification de ce point, déjà sur le serveur, en attente d'envoi.
+    var edit: PendingEdit? { offline?.edits.find(known.id) }
+    /// Une saisie serait gardée sur l'appareil, puis envoyée : pas de réseau, ou une modification attend déjà.
+    var keepsEdits: Bool { place.queue == nil && (edit != nil || followedID != nil && (isCopy || !session.connection.isOnline)) }
+
+    private func keep(_ fields: PlaceFields, comment: String = "") throws {
+        guard let offline, let source else { return }
+        message = nil
+        try offline.edits.save(fields, of: source, comment: comment, hikeID: followedID)
+        onChange(.updated)
+        Task { await offline.edits.sync() }
+    }
+
+    func abandonEdit() {
+        do { try offline?.edits.remove(known.id) } catch { return message = (Traceo_IOS.message(for: error), true) }
+        onChange(.updated)
+    }
+
+    func retryEdit() {
+        guard let offline else { return }
+        do { try offline.edits.resend(known.id) } catch { return message = (Traceo_IOS.message(for: error), true) }
+        Task { await offline.edits.sync() }
+    }
+
     func load() async {
         isFailing = false
         if place.queue != nil {
             if let entry { show(PlaceSheet(entry)) }
             return
         }
-        if let saved, !session.connection.isOnline { return show(saved) }
+        if let saved, !session.connection.isOnline { return show(saved, isCopy: true) }
         let place = place
         do {
             show(try await call { try await $0.openPlace(place.kind, place.id) })
             onChange(.updated)
         } catch {
             if Task.isCancelled { return }
-            if let saved { show(saved) } else { isFailing = true }
+            if let saved { show(saved, isCopy: true) } else { isFailing = true }
         }
     }
 
@@ -142,7 +174,12 @@ import TraceoKit
     func save(_ fields: PlaceFields) async throws {
         guard let sheet, fields.differs(from: sheet.fields) else { return }
         if place.queue != nil { return try changePending { try $0.update(place.id, fields: fields) } }
-        show(try await call { try await $0.updatePlace(sheet, to: fields) })
+        if keepsEdits { return try keep(fields) }
+        do {
+            show(try await call { try await $0.updatePlace(sheet, to: fields) })
+        } catch where followedID != nil && PendingPlaces.isTemporary(error) && !(error is CancellationError) {
+            return try keep(fields)
+        }
         onChange(.updated)
     }
 
@@ -167,14 +204,19 @@ import TraceoKit
 
     func propose(_ proposal: PlaceProposal, comment: String) async throws {
         let place = place
-        sheet = sheet?.with(requests: try await call { try await $0.propose(proposal, on: place, comment: comment) })
+        do {
+            source = source?.with(requests: try await call { try await $0.propose(proposal, on: place, comment: comment) })
+        } catch where followedID != nil && PendingPlaces.isTemporary(error) && !(error is CancellationError) {
+            guard case .edit(let fields, _) = proposal else { throw error }
+            return try keep(fields, comment: comment)
+        }
         message = (String(localized: "Demande envoyée à l'administrateur."), false)
     }
 
     func cancel(_ request: PlaceRequest) async {
         let place = place
         do {
-            sheet = sheet?.with(requests: try await call { try await $0.cancelRequest(request.id, on: place) })
+            source = source?.with(requests: try await call { try await $0.cancelRequest(request.id, on: place) })
         } catch {
             // Déjà traitée ou annulée ailleurs : la fiche le montrera.
             if (error as? APIError)?.code == "REQUEST_NOT_FOUND" { return await load() }
@@ -194,7 +236,7 @@ import TraceoKit
             return message = (String(localized: "Cette image est illisible."), true)
         }
         do {
-            sheet = sheet?.with(photos: try await call { try await $0.addPhoto(jpeg, to: place) })
+            source = source?.with(photos: try await call { try await $0.addPhoto(jpeg, to: place) })
         } catch {
             message = (Traceo_IOS.message(for: error), true)
         }
@@ -202,7 +244,7 @@ import TraceoKit
 
     func deletePhoto(_ id: String) async throws {
         let place = place
-        sheet = sheet?.with(photos: try await call { try await $0.deletePhoto(id, of: place) })
+        source = source?.with(photos: try await call { try await $0.deletePhoto(id, of: place) })
         for size in [PlacePhoto.Size.thumb, .full] { images[key(id, size)] = nil }
     }
 

@@ -95,7 +95,7 @@ enum MarkerArt {
             return cached("hike-\(color == .hikeMine)") { disc(symbol: hikeSymbol, fill: color, ink: .white, ring: .white, badge: nil) }
         case .place(let place):
             let color: UIColor = isFanned && place.kind != .bivouac ? .traceoInk : place.kind.color
-            let badge: Badge? = switch place.queue { case .waiting: .waiting; case .refused: .refused; case nil: place.isPending ? .hourglass : nil }
+            let badge: Badge? = switch place.queue ?? place.editQueue { case .waiting: .waiting; case .refused: .refused; case nil: place.isPending ? .hourglass : nil }
             return cached("\(place.kind)-\(isFanned)-\(isSelected)-\(badge.map { "\($0)" } ?? "")") {
                 disc(symbol: place.kind.symbol, fill: isSelected ? color : .white, ink: isSelected ? .white : color, ring: isSelected ? .white : color, badge: badge)
             }

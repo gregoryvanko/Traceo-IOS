@@ -3,7 +3,11 @@ import TraceoKit
 
 /// Saisie de la fiche : nouveau point, modification, ou modification à proposer à l'administrateur.
 struct PlaceForm: View {
-    enum Purpose { case creation, edit(PlaceFields), proposal(PlaceFields) }
+    enum Purpose {
+        case creation, edit(PlaceFields), proposal(PlaceFields)
+        /// Gardée sur l'appareil jusqu'au retour du réseau.
+        case kept(PlaceFields)
+    }
 
     @Bindable var draft: PlaceDraft
     let purpose: Purpose
@@ -19,7 +23,7 @@ struct PlaceForm: View {
     private var hasChanges: Bool {
         switch purpose {
         case .creation: draft.fields != PlaceFields(kind: draft.fields.kind)
-        case .edit(let former), .proposal(let former): draft.fields.differs(from: former)
+        case .edit(let former), .proposal(let former), .kept(let former): draft.fields.differs(from: former)
         }
     }
 
@@ -44,6 +48,8 @@ struct PlaceForm: View {
                     else { Text("Vous seul le voyez d'abord. Il devient ensuite visible de tous, après le délai fixé par votre serveur.") }
                 } else if isProposal {
                     Text("Vos changements seront proposés à l'administrateur ; rien ne change avant sa décision.")
+                } else if case .kept = purpose {
+                    Text("Hors ligne : vos changements sont gardés sur l'appareil, puis envoyés dès que Traceo répondra. Si le point est déjà public, ils deviendront une demande à l'administrateur.")
                 }
             }
             if draft.fields.kind == .bivouac {

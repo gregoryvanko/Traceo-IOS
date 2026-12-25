@@ -24,8 +24,10 @@ public struct OfflinePack: Codable, Identifiable, Equatable, Sendable {
     public internal(set) var isChanged = false
     /// Dépubliée ou supprimée : effacée une fois fermée.
     public internal(set) var isGone = false
-    /// Points créés pendant le suivi, envoyés depuis.
+    /// Points créés ou modifiés pendant le suivi.
     public internal(set) var added: [LocalPlace] = []
+    /// Points supprimés pendant le suivi ; absent des copies plus anciennes.
+    var removed: [String]?
     public var id: String { key }
 }
 
@@ -145,16 +147,27 @@ public struct OfflineStore: Sendable {
         change(pack.key) { ($0.isGone, $0.isChanged) = (!status.isAvailable, status.isAvailable && status.version != $0.version) }
     }
 
-    /// Point envoyé pendant le suivi : la copie le garde, pour qu'il reste sur la carte si le réseau se perd de nouveau.
+    /// Point créé ou modifié pendant le suivi : la copie le garde, pour qu'il reste sur la carte si le réseau se perd de nouveau.
     public func add(_ sheet: PlaceSheet, to pack: OfflinePack) {
         let place = LocalPlace(sheet, creatorID: pack.userID)
         change(pack.key) { $0.added = $0.added.filter { $0.id != place.id } + [place] }
     }
 
-    /// Bivouacs et POI gardés avec la randonnée, en lecture.
+    /// Point supprimé pendant le suivi : il ne doit pas revenir sans réseau.
+    public func remove(place id: String, from pack: OfflinePack) {
+        change(pack.key) {
+            $0.added.removeAll { $0.id == id }
+            $0.removed = ($0.removed ?? []).filter { $0 != id } + [id]
+        }
+    }
+
+    /// Bivouacs et POI gardés avec la randonnée, en lecture, tels que laissés pendant le suivi.
     public func places(_ pack: OfflinePack, _ plan: OfflinePlan) -> [PlaceSheet] {
-        let known = Set(plan.places.map(\.place.id))
-        return plan.places + pack.added.filter { !known.contains($0.id) }.map { PlaceSheet($0) }
+        let known = Set(plan.places.map(\.place.id)), removed = Set(pack.removed ?? [])
+        let kept = plan.places.filter { !removed.contains($0.place.id) }.map { sheet in
+            pack.added.first { $0.id == sheet.place.id }.map(sheet.with) ?? sheet
+        }
+        return kept + pack.added.filter { !known.contains($0.id) }.map { PlaceSheet($0) }
     }
 
     public func delete(_ key: String) { try? FileManager.default.removeItem(at: folder(key)) }

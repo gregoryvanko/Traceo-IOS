@@ -19,6 +19,8 @@ import UIKit
 
     private(set) var entries: [Entry] = []
     let pending: PendingPlaces
+    /// Fiches de points déjà sur le serveur, modifiées sans réseau.
+    let edits: PendingEdits
     /// Traces que le serveur n'a pas encore reçues.
     let drafts: TrackDrafts
     @ObservationIgnored let store = OfflineStore.standard()
@@ -42,6 +44,20 @@ import UIKit
             return sheet
         }) { session.connection.isOnline }
         pending.userID = userID
+        edits = PendingEdits(file: .applicationSupportDirectory.appending(path: "pending-edits.json"), service: .init { kind, id in
+            try await session.guarded { try await $0.openPlace(kind, id) }
+        } update: { sheet, fields in
+            try await session.guarded { try await $0.updatePlace(sheet, to: fields) }
+        } propose: { sheet, fields, comment in
+            _ = try await session.guarded { try await $0.propose(.edit(fields, from: sheet.fields), on: sheet.place, comment: comment) }
+        }) { session.connection.isOnline }
+        edits.userID = userID
+    }
+
+    /// Traceo répond : tout ce qui attend part, les nouveaux points d'abord.
+    func sync() async {
+        await pending.sync()
+        await edits.sync()
     }
 
     // MARK: Copies
@@ -72,6 +88,7 @@ import UIKit
     func clear() async {
         entries = []
         pending.clear()
+        edits.clear()
         drafts.removeAll()
         let store = store
         await Task.detached { store.deleteAll() }.value
@@ -102,10 +119,17 @@ import UIKit
         await load()
     }
 
-    /// Point envoyé pendant un suivi : la copie de la randonnée le garde.
+    /// Point créé ou modifié pendant un suivi : la copie de la randonnée le garde.
     func keep(_ sheet: PlaceSheet, forHike id: String?) async {
         guard let entry = id.flatMap(entry) else { return }
         for pack in entry.packs { store.add(sheet, to: pack) }
+        await load()
+    }
+
+    /// Point supprimé pendant un suivi.
+    func forget(place placeID: String, forHike id: String?) async {
+        guard let entry = id.flatMap(entry) else { return }
+        for pack in entry.packs { store.remove(place: placeID, from: pack) }
         await load()
     }
 

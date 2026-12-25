@@ -48,14 +48,16 @@ public struct Place: Decodable, Identifiable, Equatable, Sendable {
     /// Point qui n'est encore que sur l'appareil (C-24).
     public enum Queue: Equatable, Sendable { case waiting, refused }
     public private(set) var queue: Queue?
+    /// Point du serveur dont ma modification n'est pas encore envoyée.
+    public private(set) var editQueue: Queue?
     public enum Kind: String, Codable, CaseIterable, Sendable { case bivouac, water, viewpoint, danger }
 
     public let id: String
-    public let kind: Kind
-    public let name: String
-    public let coordinate: Coordinate
+    public private(set) var kind: Kind
+    public private(set) var name: String
+    public private(set) var coordinate: Coordinate
     /// En mètres.
-    public let elevation: Double?
+    public private(set) var elevation: Double?
     public let creatorID: String?
     /// `nil` : utilisateur supprimé.
     public private(set) var creator: String?
@@ -93,6 +95,22 @@ public struct Place: Decodable, Identifiable, Equatable, Sendable {
         (id, kind, name, coordinate) = (local.id, local.fields.kind, local.fields.name, local.coordinate)
         elevation = local.fields.elevation.map(Double.init)
         (creatorID, creator, isPending, canMove, reviews, updatedAt) = (local.creatorID, local.creator, false, queue != nil, .none, "")
+    }
+
+    /// Point d'une copie, changé depuis : le reste, dont le sablier, est gardé.
+    func with(_ local: LocalPlace) -> Place {
+        var place = self
+        (place.kind, place.name, place.coordinate, place.elevation) = (local.fields.kind, local.fields.name, local.coordinate, local.fields.elevation.map(Double.init))
+        return place
+    }
+
+    func with(_ edit: PendingEdit) -> Place {
+        var place = self
+        if edit.fields.kind != edit.base.kind { place.kind = edit.fields.kind }
+        if edit.fields.name != edit.base.name { place.name = edit.fields.name }
+        if edit.fields.elevation != edit.base.elevation { place.elevation = edit.fields.elevation.map(Double.init) }
+        place.editQueue = edit.refusal == nil ? .waiting : .refused
+        return place
     }
 
     /// Les favoris donnent leur créateur à part.

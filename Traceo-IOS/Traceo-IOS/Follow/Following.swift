@@ -8,7 +8,7 @@ import TraceoKit
     let hike: SelectedHike
     /// Copie de l'appareil : carte, bivouacs et POI en viennent.
     let pack: OfflinePack?
-    let savedPlaces: [PlaceSheet]
+    private(set) var savedPlaces: [PlaceSheet]
     private(set) var place: TrackFollower.Place?
     private(set) var position: Coordinate?
     /// Signal perdu ou écran rallumé : la dernière position n'est plus sûre.
@@ -31,6 +31,14 @@ import TraceoKit
         place = follower.move(along: hike.focus?.opened.profile.points ?? [], to: Position(at, accuracy: location.horizontalAccuracy))
         if abs((follower.distance ?? 0) - (written ?? 0)) >= 50 { remember() }
     }
+
+    /// Point créé ou modifié en chemin : à retrouver si le réseau se perd.
+    func keep(_ sheet: PlaceSheet) {
+        guard pack != nil else { return }
+        if let index = savedPlaces.firstIndex(where: { $0.place.id == sheet.place.id }) { savedPlaces[index] = sheet } else { savedPlaces.append(sheet) }
+    }
+
+    func forget(_ placeID: String) { savedPlaces.removeAll { $0.place.id == placeID } }
 
     func signalLost() { if position != nil { isStale = true } }
 
@@ -55,7 +63,7 @@ struct FollowMemory: Codable {
 }
 
 extension EnvironmentValues {
-    /// C-20 : en suivi, ni communauté ni édition dans les fiches.
+    /// C-20 : en suivi, pas de communauté dans les fiches ; seuls mes points se modifient.
     @Entry var isFollowing = false
 }
 

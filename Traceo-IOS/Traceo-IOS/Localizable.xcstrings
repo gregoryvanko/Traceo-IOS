@@ -1,8 +1,264 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
-    "%@ %@" : {
-      "shouldTranslate" : false
+    "" : {
+
+    },
+    "« %@ » n'existe plus : sa modification est abandonnée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” no longer exists: its change has been dropped."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'existe plus : sa modification est abandonnée."
+          }
+        }
+      }
+    },
+    "–" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        }
+      }
+    },
+    "« %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ »"
+          }
+        }
+      }
+    },
+    "« %@ » : encore un téléchargement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”: one more download"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » : encore un téléchargement"
+          }
+        }
+      }
+    },
+    "« %@ » a été effacée de l'appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” has been erased from the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » a été effacée de l'appareil."
+          }
+        }
+      }
+    },
+    "« %@ » est enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est enregistré."
+          }
+        }
+      }
+    },
+    "« %@ » est enregistrée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is saved."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est enregistrée."
+          }
+        }
+      }
+    },
+    "« %@ » est envoyé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” has been sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est envoyé."
+          }
+        }
+      }
+    },
+    "« %@ » est prête hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is ready offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est prête hors ligne"
+          }
+        }
+      }
+    },
+    "« %@ » hors ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » hors ligne"
+          }
+        }
+      }
+    },
+    "« %@ » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be sent. It stays on the device: open its sheet to correct it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger."
+          }
+        }
+      }
+    },
+    "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not saved yet: it will be sent as soon as the server responds. Keep the app open."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte."
+          }
+        }
+      }
+    },
+    "« %@ » n'est pas prête" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not ready"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est pas prête"
+          }
+        }
+      }
+    },
+    "« %@ » n'est plus publique ou a été supprimée : elle a été effacée de l'appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is no longer public or has been deleted: it has been erased from the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est plus publique ou a été supprimée : elle a été effacée de l'appareil."
+          }
+        }
+      }
+    },
+    "« %@ » n'est plus publique ou a été supprimée. Elle sera effacée de l'appareil quand vous la fermerez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is no longer public or has been deleted. It will be erased from the device when you close it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'est plus publique ou a été supprimée. Elle sera effacée de l'appareil quand vous la fermerez."
+          }
+        }
+      }
+    },
+    "(vide)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(empty)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(vide)"
+          }
+        }
+      }
     },
     "%@ (%@)" : {
       "localizations" : {
@@ -19,6 +275,9 @@
           }
         }
       }
+    },
+    "%@ %@" : {
+      "shouldTranslate" : false
     },
     "%@ et plus" : {
       "localizations" : {
@@ -64,6 +323,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ restants"
+          }
+        }
+      }
+    },
+    "%lld éléments proches" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items close together"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld éléments proches"
+          }
+        }
+      }
+    },
+    "%lld étapes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stages"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld étape"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld étapes"
+                }
+              }
+            }
           }
         }
       }
@@ -140,74 +455,178 @@
         }
       }
     },
-    "%lld éléments proches" : {
+    "Annuler la modification" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld items close together"
+            "value" : "Discard the change"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld éléments proches"
+            "value" : "Annuler la modification"
           }
         }
       }
     },
-    "%lld étapes" : {
+    "Hors ligne : vos changements sont gardés sur l'appareil, puis envoyés dès que Traceo répondra. Si le point est déjà public, ils deviendront une demande à l'administrateur." : {
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stage"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stages"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline: your changes are kept on the device, then sent as soon as Traceo responds. If the place is already public, they will become a request to the administrator."
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld étape"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld étapes"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors ligne : vos changements sont gardés sur l'appareil, puis envoyés dès que Traceo répondra. Si le point est déjà public, ils deviendront une demande à l'administrateur."
           }
         }
       }
     },
-    "(vide)" : {
+    "La modification de « %@ » est envoyée à l'administrateur, qui décidera." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(empty)"
+            "value" : "The change to “%@” has been sent to the administrator, who will decide."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(vide)"
+            "value" : "La modification de « %@ » est envoyée à l'administrateur, qui décidera."
+          }
+        }
+      }
+    },
+    "La modification de « %@ » est envoyée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The change to “%@” has been sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modification de « %@ » est envoyée."
+          }
+        }
+      }
+    },
+    "La modification de « %@ » n'a pas pu être envoyée. Elle reste sur l'appareil : ouvrez sa fiche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The change to “%@” could not be sent. It stays on the device: open its sheet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modification de « %@ » n'a pas pu être envoyée. Elle reste sur l'appareil : ouvrez sa fiche."
+          }
+        }
+      }
+    },
+    "Modification gardée sur cet appareil. Elle sera envoyée dès que Traceo répondra." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change kept on this device. It will be sent as soon as Traceo responds."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modification gardée sur cet appareil. Elle sera envoyée dès que Traceo répondra."
+          }
+        }
+      }
+    },
+    "Modification pas envoyée : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change not sent: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modification pas envoyée : %@"
+          }
+        }
+      }
+    },
+    "Modifications de bivouacs et POI en attente d'envoi : %lld. Elles partiront dès que Traceo répondra." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to bivouacs and POIs waiting to be sent: %lld. They will go as soon as Traceo responds."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifications de bivouacs et POI en attente d'envoi : %lld. Elles partiront dès que Traceo répondra."
+          }
+        }
+      }
+    },
+    "Modifications de bivouacs et POI pas encore envoyées, qui seront perdues : %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to bivouacs and POIs not sent yet, which will be lost: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifications de bivouacs et POI pas encore envoyées, qui seront perdues : %lld."
+          }
+        }
+      }
+    },
+    "À %@ de la position actuelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ from the current position"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À %@ de la position actuelle"
+          }
+        }
+      }
+    },
+    "À faire la veille du départ, en Wi-Fi de préférence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best done the day before you leave, preferably on Wi-Fi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À faire la veille du départ, en Wi-Fi de préférence."
           }
         }
       }
@@ -272,6 +691,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accès"
+          }
+        }
+      }
+    },
+    "actif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "actif"
           }
         }
       }
@@ -372,22 +807,6 @@
         }
       }
     },
-    "Adresse IP" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IP address"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adresse IP"
-          }
-        }
-      }
-    },
     "Adresse de serveur invalide." : {
       "localizations" : {
         "en" : {
@@ -432,6 +851,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adresse e-mail invalide."
+          }
+        }
+      }
+    },
+    "Adresse IP" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IP address"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse IP"
           }
         }
       }
@@ -526,6 +961,22 @@
         }
       }
     },
+    "Ajouter à mes favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to my favourites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à mes favoris"
+          }
+        }
+      }
+    },
     "Ajouter un bivouac ou un POI" : {
       "localizations" : {
         "en" : {
@@ -558,22 +1009,6 @@
         }
       }
     },
-    "Ajouter une photo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a photo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter une photo"
-          }
-        }
-      }
-    },
     "Ajouter une étape depuis un GPX" : {
       "localizations" : {
         "en" : {
@@ -590,18 +1025,18 @@
         }
       }
     },
-    "Ajouter à mes favoris" : {
+    "Ajouter une photo" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add to my favourites"
+            "value" : "Add a photo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter à mes favoris"
+            "value" : "Ajouter une photo"
           }
         }
       }
@@ -622,22 +1057,6 @@
         }
       }
     },
-    "Aller plus loin" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Going further"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aller plus loin"
-          }
-        }
-      }
-    },
     "Aller à" : {
       "localizations" : {
         "en" : {
@@ -650,6 +1069,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aller à"
+          }
+        }
+      }
+    },
+    "Aller plus loin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Going further"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aller plus loin"
           }
         }
       }
@@ -1230,22 +1665,6 @@
         }
       }
     },
-    "Avis supprimés" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reviews deleted"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avis supprimés"
-          }
-        }
-      }
-    },
     "Avis écrits" : {
       "localizations" : {
         "en" : {
@@ -1262,18 +1681,18 @@
         }
       }
     },
-    "BRouter (calcul d'itinéraire)" : {
+    "Avis supprimés" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BRouter (route computation)"
+            "value" : "Reviews deleted"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BRouter (calcul d'itinéraire)"
+            "value" : "Avis supprimés"
           }
         }
       }
@@ -1476,6 +1895,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boucler : revenir au départ"
+          }
+        }
+      }
+    },
+    "BRouter (calcul d'itinéraire)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BRouter (route computation)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BRouter (calcul d'itinéraire)"
+          }
+        }
+      }
+    },
+    "caché (randonnée privée)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hidden (private hike)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caché (randonnée privée)"
           }
         }
       }
@@ -2330,6 +2781,38 @@
         }
       }
     },
+    "Créé par %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created by %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créé par %@."
+          }
+        }
+      }
+    },
+    "Créé par un utilisateur supprimé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created by a deleted user."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créé par un utilisateur supprimé."
+          }
+        }
+      }
+    },
     "Créer" : {
       "localizations" : {
         "en" : {
@@ -2410,38 +2893,6 @@
         }
       }
     },
-    "Créé par %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Created by %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créé par %@."
-          }
-        }
-      }
-    },
-    "Créé par un utilisateur supprimé." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Created by a deleted user."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créé par un utilisateur supprimé."
-          }
-        }
-      }
-    },
     "Créés par moi" : {
       "localizations" : {
         "en" : {
@@ -2502,6 +2953,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dangers"
+          }
+        }
+      }
+    },
+    "dans %lld de mes randonnées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in %lld of my hikes"
+          }
+        }
+      }
+    },
+    "dans aucune de mes randonnées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in none of my hikes"
           }
         }
       }
@@ -2602,6 +3073,22 @@
         }
       }
     },
+    "De %lld à %lld jours. Les logs plus anciens sont effacés automatiquement. La politique de confidentialité affiche la durée en vigueur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$lld to %2$lld days. Older logs are deleted automatically. The privacy policy shows the current period."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$lld à %2$lld jours. Les logs plus anciens sont effacés automatiquement. La politique de confidentialité affiche la durée en vigueur."
+          }
+        }
+      }
+    },
     "De %lld h à %lld h, comptées depuis la création. Un point déjà public le reste ; s'il est plus court, le nouveau délai peut en rendre d'autres publics aussitôt." : {
       "localizations" : {
         "en" : {
@@ -2618,18 +3105,60 @@
         }
       }
     },
-    "De %lld à %lld jours. Les logs plus anciens sont effacés automatiquement. La politique de confidentialité affiche la durée en vigueur." : {
+    "Début" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From %1$lld to %2$lld days. Older logs are deleted automatically. The privacy policy shows the current period."
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Découpez en jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split it into days"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De %1$lld à %2$lld jours. Les logs plus anciens sont effacés automatiquement. La politique de confidentialité affiche la durée en vigueur."
+            "value" : "Découpez en jours"
+          }
+        }
+      }
+    },
+    "Découvrir la carte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discover the map"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrir la carte"
+          }
+        }
+      }
+    },
+    "défaut : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "default: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "défaut : %@"
           }
         }
       }
@@ -2742,6 +3271,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demandes en attente à son sujet, qui seront effacées : %lld."
+          }
+        }
+      }
+    },
+    "Dénivelé négatif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation loss"
+          }
+        }
+      }
+    },
+    "Dénivelé positif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation gain"
+          }
+        }
+      }
+    },
+    "Dénivelé positif total" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total elevation gain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dénivelé positif total"
+          }
+        }
+      }
+    },
+    "Déplacement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacement"
+          }
+        }
+      }
+    },
+    "Déplacement demandé, en attente." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move requested, pending."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacement demandé, en attente."
+          }
+        }
+      }
+    },
+    "Déplacer « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer « %@ »"
+          }
+        }
+      }
+    },
+    "Déplacer sur la carte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move on the map"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer sur la carte"
+          }
+        }
+      }
+    },
+    "Déplacez la carte pour amener la croix dessus, puis touchez « Placer ici »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the map to bring the cross over the spot, then tap “Place here”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacez la carte pour amener la croix dessus, puis touchez « Placer ici »."
           }
         }
       }
@@ -3060,164 +3705,6 @@
         }
       }
     },
-    "Début" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start"
-          }
-        }
-      }
-    },
-    "Découpez en jours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Split it into days"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Découpez en jours"
-          }
-        }
-      }
-    },
-    "Découvrir la carte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discover the map"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Découvrir la carte"
-          }
-        }
-      }
-    },
-    "Dénivelé négatif" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elevation loss"
-          }
-        }
-      }
-    },
-    "Dénivelé positif" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elevation gain"
-          }
-        }
-      }
-    },
-    "Dénivelé positif total" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Total elevation gain"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dénivelé positif total"
-          }
-        }
-      }
-    },
-    "Déplacement" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déplacement"
-          }
-        }
-      }
-    },
-    "Déplacement demandé, en attente." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move requested, pending."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déplacement demandé, en attente."
-          }
-        }
-      }
-    },
-    "Déplacer sur la carte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move on the map"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déplacer sur la carte"
-          }
-        }
-      }
-    },
-    "Déplacer « %@ »" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move “%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déplacer « %@ »"
-          }
-        }
-      }
-    },
-    "Déplacez la carte pour amener la croix dessus, puis touchez « Placer ici »." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move the map to bring the cross over the spot, then tap “Place here”."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déplacez la carte pour amener la croix dessus, puis touchez « Placer ici »."
-          }
-        }
-      }
-    },
     "Eau" : {
       "localizations" : {
         "en" : {
@@ -3234,22 +3721,6 @@
         }
       }
     },
-    "Eau proche" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water nearby"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eau proche"
-          }
-        }
-      }
-    },
     "Eau à proximité" : {
       "localizations" : {
         "en" : {
@@ -3262,6 +3733,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eau à proximité"
+          }
+        }
+      }
+    },
+    "Eau proche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water nearby"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau proche"
           }
         }
       }
@@ -3490,118 +3977,6 @@
         }
       }
     },
-    "Enregistrement incomplet : la carte peut avoir des trous." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incomplete copy: the map may have gaps."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrement incomplet : la carte peut avoir des trous."
-          }
-        }
-      }
-    },
-    "Enregistrements" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrements"
-          }
-        }
-      }
-    },
-    "Enregistrement…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saving…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrement…"
-          }
-        }
-      }
-    },
-    "Enregistrer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer"
-          }
-        }
-      }
-    },
-    "Enregistrer sur l'appareil" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save on the device"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer sur l'appareil"
-          }
-        }
-      }
-    },
-    "Enregistrer « %@ » pour la suivre sans réseau ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save “%@” to follow it without a network?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer « %@ » pour la suivre sans réseau ?"
-          }
-        }
-      }
-    },
-    "Enregistrez" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrez"
-          }
-        }
-      }
-    },
     "Enregistré." : {
       "localizations" : {
         "en" : {
@@ -3646,6 +4021,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrée le %1$@, %2$@."
+          }
+        }
+      }
+    },
+    "Enregistrement incomplet : la carte peut avoir des trous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete copy: the map may have gaps."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement incomplet : la carte peut avoir des trous."
+          }
+        }
+      }
+    },
+    "Enregistrement…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement…"
+          }
+        }
+      }
+    },
+    "Enregistrements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrements"
+          }
+        }
+      }
+    },
+    "Enregistrer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "Enregistrer « %@ » pour la suivre sans réseau ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save “%@” to follow it without a network?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer « %@ » pour la suivre sans réseau ?"
+          }
+        }
+      }
+    },
+    "Enregistrer sur l'appareil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save on the device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer sur l'appareil"
+          }
+        }
+      }
+    },
+    "Enregistrez" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez"
           }
         }
       }
@@ -3778,6 +4265,80 @@
         }
       }
     },
+    "Étape %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage %lld"
+          }
+        }
+      }
+    },
+    "Étape ajoutée depuis le GPX." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage added from the GPX file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape ajoutée depuis le GPX."
+          }
+        }
+      }
+    },
+    "Étapes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stages"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes"
+          }
+        }
+      }
+    },
+    "Éviter les chemins boueux (temps humide)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avoid muddy paths (wet weather)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éviter les chemins boueux (temps humide)"
+          }
+        }
+      }
+    },
+    "Éviter les villes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avoid towns"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éviter les villes"
+          }
+        }
+      }
+    },
     "Exporter" : {
       "localizations" : {
         "en" : {
@@ -3894,22 +4455,6 @@
         }
       }
     },
-    "Fermer et effacer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close and erase"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer et effacer"
-          }
-        }
-      }
-    },
     "Fermer « %@ » ?" : {
       "localizations" : {
         "en" : {
@@ -3922,6 +4467,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer « %@ » ?"
+          }
+        }
+      }
+    },
+    "Fermer et effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close and erase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer et effacer"
           }
         }
       }
@@ -4082,22 +4643,6 @@
         }
       }
     },
-    "Gardez Traceo ouvert à l'écran. Fermer cette fenêtre met le téléchargement en pause." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep Traceo open on screen. Closing this window pauses the download."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gardez Traceo ouvert à l'écran. Fermer cette fenêtre met le téléchargement en pause."
-          }
-        }
-      }
-    },
     "Gardé sur cet appareil seulement. Il sera envoyé dès que Traceo répondra ; vous pourrez alors ajouter des photos." : {
       "localizations" : {
         "en" : {
@@ -4126,6 +4671,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gardé sur l'appareil. Il sera envoyé dès que Traceo répondra."
+          }
+        }
+      }
+    },
+    "Gardez Traceo ouvert à l'écran. Fermer cette fenêtre met le téléchargement en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Traceo open on screen. Closing this window pauses the download."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez Traceo ouvert à l'écran. Fermer cette fenêtre met le téléchargement en pause."
           }
         }
       }
@@ -4454,6 +5015,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "J'accepte les conditions générales d'utilisation et j'ai lu la politique de confidentialité."
+          }
+        }
+      }
+    },
+    "jamais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "never"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jamais"
           }
         }
       }
@@ -4938,22 +5515,6 @@
         }
       }
     },
-    "Le titre est obligatoire (120 caractères au plus)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A title is required (120 characters at most)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le titre est obligatoire (120 caractères au plus)."
-          }
-        }
-      }
-    },
     "Le téléchargement s'est arrêté. Réessayez." : {
       "localizations" : {
         "en" : {
@@ -4966,6 +5527,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le téléchargement s'est arrêté. Réessayez."
+          }
+        }
+      }
+    },
+    "Le titre est obligatoire (120 caractères au plus)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A title is required (120 characters at most)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le titre est obligatoire (120 caractères au plus)."
           }
         }
       }
@@ -5236,6 +5813,22 @@
         }
       }
     },
+    "max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max"
+          }
+        }
+      }
+    },
     "Membre depuis %@" : {
       "localizations" : {
         "en" : {
@@ -5316,16 +5909,6 @@
         }
       }
     },
-    "Mettre l'étape en évidence" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Highlight this stage"
-          }
-        }
-      }
-    },
     "Mettre à jour" : {
       "localizations" : {
         "en" : {
@@ -5338,6 +5921,32 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mettre à jour"
+          }
+        }
+      }
+    },
+    "Mettre l'étape en évidence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight this stage"
+          }
+        }
+      }
+    },
+    "min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
           }
         }
       }
@@ -5374,6 +5983,48 @@
         }
       }
     },
+    "modifié le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "edited on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifié le %@"
+          }
+        }
+      }
+    },
+    "Modifiée depuis : à mettre à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed since: update it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiée depuis : à mettre à jour"
+          }
+        }
+      }
+    },
+    "modifiée le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "updated %@"
+          }
+        }
+      }
+    },
     "Modifier" : {
       "localizations" : {
         "en" : {
@@ -5386,6 +6037,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier"
+          }
+        }
+      }
+    },
+    "Modifier « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier « %@ »"
           }
         }
       }
@@ -5454,22 +6121,6 @@
         }
       }
     },
-    "Modifier « %@ »" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit “%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier « %@ »"
-          }
-        }
-      }
-    },
     "Modifier, déplacer, supprimer" : {
       "localizations" : {
         "en" : {
@@ -5482,22 +6133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier, déplacer, supprimer"
-          }
-        }
-      }
-    },
-    "Modifiée depuis : à mettre à jour" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changed since: update it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifiée depuis : à mettre à jour"
           }
         }
       }
@@ -5988,18 +6623,50 @@
         }
       }
     },
-    "POI" : {
+    "par %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "POIs"
+            "value" : "by %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "POI"
+            "value" : "par %@"
+          }
+        }
+      }
+    },
+    "par moi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by me"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par moi"
+          }
+        }
+      }
+    },
+    "par un utilisateur supprimé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by a deleted user"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par un utilisateur supprimé"
           }
         }
       }
@@ -6016,6 +6683,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paramètres"
+          }
+        }
+      }
+    },
+    "Partagé avec la communauté à partir du %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared with the community from %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagé avec la communauté à partir du %@."
           }
         }
       }
@@ -6048,22 +6731,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partager, exporter en GPX, rendre disponible hors ligne, publier, supprimer."
-          }
-        }
-      }
-    },
-    "Partagé avec la communauté à partir du %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shared with the community from %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partagé avec la communauté à partir du %@."
           }
         }
       }
@@ -6206,6 +6873,22 @@
         }
       }
     },
+    "passage le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "visited on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "passage le %@"
+          }
+        }
+      }
+    },
     "Pensez à exporter vos données avant : rien ne pourra être récupéré." : {
       "localizations" : {
         "en" : {
@@ -6238,22 +6921,6 @@
         }
       }
     },
-    "Photo trop lourde : 10 Mo au plus." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo too large: 10 MB at most."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo trop lourde : 10 Mo au plus."
-          }
-        }
-      }
-    },
     "Photo à retirer" : {
       "localizations" : {
         "en" : {
@@ -6266,6 +6933,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo à retirer"
+          }
+        }
+      }
+    },
+    "Photo trop lourde : 10 Mo au plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo too large: 10 MB at most."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo trop lourde : 10 Mo au plus."
           }
         }
       }
@@ -6298,6 +6981,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Placez-le sur la carte"
+          }
+        }
+      }
+    },
+    "POI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "POIs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "POI"
           }
         }
       }
@@ -6542,22 +7241,6 @@
         }
       }
     },
-    "Pour y arriver" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Getting there"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour y arriver"
-          }
-        }
-      }
-    },
     "Pour être publiée, une randonnée doit avoir une trace." : {
       "localizations" : {
         "en" : {
@@ -6574,108 +7257,18 @@
         }
       }
     },
-    "Prendre une photo" : {
+    "Pour y arriver" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take a photo"
+            "value" : "Getting there"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prendre une photo"
-          }
-        }
-      }
-    },
-    "Privée : vous seul la voyez." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private: only you can see it."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privée : vous seul la voyez."
-          }
-        }
-      }
-    },
-    "Privées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privées"
-          }
-        }
-      }
-    },
-    "Profil altimétrique" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elevation profile"
-          }
-        }
-      }
-    },
-    "Profil public" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Public profile"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil public"
-          }
-        }
-      }
-    },
-    "Proposer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggest"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proposer"
-          }
-        }
-      }
-    },
-    "Proposer une modification" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggest a change"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proposer une modification"
+            "value" : "Pour y arriver"
           }
         }
       }
@@ -6776,6 +7369,22 @@
         }
       }
     },
+    "Prendre une photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre une photo"
+          }
+        }
+      }
+    },
     "Préparation de l'archive…" : {
       "localizations" : {
         "en" : {
@@ -6804,6 +7413,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prête hors ligne · %@"
+          }
+        }
+      }
+    },
+    "privée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "private"
+          }
+        }
+      }
+    },
+    "Privée : vous seul la voyez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private: only you can see it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privée : vous seul la voyez."
+          }
+        }
+      }
+    },
+    "Privées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privées"
+          }
+        }
+      }
+    },
+    "Profil altimétrique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation profile"
+          }
+        }
+      }
+    },
+    "Profil public" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil public"
+          }
+        }
+      }
+    },
+    "Proposer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposer"
+          }
+        }
+      }
+    },
+    "Proposer une modification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest a change"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposer une modification"
           }
         }
       }
@@ -6872,6 +7581,16 @@
         }
       }
     },
+    "Publiée par %@ le %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published by %1$@ on %2$@."
+          }
+        }
+      }
+    },
     "Publier" : {
       "localizations" : {
         "en" : {
@@ -6904,6 +7623,16 @@
         }
       }
     },
+    "publique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "public"
+          }
+        }
+      }
+    },
     "Publiques" : {
       "localizations" : {
         "en" : {
@@ -6916,16 +7645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Publiques"
-          }
-        }
-      }
-    },
-    "Publiée par %@ le %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Published by %1$@ on %2$@."
           }
         }
       }
@@ -7052,18 +7771,18 @@
         }
       }
     },
-    "Randonnées (%lld)" : {
+    "randonnées : %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikes (%lld)"
+            "value" : "hikes: %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Randonnées (%lld)"
+            "value" : "randonnées : %lld"
           }
         }
       }
@@ -7080,6 +7799,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Randonnées : %1$lld · Bivouacs : %2$lld · POI : %3$lld"
+          }
+        }
+      }
+    },
+    "Randonnées (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hikes (%lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnées (%lld)"
           }
         }
       }
@@ -7196,6 +7931,16 @@
         }
       }
     },
+    "Récentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        }
+      }
+    },
     "Rechercher" : {
       "localizations" : {
         "en" : {
@@ -7224,6 +7969,80 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher un lieu"
+          }
+        }
+      }
+    },
+    "Réduire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduce"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire"
+          }
+        }
+      }
+    },
+    "Réduire l'attente à %lld h ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduce the waiting time to %lld h?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire l'attente à %lld h ?"
+          }
+        }
+      }
+    },
+    "Réduire la conservation des logs à %lld j ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduce log retention to %lld days?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire la conservation des logs à %lld j ?"
+          }
+        }
+      }
+    },
+    "Réduire la fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse details"
+          }
+        }
+      }
+    },
+    "Réessayer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
           }
         }
       }
@@ -7357,7 +8176,6 @@
       }
     },
     "Renoncer" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7389,6 +8207,54 @@
         }
       }
     },
+    "Réservé à l'administrateur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserved for the administrator."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réservé à l'administrateur."
+          }
+        }
+      }
+    },
+    "Rétablir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir"
+          }
+        }
+      }
+    },
+    "Réticule" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crosshair"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réticule"
+          }
+        }
+      }
+    },
     "Retirer" : {
       "localizations" : {
         "en" : {
@@ -7401,6 +8267,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer"
+          }
+        }
+      }
+    },
+    "Retirer « %@ » de l'appareil ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@” from the device?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer « %@ » de l'appareil ?"
           }
         }
       }
@@ -7453,22 +8335,6 @@
         }
       }
     },
-    "Retirer « %@ » de l'appareil ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove “%@” from the device?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer « %@ » de l'appareil ?"
-          }
-        }
-      }
-    },
     "Retrait d'une photo demandé, en attente." : {
       "localizations" : {
         "en" : {
@@ -7513,6 +8379,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revient sur les dernières modifications."
+          }
+        }
+      }
+    },
+    "Rien à afficher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to show."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à afficher."
           }
         }
       }
@@ -7577,154 +8459,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien ne correspond aux filtres dans cette zone de la carte."
-          }
-        }
-      }
-    },
-    "Rien à afficher." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing to show."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à afficher."
-          }
-        }
-      }
-    },
-    "Récentes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent"
-          }
-        }
-      }
-    },
-    "Réduire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reduce"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réduire"
-          }
-        }
-      }
-    },
-    "Réduire l'attente à %lld h ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reduce the waiting time to %lld h?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réduire l'attente à %lld h ?"
-          }
-        }
-      }
-    },
-    "Réduire la conservation des logs à %lld j ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reduce log retention to %lld days?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réduire la conservation des logs à %lld j ?"
-          }
-        }
-      }
-    },
-    "Réduire la fiche" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapse details"
-          }
-        }
-      }
-    },
-    "Réessayer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try again"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réessayer"
-          }
-        }
-      }
-    },
-    "Réservé à l'administrateur." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reserved for the administrator."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réservé à l'administrateur."
-          }
-        }
-      }
-    },
-    "Rétablir" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rétablir"
-          }
-        }
-      }
-    },
-    "Réticule" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crosshair"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réticule"
           }
         }
       }
@@ -8129,22 +8863,6 @@
         }
       }
     },
-    "Seulement dans la zone visible de la carte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only in the visible map area"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seulement dans la zone visible de la carte"
-          }
-        }
-      }
-    },
     "Seulement « %@ » (%@)" : {
       "localizations" : {
         "en" : {
@@ -8157,6 +8875,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seulement « %1$@ » (%2$@)"
+          }
+        }
+      }
+    },
+    "Seulement dans la zone visible de la carte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only in the visible map area"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement dans la zone visible de la carte"
           }
         }
       }
@@ -8391,6 +9125,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer"
+          }
+        }
+      }
+    },
+    "Supprimer « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ »"
+          }
+        }
+      }
+    },
+    "Supprimer « %@ » ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ » ?"
           }
         }
       }
@@ -8635,34 +9401,18 @@
         }
       }
     },
-    "Supprimer « %@ »" : {
+    "Sur « %@ ». La note moyenne est recalculée ; son auteur n'est pas prévenu. C'est définitif." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete “%@”"
+            "value" : "On “%@”. The average rating is recalculated; its author is not notified. This cannot be undone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer « %@ »"
-          }
-        }
-      }
-    },
-    "Supprimer « %@ » ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete “%@”?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer « %@ » ?"
+            "value" : "Sur « %@ ». La note moyenne est recalculée ; son auteur n'est pas prévenu. C'est définitif."
           }
         }
       }
@@ -8731,18 +9481,18 @@
         }
       }
     },
-    "Sur « %@ ». La note moyenne est recalculée ; son auteur n'est pas prévenu. C'est définitif." : {
+    "Téléchargement de « %@ »" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On “%@”. The average rating is recalculated; its author is not notified. This cannot be undone."
+            "value" : "Downloading “%@”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur « %@ ». La note moyenne est recalculée ; son auteur n'est pas prévenu. C'est définitif."
+            "value" : "Téléchargement de « %@ »"
           }
         }
       }
@@ -8759,6 +9509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tentes"
+          }
+        }
+      }
+    },
+    "Terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
           }
         }
       }
@@ -8791,22 +9557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminez"
-          }
-        }
-      }
-    },
-    "Terminé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
           }
         }
       }
@@ -8949,6 +9699,22 @@
         }
       }
     },
+    "Touchez « Terminer ». Le crayon de la fiche permet de reprendre la trace plus tard." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Done”. The pencil on the sheet lets you go back to the track later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez « Terminer ». Le crayon de la fiche permet de reprendre la trace plus tard."
+          }
+        }
+      }
+    },
     "Touchez la carte pour continuer la trace." : {
       "localizations" : {
         "en" : {
@@ -9025,22 +9791,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez sa trace ou son icône : sa fiche s'ouvre avec sa distance, son dénivelé, son profil et ses étapes. Sur iPhone, faites-la glisser vers le haut pour en voir plus."
-          }
-        }
-      }
-    },
-    "Touchez « Terminer ». Le crayon de la fiche permet de reprendre la trace plus tard." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap “Done”. The pencil on the sheet lets you go back to the track later."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez « Terminer ». Le crayon de la fiche permet de reprendre la trace plus tard."
           }
         }
       }
@@ -9273,38 +10023,6 @@
         }
       }
     },
-    "Téléchargement de « %@ »" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloading “%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargement de « %@ »"
-          }
-        }
-      }
-    },
-    "Un POI est un point utile en randonnée : eau, point de vue ou danger. Vos points aident ensuite toute la communauté." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A POI is a point that is useful on a hike: water, viewpoint or danger. Your points then help the whole community."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un POI est un point utile en randonnée : eau, point de vue ou danger. Vos points aident ensuite toute la communauté."
-          }
-        }
-      }
-    },
     "Un avis se donne sur la randonnée publique d'un autre ou sur un bivouac communautaire." : {
       "localizations" : {
         "en" : {
@@ -9491,6 +10209,22 @@
         }
       }
     },
+    "Un POI est un point utile en randonnée : eau, point de vue ou danger. Vos points aident ensuite toute la communauté." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A POI is a point that is useful on a hike: water, viewpoint or danger. Your points then help the whole community."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un POI est un point utile en randonnée : eau, point de vue ou danger. Vos points aident ensuite toute la communauté."
+          }
+        }
+      }
+    },
     "Un point du même type est en cours de création à moins de 50 m." : {
       "localizations" : {
         "en" : {
@@ -9555,22 +10289,6 @@
         }
       }
     },
-    "Un trajet en transport : il ne compte ni dans la distance ni dans le dénivelé." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A trip by transport: it counts neither in the distance nor in the ascent."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un trajet en transport : il ne compte ni dans la distance ni dans le dénivelé."
-          }
-        }
-      }
-    },
     "Un téléchargement a déjà commencé : seul ce qui manque sera demandé." : {
       "localizations" : {
         "en" : {
@@ -9583,6 +10301,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un téléchargement a déjà commencé : seul ce qui manque sera demandé."
+          }
+        }
+      }
+    },
+    "Un trajet en transport : il ne compte ni dans la distance ni dans le dénivelé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A trip by transport: it counts neither in the distance nor in the ascent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un trajet en transport : il ne compte ni dans la distance ni dans le dénivelé."
           }
         }
       }
@@ -10271,578 +11005,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous venez de demander un export. Réessayez dans une minute."
-          }
-        }
-      }
-    },
-    "actif" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "on"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "actif"
-          }
-        }
-      }
-    },
-    "caché (randonnée privée)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hidden (private hike)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "caché (randonnée privée)"
-          }
-        }
-      }
-    },
-    "dans %lld de mes randonnées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in %lld of my hikes"
-          }
-        }
-      }
-    },
-    "dans aucune de mes randonnées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in none of my hikes"
-          }
-        }
-      }
-    },
-    "défaut : %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "default: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "défaut : %@"
-          }
-        }
-      }
-    },
-    "jamais" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "never"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "jamais"
-          }
-        }
-      }
-    },
-    "max" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "max"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "max"
-          }
-        }
-      }
-    },
-    "min" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "min"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "min"
-          }
-        }
-      }
-    },
-    "modifié le %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "edited on %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "modifié le %@"
-          }
-        }
-      }
-    },
-    "modifiée le %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "updated %@"
-          }
-        }
-      }
-    },
-    "par %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par %@"
-          }
-        }
-      }
-    },
-    "par moi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by me"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par moi"
-          }
-        }
-      }
-    },
-    "par un utilisateur supprimé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by a deleted user"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par un utilisateur supprimé"
-          }
-        }
-      }
-    },
-    "passage le %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "visited on %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "passage le %@"
-          }
-        }
-      }
-    },
-    "privée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "private"
-          }
-        }
-      }
-    },
-    "publique" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "public"
-          }
-        }
-      }
-    },
-    "randonnées : %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hikes: %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "randonnées : %lld"
-          }
-        }
-      }
-    },
-    "« %@ »" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ »"
-          }
-        }
-      }
-    },
-    "« %@ » : encore un téléchargement" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”: one more download"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » : encore un téléchargement"
-          }
-        }
-      }
-    },
-    "« %@ » a été effacée de l'appareil." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” has been erased from the device."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » a été effacée de l'appareil."
-          }
-        }
-      }
-    },
-    "« %@ » est enregistré." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is saved."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » est enregistré."
-          }
-        }
-      }
-    },
-    "« %@ » est enregistrée." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is saved."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » est enregistrée."
-          }
-        }
-      }
-    },
-    "« %@ » est envoyé." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” has been sent."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » est envoyé."
-          }
-        }
-      }
-    },
-    "« %@ » est prête hors ligne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is ready offline"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » est prête hors ligne"
-          }
-        }
-      }
-    },
-    "« %@ » hors ligne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” offline"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » hors ligne"
-          }
-        }
-      }
-    },
-    "« %@ » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” could not be sent. It stays on the device: open its sheet to correct it."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger."
-          }
-        }
-      }
-    },
-    "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is not saved yet: it will be sent as soon as the server responds. Keep the app open."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » n'est pas encore enregistrée : l'envoi reprendra dès que le serveur répondra. Gardez l'app ouverte."
-          }
-        }
-      }
-    },
-    "« %@ » n'est pas prête" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is not ready"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » n'est pas prête"
-          }
-        }
-      }
-    },
-    "« %@ » n'est plus publique ou a été supprimée : elle a été effacée de l'appareil." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is no longer public or has been deleted: it has been erased from the device."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » n'est plus publique ou a été supprimée : elle a été effacée de l'appareil."
-          }
-        }
-      }
-    },
-    "« %@ » n'est plus publique ou a été supprimée. Elle sera effacée de l'appareil quand vous la fermerez." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is no longer public or has been deleted. It will be erased from the device when you close it."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » n'est plus publique ou a été supprimée. Elle sera effacée de l'appareil quand vous la fermerez."
-          }
-        }
-      }
-    },
-    "À %@ de la position actuelle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ from the current position"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À %@ de la position actuelle"
-          }
-        }
-      }
-    },
-    "À faire la veille du départ, en Wi-Fi de préférence." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Best done the day before you leave, preferably on Wi-Fi."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À faire la veille du départ, en Wi-Fi de préférence."
-          }
-        }
-      }
-    },
-    "Étape %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stage %lld"
-          }
-        }
-      }
-    },
-    "Étape ajoutée depuis le GPX." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stage added from the GPX file."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Étape ajoutée depuis le GPX."
-          }
-        }
-      }
-    },
-    "Étapes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stages"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Étapes"
-          }
-        }
-      }
-    },
-    "Éviter les chemins boueux (temps humide)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avoid muddy paths (wet weather)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éviter les chemins boueux (temps humide)"
-          }
-        }
-      }
-    },
-    "Éviter les villes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avoid towns"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éviter les villes"
-          }
-        }
-      }
-    },
-    "–" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "–"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "–"
           }
         }
       }

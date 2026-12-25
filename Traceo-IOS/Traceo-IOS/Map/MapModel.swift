@@ -214,6 +214,12 @@ enum CameraMove {
             notice = String(localized: "« \(entry.place.fields.name) » n'a pas pu être envoyé. Il reste sur l'appareil : ouvrez sa fiche pour le corriger.")
             if placeFocus?.place.id == entry.id { select(PlaceSheet(entry).place, framed: false) }
         }
+        offline.edits.onSent = { [weak self] in self?.sent($0, $1) }
+        offline.edits.onRefused = { [weak self] edit in
+            guard let self else { return }
+            notice = String(localized: "La modification de « \(edit.fields.name) » n'a pas pu être envoyée. Elle reste sur l'appareil : ouvrez sa fiche.")
+            if let placeFocus, placeFocus.place.id == edit.id { changed(placeFocus, .updated) }
+        }
     }
 
     func backgroundLoaded(_ succeeded: Bool) {
@@ -232,11 +238,22 @@ enum CameraMove {
     var shownHikes: [MapHike] { following != nil ? [] : filter.showsHikes ? hikes.filter { !mineOnly || $0.isMine } : [] }
     /// En suivi, les filtres ne cachent rien.
     var shownPlaces: [Place] {
-        let all = offline.pending.list.map { PlaceSheet($0).place } + places
+        let all = offline.pending.list.map { PlaceSheet($0).place } + places.map(offline.edits.apply)
         return following != nil ? all : all.filter { filter.accepts($0.kind) && (!mineOnly || isMine($0)) }
     }
     var isFiltered: Bool { filter != .all || mineOnly || !rangeParameters.isEmpty }
     func isMine(_ place: Place) -> Bool { place.creatorID == userID }
+
+    /// Le crayon de la fiche, pour tout point que le serveur me laisserait modifier ou dont il accepterait une demande.
+    func canChange(_ focus: PlaceFocus) -> Bool {
+        guard let sheet = focus.sheet else { return false }
+        if focus.place.queue != nil { return true }
+        guard focus.isCopy else { return !sheet.isReadOnly }
+        // Une copie est toujours en lecture seule. Le point récent d'un autre n'accepte rien, sauf un bivouac repris dans ma randonnée.
+        return isMine(focus.place) || sheet.isShared() || session.user?.isAdmin == true
+            || following?.hike.focus?.opened.hike.isMine == true && isOnFollowedTrack(focus.place)
+    }
+    func isOnFollowedTrack(_ place: Place) -> Bool { following?.hike.focus?.opened.hike.bivouacs.contains { $0.id == place.id } ?? false }
 
     /// Pour la recherche limitée à la carte ; `nil` tant qu'elle n'a pas été montrée.
     var visibleArea: BoundingBox? { area?.box }
@@ -585,7 +602,7 @@ enum CameraMove {
     // MARK: Bivouacs et POI
 
     func select(_ place: Place, framed: Bool) {
-        let focus = PlaceFocus(place, session: session, saved: following?.savedPlaces.first { $0.place.id == place.id }, offline: offline)
+        let focus = PlaceFocus(place, session: session, saved: following?.savedPlaces.first { $0.place.id == place.id }, offline: offline, followedID: following?.hike.id)
         notice = nil
         show(focus)
         if framed { move(.point(place.coordinate)) }
@@ -608,14 +625,31 @@ enum CameraMove {
         if change != .updated {
             if change == .gone { notice = String(localized: "Ce point n'est plus disponible.") }
             places.removeAll { $0.id == place.id }
+            try? offline.edits.remove(place.id)
+            if let following, place.queue == nil {
+                following.forget(place.id)
+                Task { await offline.forget(place: place.id, forHike: following.hike.id) }
+            }
             if placeFocus === focus { closePlace() }
             return reload(after: .zero)
         }
+        if let sheet = focus.sheet { refreshCopy(sheet) }
         if place.queue != nil, placeFocus === focus { selection = .place(place) } // il n'est que sur l'appareil
         guard case .place(let shown) = selection, placeFocus === focus,
-              shown.coordinate != place.coordinate || shown.name != place.name || shown.kind != place.kind || shown.isPending != place.isPending else { return }
+              shown.coordinate != place.coordinate || shown.name != place.name || shown.kind != place.kind || shown.isPending != place.isPending || shown.editQueue != place.editQueue else { return }
         selection = .place(place)
         reload(after: .zero)
+    }
+
+    /// En suivi, la copie de l'appareil suit ce que je change ou relis : elle le montrera si le réseau se perd.
+    private func refreshCopy(_ sheet: PlaceSheet) {
+        guard let following, sheet.place.queue == nil else { return }
+        following.hike.focus?.update(sheet.place)
+        // Ce qui n'est pas envoyé s'ajoute à la copie, sans la changer.
+        guard sheet.place.editQueue == nil, let former = following.savedPlaces.first(where: { $0.place.id == sheet.place.id }),
+              former.fields != sheet.fields || former.place.coordinate != sheet.place.coordinate else { return }
+        following.keep(sheet)
+        Task { await offline.keep(sheet, forHike: following.hike.id) }
     }
 
     /// Revient à la randonnée d'où l'on venait, relue : ses bivouacs ont pu changer.
@@ -657,6 +691,7 @@ enum CameraMove {
                 let sheet = try await session.guarded { try await $0.createPlace(draft.fields, at: point, key: draft.key) }.sheet
                 placing = nil
                 notice = String(localized: "« \(sheet.place.name) » est enregistré.")
+                following?.keep(sheet)
                 await offline.keep(sheet, forHike: following?.hike.id)
                 return reload(after: .zero)
             } catch where PendingPlaces.isTemporary(error) && !(error is CancellationError) {}
@@ -671,8 +706,31 @@ enum CameraMove {
     private func sent(_ entry: PendingPlace, _ sheet: PlaceSheet) {
         notice = String(localized: "« \(sheet.place.name) » est envoyé.")
         places.append(sheet.place)
+        if following?.hike.id == entry.hikeID { following?.keep(sheet) }
         if placeFocus?.place.id == entry.id { select(sheet.place, framed: false) }
         Task { await offline.keep(sheet, forHike: entry.hikeID) }
+        reload()
+    }
+
+    /// Modification faite sans réseau, reçue par le serveur.
+    private func sent(_ edit: PendingEdit, _ outcome: PendingEdits.Outcome) {
+        switch outcome {
+        case .saved(let sheet):
+            notice = String(localized: "La modification de « \(sheet.place.name) » est envoyée.")
+            if let index = places.firstIndex(where: { $0.id == edit.id }) { places[index] = sheet.place }
+            if following?.hike.id == edit.hikeID {
+                following?.keep(sheet)
+                following?.hike.focus?.update(sheet.place)
+            }
+            Task { await offline.keep(sheet, forHike: edit.hikeID) }
+        case .proposed:
+            notice = String(localized: "La modification de « \(edit.fields.name) » est envoyée à l'administrateur, qui décidera.")
+            // Rien n'est changé avant sa décision : la trace reprend le nom d'avant.
+            if following?.hike.id == edit.hikeID, let former = following?.savedPlaces.first(where: { $0.place.id == edit.id }) { following?.hike.focus?.update(former.place) }
+        case .gone:
+            notice = String(localized: "« \(edit.fields.name) » n'existe plus : sa modification est abandonnée.")
+        }
+        if let placeFocus, placeFocus.place.id == edit.id { Task { await placeFocus.load() } }
         reload()
     }
 
@@ -702,7 +760,8 @@ enum CameraMove {
         await session.verify()
         reload()
         reloadBackground()
-        await offline.pending.sync()
+        if let placeFocus, placeFocus.isCopy { await placeFocus.load() }
+        await offline.sync()
         await offline.check()
     }
 
@@ -747,6 +806,7 @@ enum CameraMove {
         (placing, hikeBehind, foundPlace, notice) = (nil, nil, nil, nil)
         let hike = SelectedHike(id: opened.hike.id, title: opened.hike.title, isMine: opened.hike.isMine, line: [], focus: HikeFocus(opened))
         following = Following(hike, pack: pack, savedPlaces: savedPlaces, userID: userID, distance: distance)
+        for bivouac in opened.hike.bivouacs where offline.edits.find(bivouac.id) != nil { hike.focus?.update(offline.edits.apply(to: bivouac)) }
         session.holdsExpiry = true
         if pack != nil {
             followBackground = .vector

@@ -307,7 +307,7 @@ private struct RecordsList: View {
 
     @ViewBuilder private var emptiness: some View {
         if model.section == .offline {
-            if offline.entries.isEmpty, offline.pending.list.isEmpty {
+            if offline.entries.isEmpty, offline.pending.list.isEmpty, offline.edits.list.isEmpty {
                 ContentUnavailableView("Rien hors ligne", systemImage: "arrow.down.circle", description: Text("Ouvrez une randonnée sur la carte, puis son menu ⋯ : « Rendre disponible hors ligne »."))
             }
         } else if !model.isLoaded {

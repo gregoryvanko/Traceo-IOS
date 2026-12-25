@@ -7,7 +7,6 @@ struct PlaceCard: View {
     let model: MapModel
     /// Hauteur au plus, en bas de l'iPhone ; `nil` : panneau latéral, qui prend toute la hauteur.
     var maxHeight: Double?
-    @Environment(\.isFollowing) private var isFollowing
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,7 +45,7 @@ struct PlaceCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let sheet = focus.sheet, !sheet.isReadOnly, !isFollowing || focus.place.queue != nil { menu(sheet) }
+            if let sheet = focus.sheet, model.canChange(focus) { menu(sheet) }
             Button("Fermer", systemImage: "xmark") { model.closePlace() }
                 .keyboardShortcut(.cancelAction)
                 .labelStyle(.iconOnly)
@@ -59,17 +58,24 @@ struct PlaceCard: View {
     }
 
     private func menu(_ sheet: PlaceSheet) -> some View {
-        Menu {
-            Button(sheet.canEdit ? "Modifier la fiche" : "Proposer une modification", systemImage: "pencil") { focus.action = .edit(PlaceDraft(sheet.fields)) }
-            Button(sheet.canEdit ? "Déplacer sur la carte" : "Demander un déplacement", systemImage: "arrow.up.and.down.and.arrow.left.and.right") { model.startMoving(focus) }
-            if !sheet.photos.isFull, !focus.isUploading {
+        // Déplacé ou supprimé aussitôt, un bivouac de la trace suivie la changerait sous les pieds du marcheur.
+        // Sans réseau, seule la fiche d'un point du serveur se modifie.
+        let isKept = focus.keepsEdits, isLocked = isKept || sheet.canEdit && model.isOnFollowedTrack(focus.place)
+        return Menu {
+            Button(sheet.canEdit || isKept ? "Modifier la fiche" : "Proposer une modification", systemImage: "pencil") { focus.action = .edit(PlaceDraft(sheet.fields)) }
+            if !isLocked {
+                Button(sheet.canEdit ? "Déplacer sur la carte" : "Demander un déplacement", systemImage: "arrow.up.and.down.and.arrow.left.and.right") { model.startMoving(focus) }
+            }
+            if !isKept, !sheet.photos.isFull, !focus.isUploading {
                 Divider()
                 Button("Ajouter une photo", systemImage: "photo") { focus.action = .library }
                 if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("Prendre une photo", systemImage: "camera") { focus.action = .camera } }
             }
-            Divider()
-            Button(sheet.canEdit ? "Supprimer" : "Demander la suppression", systemImage: "trash", role: .destructive) {
-                focus.action = sheet.canEdit ? .deletion : .propose(.init(.delete))
+            if !isLocked {
+                Divider()
+                Button(sheet.canEdit ? "Supprimer" : "Demander la suppression", systemImage: "trash", role: .destructive) {
+                    focus.action = sheet.canEdit ? .deletion : .propose(.init(.delete))
+                }
             }
         } label: {
             Image(systemName: "pencil").frame(width: 44, height: 44).contentShape(.rect)
@@ -109,6 +115,7 @@ struct PlaceDetails: View {
 
     @ViewBuilder private func content(_ sheet: PlaceSheet) -> some View {
         if let entry = focus.entry { waiting(entry) }
+        if let edit = focus.edit { waiting(edit) }
         if !sheet.photos.photos.isEmpty || focus.isUploading { PhotoStrip(focus: focus, photos: sheet.photos.photos) }
         let facts = facts(sheet.fields)
         if !facts.isEmpty {
@@ -127,7 +134,7 @@ struct PlaceDetails: View {
         if !sheet.fields.remarks.isEmpty { Text(sheet.fields.remarks).textSelection(.enabled) }
         if sheet.place.queue == nil { origin(sheet) }
         if let usage = usage(sheet) { Text(usage).foregroundStyle(.secondary) }
-        if !isFollowing { ForEach(sheet.requests) { request in row(request) } }
+        ForEach(sheet.requests.filter { !isFollowing || $0.isMine }) { request in row(request) }
         // Pas d'avis sur un POI, ni sur un bivouac pas encore partagé.
         if sheet.place.kind == .bivouac, !sheet.place.isPending, !isFollowing, !sheet.isReadOnly { ReviewSection(model: focus.reviews) }
     }
@@ -143,6 +150,22 @@ struct PlaceDetails: View {
         } else {
             Label("Gardé sur cet appareil seulement. Il sera envoyé dès que Traceo répondra ; vous pourrez alors ajouter des photos.", systemImage: "arrow.up.circle.fill")
                 .foregroundStyle(Color.accentColor)
+        }
+    }
+
+    private func waiting(_ edit: PendingEdit) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let refusal = edit.refusal {
+                Label("Modification pas envoyée : \(message(for: refusal.error))", systemImage: "exclamationmark.circle.fill").foregroundStyle(.red)
+            } else {
+                Label("Modification gardée sur cet appareil. Elle sera envoyée dès que Traceo répondra.", systemImage: "arrow.up.circle.fill").foregroundStyle(Color.accentColor)
+            }
+            HStack(spacing: 24) {
+                if edit.refusal != nil { Button("Réessayer") { focus.retryEdit() } }
+                Button("Annuler la modification") { focus.abandonEdit() }
+            }
+            .bold()
+            .buttonStyle(.borderless)
         }
     }
 

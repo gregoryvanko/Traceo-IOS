@@ -83,6 +83,27 @@ struct OfflineTests {
         #expect(source.calls.withLock(\.count) == 10 - kept && store.packs().count == 1)
     }
 
+    @Test func `point modifié puis supprimé pendant le suivi : la copie suit`() async throws {
+        let store = store()
+        defer { store.deleteAll() }
+        _ = try await download(store, Source()).run(plan: Self.plan()) { _, _ in }
+        func places() throws -> [PlaceSheet] {
+            let pack = try #require(store.packs().first)
+            return store.places(pack, try #require(store.plan(pack)))
+        }
+        let former = try places(), sheet = try #require(former.first { !$0.photos.photos.isEmpty })
+        var fields = sheet.fields
+        fields.name = "Renommé"
+        let point = Coordinate(latitude: 45, longitude: 6)
+        let changed = PlaceSheet(LocalPlace(id: sheet.place.id, fields: fields, at: point, creatorID: "u1", creator: "alice"))
+        store.add(changed, to: try #require(store.packs().first))
+        let kept = try #require(try places().first { $0.place.id == sheet.place.id })
+        #expect(kept.place.name == "Renommé" && kept.fields == fields && kept.place.coordinate == point && kept.photos == sheet.photos && kept.place.isPending == sheet.place.isPending)
+        #expect(try places().count == former.count)
+        store.remove(place: sheet.place.id, from: try #require(store.packs().first))
+        #expect(try places().map(\.place.id) == former.map(\.place.id).filter { $0 != sheet.place.id })
+    }
+
     @Test func `limite atteinte, puis suite ; mise à jour sans tout reprendre`() async throws {
         let store = store(), source = Source()
         defer { store.deleteAll() }

@@ -53,7 +53,7 @@ struct AccountScreen: View {
                         // Les points en attente partent d'abord, s'ils le peuvent (C-24).
                         isSending = true
                         Task {
-                            await offline.pending.sync()
+                            await offline.sync()
                             unsaved = await offline.drafts.all().count
                             isSending = false
                             isConfirmingLogOut = true
@@ -84,6 +84,7 @@ struct AccountScreen: View {
     private var losses: String {
         var parts: [String] = []
         if !offline.pending.list.isEmpty { parts.append(String(localized: "Bivouacs et POI pas encore envoyés, qui seront perdus : \(offline.pending.list.count).")) }
+        if !offline.edits.list.isEmpty { parts.append(String(localized: "Modifications de bivouacs et POI pas encore envoyées, qui seront perdues : \(offline.edits.list.count).")) }
         if unsaved > 0 { parts.append(String(localized: "Randonnées dont les dernières modifications ne sont pas enregistrées, qui seront perdues : \(unsaved).")) }
         if !offline.entries.isEmpty { parts.append(String(localized: "Randonnées enregistrées qui seront effacées de l'appareil : \(offline.entries.count).")) }
         return parts.joined(separator: " ")

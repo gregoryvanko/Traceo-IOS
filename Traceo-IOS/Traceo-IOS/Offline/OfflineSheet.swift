@@ -196,6 +196,9 @@ struct OfflineSections: View {
         if !library.pending.list.isEmpty {
             Section { Label("Bivouacs et POI en attente d'envoi : \(library.pending.list.count). Ils partiront dès que Traceo répondra.", systemImage: "arrow.up.circle").font(.subheadline) }
         }
+        if !library.edits.list.isEmpty {
+            Section { Label("Modifications de bivouacs et POI en attente d'envoi : \(library.edits.list.count). Elles partiront dès que Traceo répondra.", systemImage: "arrow.up.circle").font(.subheadline) }
+        }
         Section {
             ForEach(shown) { row($0) }
         } footer: {

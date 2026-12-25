@@ -11,7 +11,7 @@ import TraceoKit
         case segment(Int, at: Coordinate)
     }
 
-    private let original: OpenedHike
+    private var original: OpenedHike
     /// `nil` : randonnée d'un autre, en lecture.
     let editor: TrackEditor?
     private var stageIndex: Int?
@@ -40,6 +40,12 @@ import TraceoKit
     }
 
     var opened: OpenedHike { editor?.opened ?? original }
+
+    /// Bivouac renommé pendant le suivi, où la trace n'a pas d'éditeur.
+    func update(_ bivouac: Place) {
+        guard editor == nil, original.hike.bivouacs.contains(where: { $0.id == bivouac.id && $0 != bivouac }) else { return }
+        original = OpenedHike(original.hike.with(bivouac: bivouac))
+    }
 
     /// Étape mise en évidence (A-44).
     var stage: Stage? {

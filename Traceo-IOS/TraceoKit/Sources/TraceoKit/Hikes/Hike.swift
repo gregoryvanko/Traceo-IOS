@@ -117,6 +117,12 @@ public struct Hike: Decodable, Identifiable, Equatable, Sendable {
         return hike
     }
 
+    public func with(bivouac: Place) -> Hike {
+        var hike = self
+        hike.bivouacs = bivouacs.map { $0.id == bivouac.id ? bivouac : $0 }
+        return hike
+    }
+
     func with(details other: Hike) -> Hike {
         var hike = self
         (hike.title, hike.description, hike.isPublic, hike.publishedAt) = (other.title, other.description, other.isPublic, other.publishedAt)
