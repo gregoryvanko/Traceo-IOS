@@ -23,6 +23,10 @@ struct MapScreen: View {
     private static let panelWidth = 340.0
     /// Laisse visible le lien « Mentions légales » de MapKit, en bas à gauche.
     private static let legalLinkHeight = 26.0
+    /// iPhone en portrait : place de ce lien en bas de l'écran, à côté de la mention des cartes.
+    private static let legalLinkWidth = 116.0
+    @State private var creditsHeight = 14.0
+    @State private var safeBottom = 0.0
     /// iPad, et iPhone en paysage : la carte garde toute la hauteur, à côté d'un panneau.
     private var isWide: Bool { width == .regular || height == .compact }
     /// Une randonnée ouverte prend la place de la liste, qui revient quand on la ferme.
@@ -44,7 +48,7 @@ struct MapScreen: View {
         MapView(model: model)
             .ignoresSafeArea()
             .overlay {
-                if !isAttributionLong { attribution.padding(.bottom, 5).frame(maxHeight: .infinity, alignment: .bottom).ignoresSafeArea(edges: .bottom) }
+                if !isAttributionAboveBar { attribution.padding(.bottom, 5).frame(maxHeight: .infinity, alignment: .bottom).ignoresSafeArea(edges: .bottom) }
             }
             // La mention occupe la bande de l'indicateur d'accueil : iOS l'efface tant que l'écran n'est pas touché.
             .persistentSystemOverlays(.hidden)
@@ -65,9 +69,10 @@ struct MapScreen: View {
             .sheet(item: Bindable(model).help) { HelpSheet(topic: $0) }
             .sheet(item: Bindable(model).offlineRequest) { OfflineSheet(request: $0, library: model.offline) }
             .environment(\.isFollowing, isFollowing)
-            .toolbarVisibility(isToolShown || isFollowing || isMenuHidden ? .hidden : .automatic, for: .tabBar)
+            .toolbarVisibility(isBarShown ? .automatic : .hidden, for: .tabBar)
             .background { SidebarHider(isHidden: isToolShown || isFollowing).accessibilityHidden(true) }
             .onChange(of: phase) { if phase != .active { saveNow() } }
+            .onChange(of: isWide, initial: true) { model.hasLowLegalLink = !isWide }
             .onChange(of: covered, initial: true) { model.covered = covered }
             // Rotation : la randonnée ouverte ne doit pas se retrouver sous sa fiche. La carte n'a sa taille
             // définitive qu'à la fin du mouvement.
@@ -127,9 +132,9 @@ struct MapScreen: View {
                 Spacer(minLength: 0)
                 mapButtons
                 bottomCard
-                if isAttributionLong { attribution }
-                Color.clear.frame(height: Self.legalLinkHeight - 8)
+                if isAttributionAboveBar { attribution }
             }
+            .padding(.bottom, bottomGap)
             .padding(.horizontal, 12)
             .padding(.top, 8)
         }
@@ -139,25 +144,50 @@ struct MapScreen: View {
         .animation(.snappy, value: isToolShown)
         .animation(.snappy, value: isMenuHidden)
         .onGeometryChange(for: Double.self) { $0.size.height } action: { screenHeight = $0 }
+        .onGeometryChange(for: Double.self) { $0.safeAreaInsets.bottom } action: { safeBottom = $0 }
     }
 
-    /// Sous la barre d'onglets, au centre. La place y est comptée : la taille du texte ne grandit pas.
-    private var attribution: some View {
+    /// Une fiche descend jusqu'à la mention des cartes, dans la bande de l'indicateur d'accueil. Les boutons et les
+    /// outils restent au-dessus : le geste d'accueil y gênerait.
+    private var bottomGap: Double {
+        if isWide { return Self.legalLinkHeight }
+        if isBarShown { return 8 }
+        let gap = creditsHeight + 10 - safeBottom
+        return model.selection != nil && !isToolShown ? gap : max(8, gap)
+    }
+
+    /// Tout en bas, sous la barre d'onglets. La place y est comptée : la taille du texte ne grandit pas.
+    @ViewBuilder private var attribution: some View {
+        if isWide {
+            // « Mentions légales » est à la même hauteur.
+            credits(lines: 1).padding(.horizontal, 96)
+        } else if isAttributionAboveBar {
+            credits(lines: nil).padding(.horizontal, 24)
+        } else {
+            // Au centre s'il y a la place, sinon à droite de « Mentions légales ».
+            ViewThatFits(in: .horizontal) {
+                credits(lines: 1).fixedSize().padding(.horizontal, Self.legalLinkWidth - 4)
+                credits(lines: isAttributionLong ? nil : 1).padding(.leading, Self.legalLinkWidth).padding(.trailing, 22)
+            }
+            .onGeometryChange(for: Double.self) { $0.size.height } action: { creditsHeight = $0 }
+        }
+    }
+    private func credits(lines: Int?) -> some View {
         Text(model.background.attribution)
             .font(.caption2)
             .dynamicTypeSize(.large)
-            .lineLimit(isAttributionLong ? nil : 1)
-            .minimumScaleFactor(0.7)
+            .lineLimit(lines)
+            .minimumScaleFactor(lines == nil ? 1 : 0.7)
             .multilineTextAlignment(.center)
             .foregroundStyle(.black)
             .tint(Color(uiColor: .traceoBlue))
             .padding(.horizontal, 6)
             .background(.white.opacity(0.8), in: .rect(cornerRadius: 4))
-            // Sur un écran large, « Mentions légales » est à la même hauteur.
-            .padding(.horizontal, isWide ? 96 : 24)
     }
-    /// Celle du satellite prend plusieurs lignes sur iPhone : elle reste au-dessus de la barre.
-    private var isAttributionLong: Bool { model.background == .satellite && !isWide }
+    /// Plusieurs lignes sur iPhone : la place manque sous la barre d'onglets.
+    private var isAttributionLong: Bool { [.topo, .satellite].contains(model.background) && !isWide }
+    private var isAttributionAboveBar: Bool { isAttributionLong && isBarShown }
+    private var isBarShown: Bool { !isToolShown && !isFollowing && !isMenuHidden }
 
     /// Randonnée ouverte (iPhone), bivouac ou POI choisi.
     private var bottomCard: some View {

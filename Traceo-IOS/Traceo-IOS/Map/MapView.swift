@@ -130,6 +130,7 @@ struct MapView: UIViewRepresentable {
             showHike(model.openHike.map { DrawnHike(hike: $0, opened: focus?.opened, isEditing: isEditing) })
             showHighlight(highlighted(focus))
             clearFrameChanged()
+            (map as? ViewpointMapView)?.hasLowLegalLink = model.hasLowLegalLink
             showCursor(model.focus?.cursorPoint?.coordinate)
             showWayBack(model.following)
             showFoundPlace(model.foundPlace)
@@ -678,6 +679,15 @@ private final class ViewpointMapView: MKMapView {
     /// La vue de départ est en place : les mouvements comptent à partir de là.
     private(set) var isPlaced = false
     var onInsetsChange: () -> Void = {}
+    /// MapKit place son lien d'après les marges de la vue : sans celles de l'écran, il descend tout en bas,
+    /// assez loin du bord pour éviter l'arrondi de l'écran.
+    var hasLowLegalLink = false {
+        didSet {
+            guard hasLowLegalLink != oldValue else { return }
+            insetsLayoutMarginsFromSafeArea = !hasLowLegalLink
+            layoutMargins = hasLowLegalLink ? UIEdgeInsets(top: 8, left: 18, bottom: -3, right: 8) : .zero
+        }
+    }
 
     override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()

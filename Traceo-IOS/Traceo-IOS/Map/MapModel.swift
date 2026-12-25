@@ -154,6 +154,8 @@ enum CameraMove {
     private(set) var camera: (id: Int, move: CameraMove)?
     /// Part de la carte recouverte, en plus des marges de l'écran.
     var covered = EdgeInsets()
+    /// « Mentions légales » de MapKit sur la dernière ligne de l'écran, à côté de la mention des cartes.
+    var hasLowLegalLink = false
     /// Hauteur de la carte de l'élément choisi, en bas de l'écran.
     var cardHeight = 0.0
     private(set) var showsUser = false
