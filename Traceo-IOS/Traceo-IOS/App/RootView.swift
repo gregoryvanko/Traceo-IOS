@@ -72,8 +72,12 @@ struct MainTabs: View {
 
     var body: some View {
         @Bindable var session = session
-        TabView(selection: $section) {
-            Tab("Carte", systemImage: "map", value: .map) { MapScreen(model: map, importer: importer, showSaved: showSaved) }
+        TabView(selection: Binding { section } set: {
+            // « Carte » touché depuis la carte : la barre a fini de servir.
+            if $0 == section { map.isMenuShown = false }
+            section = $0
+        }) {
+            Tab("Carte", systemImage: "map", value: .map) { MapScreen(model: map, importer: importer, isCurrent: section == .map, badge: badge, showSaved: showSaved) }
             Tab("Enregistrements", systemImage: "bookmark", value: .records) {
                 RecordsScreen(model: records, map: map, importer: importer) { section = .map }
             }
@@ -84,6 +88,8 @@ struct MainTabs: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        // iOS ne sait réduire la barre que pendant un défilement ; sur la carte de l'iPhone, MapScreen la cache.
+        .tabBarMinimizeBehavior(.onScrollDown)
         .environment(profiles)
         .environment(map.offline)
         .sheet(item: Bindable(profiles).shown) { profile in
@@ -112,6 +118,8 @@ struct MainTabs: View {
             section = .map
             map.locate()
         })
+        // Seulement à l'arrivée sur la carte : cachée en la quittant, la barre manquerait aussi à l'onglet suivant.
+        .onChange(of: section) { if section == .map { map.isMenuShown = false } }
         .onChange(of: session.connection.isOnline) { if session.connection.isOnline { Task { await map.connected() } } }
         .onChange(of: phase) { if phase == .active, !session.connection.isOnline { session.connection.check() } }
         // Un fichier reçu pendant un suivi attend sa fin.

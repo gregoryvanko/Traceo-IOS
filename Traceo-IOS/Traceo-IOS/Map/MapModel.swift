@@ -160,6 +160,8 @@ enum CameraMove {
     private(set) var center = Coordinate(latitude: 50.5, longitude: 4.6)
     /// Augmente à chaque déplacement fait au doigt.
     private(set) var moves = 0
+    /// Barre d'onglets rappelée sur la carte de l'iPhone, jusqu'au prochain toucher de la carte.
+    var isMenuShown = false
 
     @ObservationIgnored let userID: String
     @ObservationIgnored private let session: Session

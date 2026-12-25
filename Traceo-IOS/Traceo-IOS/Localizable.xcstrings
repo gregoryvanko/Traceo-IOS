@@ -455,6 +455,22 @@
         }
       }
     },
+    "Afficher le menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the menu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le menu"
+          }
+        }
+      }
+    },
     "Annuler la modification" : {
       "localizations" : {
         "en" : {
@@ -535,6 +551,22 @@
         }
       }
     },
+    "Le menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The menu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le menu"
+          }
+        }
+      }
+    },
     "Modification gardée sur cet appareil. Elle sera envoyée dès que Traceo répondra." : {
       "localizations" : {
         "en" : {
@@ -595,6 +627,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifications de bivouacs et POI pas encore envoyées, qui seront perdues : %lld."
+          }
+        }
+      }
+    },
+    "Sur iPhone, il est caché sur la carte : touchez le bouton en bas au centre pour l'afficher. Il se cache dès que vous touchez la carte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone, it is hidden on the map: tap the button at the bottom centre to show it. It hides as soon as you touch the map."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPhone, il est caché sur la carte : touchez le bouton en bas au centre pour l'afficher. Il se cache dès que vous touchez la carte."
           }
         }
       }
@@ -3881,34 +3929,34 @@
         }
       }
     },
-    "En bas à droite. Centre la carte sur l'endroit où vous êtes." : {
+    "En bas à gauche. Centre la carte sur l'endroit où vous êtes." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottom right. Centres the map on where you are."
+            "value" : "Bottom left. Centres the map on where you are."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En bas à droite. Centre la carte sur l'endroit où vous êtes."
+            "value" : "En bas à gauche. Centre la carte sur l'endroit où vous êtes."
           }
         }
       }
     },
-    "En bas à droite. Choisissez entre plan, carte topographique, vue satellite ou carte de randonnée." : {
+    "En bas à gauche. Choisissez entre plan, carte topographique, vue satellite ou carte de randonnée." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottom right. Choose between street map, topographic map, satellite view or hiking map."
+            "value" : "Bottom left. Choose between street map, topographic map, satellite view or hiking map."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En bas à droite. Choisissez entre plan, carte topographique, vue satellite ou carte de randonnée."
+            "value" : "En bas à gauche. Choisissez entre plan, carte topographique, vue satellite ou carte de randonnée."
           }
         }
       }

@@ -5,6 +5,10 @@ import TraceoKit
 struct MapScreen: View {
     let model: MapModel
     let importer: GPXImporter
+    /// Onglet affiché : la carte ne cache la barre que pour elle-même.
+    let isCurrent: Bool
+    /// Celui de l'onglet Compte, à montrer aussi quand la barre est cachée.
+    let badge: Text?
     /// Montre les randonnées enregistrées.
     let showSaved: () -> Void
     @Environment(Session.self) private var session
@@ -32,11 +36,18 @@ struct MapScreen: View {
     /// Édition d'une trace ou choix d'un endroit : seuls restent la carte et l'outil.
     private var isToolShown: Bool { editing != nil || model.placing != nil }
     private var isFollowing: Bool { model.following != nil }
+    /// Barre en bas de l'écran : cachée tant qu'on ne la rappelle pas. Sur iPad, elle est en haut et ne gêne pas.
+    private var isMenuHidden: Bool { (UIDevice.current.userInterfaceIdiom == .phone || width == .compact) && isCurrent && !model.isMenuShown }
     private var hasPanel: Bool { isWide && model.placing == nil && (isListShown || panelHike != nil || panelPlace != nil) }
 
     var body: some View {
         MapView(model: model)
             .ignoresSafeArea()
+            .overlay {
+                if !isAttributionLong { attribution.padding(.bottom, 5).frame(maxHeight: .infinity, alignment: .bottom).ignoresSafeArea(edges: .bottom) }
+            }
+            // La mention occupe la bande de l'indicateur d'accueil : iOS l'efface tant que l'écran n'est pas touché.
+            .persistentSystemOverlays(.hidden)
             // Tout ce qui se tape est en haut. Sans cela, l'iPad tourné pendant qu'un autre onglet est
             // affiché garde ici la place d'un clavier déjà refermé.
             .overlay {
@@ -54,7 +65,7 @@ struct MapScreen: View {
             .sheet(item: Bindable(model).help) { HelpSheet(topic: $0) }
             .sheet(item: Bindable(model).offlineRequest) { OfflineSheet(request: $0, library: model.offline) }
             .environment(\.isFollowing, isFollowing)
-            .toolbarVisibility(isToolShown || isFollowing ? .hidden : .automatic, for: .tabBar)
+            .toolbarVisibility(isToolShown || isFollowing || isMenuHidden ? .hidden : .automatic, for: .tabBar)
             .background { SidebarHider(isHidden: isToolShown || isFollowing).accessibilityHidden(true) }
             .onChange(of: phase) { if phase != .active { saveNow() } }
             .onChange(of: covered, initial: true) { model.covered = covered }
@@ -66,7 +77,11 @@ struct MapScreen: View {
                     model.frameFocus()
                 }
             }
-            .onChange(of: model.selection?.hikeID) { cardLevel = .figures }
+            .onChange(of: model.selection?.hikeID) {
+                cardLevel = .figures
+                model.isMenuShown = false
+            }
+            .onChange(of: model.placeFocus?.place.id) { model.isMenuShown = false }
             .onChange(of: isFollowing) { isListShown = false }
     }
 
@@ -110,21 +125,10 @@ struct MapScreen: View {
                 }
                 Group { messages }.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Spacer(minLength: 0)
-                HStack {
-                    Spacer()
-                    mapButtons
-                }
+                mapButtons
                 bottomCard
-                Text(model.background.attribution)
-                    .font(.caption2)
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .foregroundStyle(.black)
-                    .tint(Color(uiColor: .traceoBlue))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.white.opacity(0.8), in: .rect(cornerRadius: 4))
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.bottom, Self.legalLinkHeight)
+                if isAttributionLong { attribution }
+                Color.clear.frame(height: Self.legalLinkHeight - 8)
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
@@ -133,8 +137,27 @@ struct MapScreen: View {
         .animation(.snappy, value: panelHike?.id)
         .animation(.snappy, value: panelPlace?.place.id)
         .animation(.snappy, value: isToolShown)
+        .animation(.snappy, value: isMenuHidden)
         .onGeometryChange(for: Double.self) { $0.size.height } action: { screenHeight = $0 }
     }
+
+    /// Sous la barre d'onglets, au centre. La place y est comptée : la taille du texte ne grandit pas.
+    private var attribution: some View {
+        Text(model.background.attribution)
+            .font(.caption2)
+            .dynamicTypeSize(.large)
+            .lineLimit(isAttributionLong ? nil : 1)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(.black)
+            .tint(Color(uiColor: .traceoBlue))
+            .padding(.horizontal, 6)
+            .background(.white.opacity(0.8), in: .rect(cornerRadius: 4))
+            // Sur un écran large, « Mentions légales » est à la même hauteur.
+            .padding(.horizontal, isWide ? 96 : 24)
+    }
+    /// Celle du satellite prend plusieurs lignes sur iPhone : elle reste au-dessus de la barre.
+    private var isAttributionLong: Bool { model.background == .satellite && !isWide }
 
     /// Randonnée ouverte (iPhone), bivouac ou POI choisi.
     private var bottomCard: some View {
@@ -233,11 +256,40 @@ struct MapScreen: View {
     }
 
     private var mapButtons: some View {
-        VStack(spacing: 10) {
+        HStack(alignment: .bottom) {
             layerButtons
+            Spacer()
+            if isMenuHidden, !isToolShown, !isFollowing {
+                menuButton
+                Spacer()
+            }
             if !isToolShown { createButton }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    /// Rappelle la barre d'onglets.
+    private var menuButton: some View {
+        Button { model.isMenuShown = true } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "map.fill").font(.title3)
+                Image(systemName: "chevron.up").font(.footnote.weight(.semibold))
+            }
+            .padding(.horizontal, 18)
+            .frame(height: 48)
+            .contentShape(.capsule)
+        }
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .overlay(alignment: .topTrailing) {
+            if let badge {
+                badge.font(.caption.weight(.semibold)).foregroundStyle(.white).padding(.horizontal, 6).frame(minWidth: 20, minHeight: 20).background(.red, in: .capsule).offset(x: 2, y: -6).allowsHitTesting(false)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("Afficher le menu")
+        .accessibilityValue(badge ?? Text(verbatim: ""))
+        .accessibilityAction { model.isMenuShown = true }
     }
 
     private var createButton: some View {

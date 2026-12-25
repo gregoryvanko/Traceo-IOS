@@ -34,6 +34,9 @@
 - « Créer » est un bouton de la carte, pas un onglet : un onglet mène à un endroit, il ne lance pas une action.
 - Rechercher utilise l'onglet de recherche d'iOS, séparé à droite de la barre.
 - Pendant l'édition et le suivi d'une randonnée, la barre d'onglets est masquée pour laisser la place à la carte.
+- **Disposition de la carte** (demande de Gregory, 25/12/2026) : fond de carte et position en bas à gauche, « + » en bas à droite. La mention des cartes est en bas au centre, sous la barre d'onglets ; celle du satellite, trop longue pour une ligne d'iPhone, reste au-dessus de la barre. « Mentions légales » vient d'Apple et ne se déplace pas sous la barre.
+- **Barre d'onglets cachée sur la carte de l'iPhone** (solution C choisie par Gregory, 25/12/2026) : un bouton en bas au centre la rappelle et porte le badge de l'onglet Compte. Elle se cache à nouveau au toucher ou au déplacement de la carte, à l'ouverture d'une fiche, et à chaque retour sur la carte. Ne jamais la cacher en quittant la carte : l'onglet suivant n'aurait plus de barre. Sur iPad, la barre est en haut et reste visible.
+- **Barre réduite dans les listes** (25/12/2026) : dans Enregistrements, Compte et Rechercher, iOS la réduit pendant un défilement vers le bas (`tabBarMinimizeBehavior`), et la rouvre au toucher.
 
 ### iPhone et iPad
 

@@ -468,6 +468,7 @@ struct MapView: UIViewRepresentable {
 
         @objc private func tapped(_ gesture: UITapGestureRecognizer) {
             markers.closeFan(animated: true)
+            model.isMenuShown = false
             if model.placing != nil { return aim(at: map.convert(gesture.location(in: map), toCoordinateFrom: map)) }
             if model.focus?.isEditing == true { return handles.tapped(at: gesture.location(in: map)) }
             let scale = map.mapPointsPerPoint
@@ -516,6 +517,7 @@ struct MapView: UIViewRepresentable {
             isMovedByUser = mapView.subviews.first?.gestureRecognizers?.contains { [.began, .changed, .ended].contains($0.state) } ?? false
             // Le doigt reprend la main.
             if isMovedByUser {
+                if model.isMenuShown { model.isMenuShown = false }
                 settling?.cancel()
                 settling = nil
             }

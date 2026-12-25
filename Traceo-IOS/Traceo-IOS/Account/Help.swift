@@ -38,11 +38,12 @@ private struct HelpContent {
                 Section(title: "Les boutons de la carte", rows: [
                     Row(symbol: "list.bullet", title: "Sur la carte", text: "En haut à gauche. La liste des randonnées, bivouacs et POI de la zone visible. Ses filtres agissent aussi sur la carte."),
                     Row(symbol: "magnifyingglass", title: "Rechercher un lieu", text: "En haut. Tapez une ville, un sommet ou un refuge : la carte s'y déplace."),
-                    Row(symbol: "square.3.layers.3d", title: "Fond de carte", text: "En bas à droite. Choisissez entre plan, carte topographique, vue satellite ou carte de randonnée."),
-                    Row(symbol: "location", title: "Ma position", text: "En bas à droite. Centre la carte sur l'endroit où vous êtes."),
+                    Row(symbol: "square.3.layers.3d", title: "Fond de carte", text: "En bas à gauche. Choisissez entre plan, carte topographique, vue satellite ou carte de randonnée."),
+                    Row(symbol: "location", title: "Ma position", text: "En bas à gauche. Centre la carte sur l'endroit où vous êtes."),
                     Row(symbol: "plus", title: "Créer", text: "Une randonnée, un bivouac ou un POI : point d'eau, point de vue, danger. Et l'import d'un fichier GPX."),
                 ]),
                 Section(title: "Les onglets", rows: [
+                    Row(symbol: "chevron.up", title: "Le menu", text: "Sur iPhone, il est caché sur la carte : touchez le bouton en bas au centre pour l'afficher. Il se cache dès que vous touchez la carte."),
                     Row(symbol: "bookmark", title: "Enregistrements", text: "Vos randonnées, les bivouacs et POI que vous avez créés, vos favoris et les randonnées gardées hors ligne."),
                     Row(symbol: "person.crop.circle", title: "Compte", text: "Vos chiffres, votre profil public, l'export de vos données et les aides."),
                     Row(symbol: "magnifyingglass", title: "Rechercher", text: "Les randonnées publiques, les bivouacs et les POI de la communauté, par texte et par filtres."),
