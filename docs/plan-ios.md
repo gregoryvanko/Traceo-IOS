@@ -32,7 +32,7 @@
 | **Rechercher** | Randonnées publiques, bivouacs et POI communautaires | Rechercher |
 
 - « Créer » est un bouton de la carte, pas un onglet : un onglet mène à un endroit, il ne lance pas une action.
-- Rechercher utilise l'onglet de recherche d'iOS, séparé à droite de la barre.
+- Rechercher utilise l'onglet de recherche d'iOS, séparé à droite de la barre, sur iPad seulement. Sur iPhone, c'est un onglet comme les autres, pour que la loupe disparaisse quand la barre se réduit (demande de Gregory, 26/12/2026) ; son champ est en haut de l'écran.
 - Pendant l'édition et le suivi d'une randonnée, la barre d'onglets est masquée pour laisser la place à la carte.
 - **Disposition de la carte** (demande de Gregory, 25/12/2026) : fond de carte et position en bas à gauche, « + » en bas à droite. La mention des cartes est tout en bas, sous la barre d'onglets, au centre si elle tient sur une ligne. Sur iPhone en portrait, le lien « Mentions légales » d'Apple est à sa gauche, sur la même ligne (placé par les marges de la carte), et une fiche ouverte descend juste au-dessus. OpenTopoMap et satellite prennent deux ou trois lignes : elles passent au-dessus de la barre d'onglets quand celle-ci est affichée. Aucune mention ne doit être coupée ni couvrir le lien d'Apple.
 - **Barre d'onglets cachée sur la carte de l'iPhone** (solution C choisie par Gregory, 25/12/2026) : un bouton en bas au centre la rappelle et porte le badge de l'onglet Compte. Elle se cache à nouveau au toucher ou au déplacement de la carte, à l'ouverture d'une fiche, et à chaque retour sur la carte. Ne jamais la cacher en quittant la carte : l'onglet suivant n'aurait plus de barre. Sur iPad, la barre est en haut et reste visible.
@@ -251,7 +251,7 @@ Essayé sur simulateurs iPhone 18 Pro (français) et iPad Pro 11 pouces (anglais
 - **Utilisateurs** : chiffres du compte sans son adresse e-mail, accès à ses logs et à son profil, suppression après le détail de ce qui part.
 - **Randonnées, bivouacs et POI** : recherche, ouverture sur la carte, renommer, rendre privée, exporter, supprimer. Un bivouac supprimé devient aussitôt une fin d'étape dans la randonnée ouverte.
 - **Logs** : détail, logs plus anciens, filtres par type, utilisateur, adresse IP et dates.
-- **Paramètres** : enregistrés dès qu'ils changent ; une valeur refusée remet l'ancienne, une réduction demande confirmation.
+- **Paramètres** : enregistrés dès qu'ils changent ; une valeur refusée remet l'ancienne, une réduction demande confirmation. Depuis le 26/12/2026 (demande de Gregory), la valeur est dans un cadre à droite du nom, le résultat s'affiche sous le réglage, et la valeur par défaut n'apparaît que si le réglage en diffère, avec un bouton pour la rétablir.
 - **Non essayé à la main** : export GPX depuis l'administration (même feuille que pour ses propres randonnées), acceptation d'un retrait de photo, chargement des logs plus anciens, message d'une demande déjà traitée ailleurs, grands caractères sur ces pages, `traceo.vanko.be`.
 
 Le lot 4 est le plus gros, le lot 0 le plus incertain. Le lot 7 dépend directement du résultat du lot 0.

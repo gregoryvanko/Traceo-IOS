@@ -487,6 +487,150 @@
         }
       }
     },
+    "Attente avant publication" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait before going public"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attente avant publication"
+          }
+        }
+      }
+    },
+    "Aucune" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        }
+      }
+    },
+    "Choix des chemins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path selection"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choix des chemins"
+          }
+        }
+      }
+    },
+    "De 0,1 à 2 : plus la valeur est haute, plus les chemins hors itinéraires balisés sont évités." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From 0.1 to 2: the higher the value, the more paths outside marked trails are avoided."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 0,1 à 2 : plus la valeur est haute, plus les chemins hors itinéraires balisés sont évités."
+          }
+        }
+      }
+    },
+    "De T1 (randonnée) à T6 (alpinisme difficile). « Aucune » : aucun sentier classé SAC." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From T1 (hiking) to T6 (difficult alpine hiking). “None”: no SAC-graded path."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De T1 (randonnée) à T6 (alpinisme difficile). « Aucune » : aucun sentier classé SAC."
+          }
+        }
+      }
+    },
+    "Difficulté des sentiers (échelle SAC)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path difficulty (SAC scale)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficulté des sentiers (échelle SAC)"
+          }
+        }
+      }
+    },
+    "Difficulté maximale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum difficulty"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficulté maximale"
+          }
+        }
+      }
+    },
+    "Difficulté préférée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferred difficulty"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficulté préférée"
+          }
+        }
+      }
+    },
+    "Durée de conservation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retention period"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de conservation"
+          }
+        }
+      }
+    },
     "Hors ligne : vos changements sont gardés sur l'appareil, puis envoyés dès que Traceo répondra. Si le point est déjà public, ils deviendront une demande à l'administrateur." : {
       "localizations" : {
         "en" : {
@@ -499,6 +643,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hors ligne : vos changements sont gardés sur l'appareil, puis envoyés dès que Traceo répondra. Si le point est déjà public, ils deviendront une demande à l'administrateur."
+          }
+        }
+      }
+    },
+    "j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "j"
           }
         }
       }
@@ -567,6 +727,22 @@
         }
       }
     },
+    "Les réglages de BRouter valent pour tous les utilisateurs, dès le calcul suivant. Les traces déjà calculées ne changent pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BRouter settings apply to all users from the next calculation. Tracks already calculated do not change."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réglages de BRouter valent pour tous les utilisateurs, dès le calcul suivant. Les traces déjà calculées ne changent pas."
+          }
+        }
+      }
+    },
     "Modification gardée sur cet appareil. Elle sera envoyée dès que Traceo répondra." : {
       "localizations" : {
         "en" : {
@@ -627,6 +803,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifications de bivouacs et POI pas encore envoyées, qui seront perdues : %lld."
+          }
+        }
+      }
+    },
+    "Rétablir la valeur par défaut : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore default: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir la valeur par défaut : %@"
           }
         }
       }
@@ -1349,22 +1541,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finish"
-          }
-        }
-      }
-    },
-    "Attente avant de rendre public un bivouac ou un POI (heures)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting time before a bivouac or POI becomes public (hours)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attente avant de rendre public un bivouac ou un POI (heures)"
           }
         }
       }
@@ -3195,22 +3371,6 @@
         }
       }
     },
-    "défaut : %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "default: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "défaut : %@"
-          }
-        }
-      }
-    },
     "Demande envoyée à l'administrateur." : {
       "localizations" : {
         "en" : {
@@ -3583,38 +3743,6 @@
         }
       }
     },
-    "Difficulté maximale (échelle SAC)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maximum difficulty (SAC scale)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Difficulté maximale (échelle SAC)"
-          }
-        }
-      }
-    },
-    "Difficulté préférée (échelle SAC)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferred difficulty (SAC scale)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Difficulté préférée (échelle SAC)"
-          }
-        }
-      }
-    },
     "Disponible hors ligne" : {
       "localizations" : {
         "en" : {
@@ -3733,22 +3861,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du"
-          }
-        }
-      }
-    },
-    "Durée de conservation des logs (jours)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log retention period (days)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durée de conservation des logs (jours)"
           }
         }
       }
@@ -7321,22 +7433,6 @@
         }
       }
     },
-    "Préférence de 0,1 à 2 : plus la valeur est haute, plus les chemins hors itinéraires balisés sont évités. Difficulté 0 : aucun sentier classé SAC ; 1 à 6 : T1 (randonnée) à T6 (alpinisme difficile)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preference from 0.1 to 2: the higher the value, the more paths outside marked trails are avoided. Difficulty 0: no SAC-graded path; 1 to 6: T1 (hiking) to T6 (difficult alpine hiking)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Préférence de 0,1 à 2 : plus la valeur est haute, plus les chemins hors itinéraires balisés sont évités. Difficulté 0 : aucun sentier classé SAC ; 1 à 6 : T1 (randonnée) à T6 (alpinisme difficile)."
-          }
-        }
-      }
-    },
     "Préférence pour les itinéraires balisés" : {
       "localizations" : {
         "en" : {
@@ -10595,22 +10691,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Valables pour tous les utilisateurs, dès le calcul suivant. Les traces déjà calculées ne changent pas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apply to all users, from the next computation. Tracks already computed do not change."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valables pour tous les utilisateurs, dès le calcul suivant. Les traces déjà calculées ne changent pas."
           }
         }
       }

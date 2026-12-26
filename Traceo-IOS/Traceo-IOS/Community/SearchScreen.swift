@@ -37,7 +37,7 @@ struct SearchScreen: View {
             }
             .navigationSplitViewStyle(.balanced)
         } else {
-            NavigationStack { list(open).searchable(text: $text, prompt: prompt) }
+            NavigationStack { list(open).searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt) }
         }
     }
 

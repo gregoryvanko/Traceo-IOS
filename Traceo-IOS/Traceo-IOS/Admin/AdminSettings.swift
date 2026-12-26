@@ -3,7 +3,6 @@ import TraceoKit
 
 /// Paramètres (ADM-16, ADM-13) : enregistrés dès qu'ils changent ; une valeur refusée laisse l'ancienne.
 struct AdminSettings: View {
-    private struct Status: Equatable { let text: String; let isProblem: Bool }
     private struct Shortening: Equatable { let key: AppSettings.Key; let value: Int }
 
     @Environment(Session.self) private var session
@@ -12,7 +11,7 @@ struct AdminSettings: View {
     @State private var standard: RoutingSettings?
     @State private var problem: String?
     @State private var isSaving = false
-    @State private var status: [String: Status] = [:]
+    @State private var status: [String: SettingStatus] = [:]
     @State private var shortening: Shortening?
     /// Change quand une saisie est abandonnée : le champ reprend la valeur enregistrée.
     @State private var resets = 0
@@ -52,22 +51,26 @@ struct AdminSettings: View {
     @ViewBuilder private func general(_ app: AppSettings) -> some View {
         let delay = app.limits.placeDelayHours, retention = app.limits.logRetentionDays
         Section {
-            NumberSetting(title: "Attente avant de rendre public un bivouac ou un POI (heures)", value: Double(app.settings.placeDelayHours), standard: Double(app.defaults.placeDelayHours), resets: resets) {
-                change(.placeDelayHours, to: $0, from: app.settings.placeDelayHours, delay)
-            }
+            whole("Attente avant publication", .placeDelayHours, unit: "h", app.settings.placeDelayHours, standard: app.defaults.placeDelayHours, delay)
         } header: {
             Text("Bivouacs et POI")
         } footer: {
-            footer("De \(delay.min) h à \(delay.max) h, comptées depuis la création. Un point déjà public le reste ; s'il est plus court, le nouveau délai peut en rendre d'autres publics aussitôt.", AppSettings.Key.placeDelayHours.rawValue)
+            Text("De \(delay.min) h à \(delay.max) h, comptées depuis la création. Un point déjà public le reste ; s'il est plus court, le nouveau délai peut en rendre d'autres publics aussitôt.")
         }
         Section {
-            NumberSetting(title: "Durée de conservation des logs (jours)", value: Double(app.settings.logRetentionDays), standard: Double(app.defaults.logRetentionDays), resets: resets) {
-                change(.logRetentionDays, to: $0, from: app.settings.logRetentionDays, retention)
-            }
+            whole("Durée de conservation", .logRetentionDays, unit: String(localized: "j"), app.settings.logRetentionDays, standard: app.defaults.logRetentionDays, retention)
         } header: {
             Text("Logs")
         } footer: {
-            footer("De \(retention.min) à \(retention.max) jours. Les logs plus anciens sont effacés automatiquement. La politique de confidentialité affiche la durée en vigueur.", AppSettings.Key.logRetentionDays.rawValue)
+            Text("De \(retention.min) à \(retention.max) jours. Les logs plus anciens sont effacés automatiquement. La politique de confidentialité affiche la durée en vigueur.")
+        }
+    }
+
+    private func whole(_ title: LocalizedStringKey, _ key: AppSettings.Key, unit: String, _ value: Int, standard: Int, _ limit: AppSettings.Limits.Limit) -> some View {
+        SettingRow(title: title, status: status[key.rawValue], standard: value == standard ? nil : "\(standard.formatted()) \(unit)") {
+            change(key, to: Double(standard), from: value, limit)
+        } control: {
+            NumberField(title: title, unit: unit, value: Double(value), resets: resets) { change(key, to: $0, from: value, limit) }
         }
     }
 
@@ -75,6 +78,7 @@ struct AdminSettings: View {
         guard let value, let whole = Int(exactly: value), (limit.min...limit.max).contains(whole) else {
             return refuse(key.rawValue, String(localized: "Entrez un nombre entier, de \(limit.min) à \(limit.max)."))
         }
+        status = [:]
         guard whole != former else { return }
         if whole < former { shortening = Shortening(key: key, value: whole) } else { save(key, whole) }
     }
@@ -87,58 +91,80 @@ struct AdminSettings: View {
 
     @ViewBuilder private func engine(_ routing: RoutingSettings, _ standard: RoutingSettings) -> some View {
         Section {
-            NumberSetting(title: "Préférence pour les itinéraires balisés", value: routing.hikingRoutesPreference, standard: standard.hikingRoutesPreference, resets: resets) { value in
-                guard let value, RoutingSettings.preferences.contains(value) else { return refuse(engineKey, String(localized: "Entrez un nombre de 0,1 à 2.")) }
-                change { $0.hikingRoutesPreference = (value * 100).rounded() / 100 }
+            SettingRow(title: "Préférence pour les itinéraires balisés", status: status[preferenceKey],
+                       standard: routing.hikingRoutesPreference == standard.hikingRoutesPreference ? nil : NumberField.written(standard.hikingRoutesPreference)) {
+                change(preferenceKey) { $0.hikingRoutesPreference = standard.hikingRoutesPreference }
+            } control: {
+                NumberField(title: "Préférence pour les itinéraires balisés", value: routing.hikingRoutesPreference, resets: resets) { value in
+                    guard let value, RoutingSettings.preferences.contains(value) else { return refuse(preferenceKey, String(localized: "Entrez un nombre de 0,1 à 2.")) }
+                    change(preferenceKey) { $0.hikingRoutesPreference = (value * 100).rounded() / 100 }
+                }
             }
-            difficulty("Difficulté maximale (échelle SAC)", \.difficultyLimit)
-            difficulty("Difficulté préférée (échelle SAC)", \.preferredDifficulty)
         } header: {
             Text("BRouter (calcul d'itinéraire)")
         } footer: {
-            Text("Préférence de 0,1 à 2 : plus la valeur est haute, plus les chemins hors itinéraires balisés sont évités. Difficulté 0 : aucun sentier classé SAC ; 1 à 6 : T1 (randonnée) à T6 (alpinisme difficile).")
+            Text("De 0,1 à 2 : plus la valeur est haute, plus les chemins hors itinéraires balisés sont évités.")
         }
         Section {
-            option("Préférer peu de dénivelé", \.avoidsClimbs)
-            option("Préférer un itinéraire calme", \.isQuiet)
-            option("Préférer longer rivières et lacs", \.followsRivers)
-            option("Préférer forêts et espaces verts", \.followsForests)
-            option("Éviter les villes", \.avoidsTowns)
-            option("Éviter les chemins boueux (temps humide)", \.avoidsMud)
-            option("Autoriser les escaliers", \.allowsSteps)
-            option("Autoriser les ferries", \.allowsFerries)
+            difficulty("Difficulté maximale", "difficultyLimit", \.difficultyLimit, routing, standard)
+            difficulty("Difficulté préférée", "preferredDifficulty", \.preferredDifficulty, routing, standard)
+        } header: {
+            Text("Difficulté des sentiers (échelle SAC)")
         } footer: {
-            footer("Valables pour tous les utilisateurs, dès le calcul suivant. Les traces déjà calculées ne changent pas.", engineKey)
+            Text("De T1 (randonnée) à T6 (alpinisme difficile). « Aucune » : aucun sentier classé SAC.")
+        }
+        Section {
+            option("Préférer peu de dénivelé", "avoidsClimbs", \.avoidsClimbs, routing, standard)
+            option("Préférer un itinéraire calme", "isQuiet", \.isQuiet, routing, standard)
+            option("Préférer longer rivières et lacs", "followsRivers", \.followsRivers, routing, standard)
+            option("Préférer forêts et espaces verts", "followsForests", \.followsForests, routing, standard)
+            option("Éviter les villes", "avoidsTowns", \.avoidsTowns, routing, standard)
+            option("Éviter les chemins boueux (temps humide)", "avoidsMud", \.avoidsMud, routing, standard)
+            option("Autoriser les escaliers", "allowsSteps", \.allowsSteps, routing, standard)
+            option("Autoriser les ferries", "allowsFerries", \.allowsFerries, routing, standard)
+        } header: {
+            Text("Choix des chemins")
+        } footer: {
+            Text("Les réglages de BRouter valent pour tous les utilisateurs, dès le calcul suivant. Les traces déjà calculées ne changent pas.")
         }
     }
 
-    private let engineKey = "routing"
+    private let preferenceKey = "hikingRoutesPreference"
 
-    private func difficulty(_ title: LocalizedStringKey, _ field: WritableKeyPath<RoutingSettings, Int>) -> some View {
-        Picker(selection: Binding { routing?[keyPath: field] ?? 0 } set: { value in change { $0[keyPath: field] = value } }) {
-            ForEach(RoutingSettings.difficulties, id: \.self) { Text($0.formatted()) }
-        } label: {
-            Text(title)
-            Text("défaut : \((standard?[keyPath: field] ?? 0).formatted())")
+    private func difficulty(_ title: LocalizedStringKey, _ key: String, _ field: WritableKeyPath<RoutingSettings, Int>, _ routing: RoutingSettings, _ standard: RoutingSettings) -> some View {
+        let usual = standard[keyPath: field]
+        return SettingRow(title: title, status: status[key], standard: routing[keyPath: field] == usual ? nil : grade(usual)) {
+            change(key) { $0[keyPath: field] = usual }
+        } control: {
+            Picker(title, selection: Binding { routing[keyPath: field] } set: { value in change(key) { $0[keyPath: field] = value } }) {
+                ForEach(RoutingSettings.difficulties, id: \.self) { Text(grade($0)) }
+            }
+            .labelsHidden()
+            .tint(.accentColor)
         }
     }
 
-    private func option(_ title: LocalizedStringKey, _ field: WritableKeyPath<RoutingSettings, Bool>) -> some View {
-        Toggle(isOn: Binding { routing?[keyPath: field] ?? false } set: { value in change { $0[keyPath: field] = value } }) {
-            Text(title)
-            Text("défaut : \(standard?[keyPath: field] == true ? String(localized: "Oui") : String(localized: "Non"))")
+    private func grade(_ difficulty: Int) -> String { difficulty == 0 ? String(localized: "Aucune") : "T\(difficulty)" }
+
+    private func option(_ title: LocalizedStringKey, _ key: String, _ field: WritableKeyPath<RoutingSettings, Bool>, _ routing: RoutingSettings, _ standard: RoutingSettings) -> some View {
+        let usual = standard[keyPath: field]
+        return SettingRow(title: title, status: status[key], standard: routing[keyPath: field] == usual ? nil : usual ? String(localized: "Oui") : String(localized: "Non")) {
+            change(key) { $0[keyPath: field] = usual }
+        } control: {
+            Toggle(title, isOn: Binding { routing[keyPath: field] } set: { value in change(key) { $0[keyPath: field] = value } })
+                .labelsHidden()
         }
     }
 
-    private func change(_ edit: (inout RoutingSettings) -> Void) {
+    private func change(_ key: String, _ edit: (inout RoutingSettings) -> Void) {
         guard let former = routing else { return }
         var wanted = former
         edit(&wanted)
         guard wanted != former else { return }
-        guard wanted.isValid else { return refuse(engineKey, String(localized: "La difficulté préférée ne peut pas dépasser la difficulté maximale.")) }
+        guard wanted.isValid else { return refuse(key, String(localized: "La difficulté préférée ne peut pas dépasser la difficulté maximale.")) }
         routing = wanted
         let sent = wanted
-        perform(engineKey) {
+        perform(key) {
             do { routing = try await session.guarded { try await $0.setRoutingSettings(sent) } } catch { routing = former; throw error }
         }
     }
@@ -151,7 +177,7 @@ struct AdminSettings: View {
             defer { isSaving = false }
             do {
                 try await request()
-                show(Status(text: String(localized: "Enregistré."), isProblem: false), key)
+                show(SettingStatus(text: String(localized: "Enregistré."), isProblem: false), key)
             } catch {
                 refuse(key, message(for: error))
             }
@@ -159,24 +185,13 @@ struct AdminSettings: View {
     }
 
     private func refuse(_ key: String, _ reason: String) {
-        show(Status(text: "\(reason) \(String(localized: "La valeur précédente est gardée."))", isProblem: true), key)
+        show(SettingStatus(text: "\(reason) \(String(localized: "La valeur précédente est gardée."))", isProblem: true), key)
         resets += 1
     }
 
-    private func show(_ new: Status, _ key: String) {
+    private func show(_ new: SettingStatus, _ key: String) {
         status = [key: new]
         AccessibilityNotification.Announcement(new.text).post()
-    }
-
-    private func footer(_ text: LocalizedStringKey, _ key: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let status = status[key] {
-                Label(status.text, systemImage: status.isProblem ? "exclamationmark.triangle" : "checkmark")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(status.isProblem ? Color.red : Color.accentColor)
-            }
-            Text(text)
-        }
     }
 
     private func load() async {
@@ -192,38 +207,88 @@ struct AdminSettings: View {
     }
 }
 
-/// Nombre enregistré en quittant le champ ou par « Terminé ».
-private struct NumberSetting: View {
+private struct SettingStatus: Equatable { let text: String; let isProblem: Bool }
+
+/// Un réglage : son nom à gauche, sa valeur à droite ; dessous, le résultat du dernier changement et le retour à la valeur par défaut.
+private struct SettingRow<Control: View>: View {
     let title: LocalizedStringKey
+    let status: SettingStatus?
+    /// `nil` : le réglage a déjà sa valeur par défaut.
+    let standard: String?
+    let restore: () -> Void
+    @ViewBuilder let control: Control
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                // Le nom est déjà lu avec la valeur.
+                Text(title)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityHidden(true)
+                control
+            }
+            if let status {
+                Label(status.text, systemImage: status.isProblem ? "exclamationmark.triangle" : "checkmark")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(status.isProblem ? Color.red : Color.accentColor)
+            }
+            if let standard {
+                Button(action: restore) { Label("Rétablir la valeur par défaut : \(standard)", systemImage: "arrow.counterclockwise") }
+                    .font(.subheadline)
+                    .buttonStyle(.borderless)
+            }
+        }
+    }
+}
+
+/// Nombre dans un cadre, enregistré en quittant le champ ou par « Terminé ».
+private struct NumberField: View {
+    let title: LocalizedStringKey
+    var unit: String?
     let value: Double
-    let standard: Double
     let resets: Int
     /// `nil` : illisible.
     let submit: (Double?) -> Void
     @State private var text = ""
     @FocusState private var isFocused: Bool
+    @ScaledMetric private var width = 44.0
 
     var body: some View {
-        LabeledContent {
+        HStack(spacing: 6) {
             TextField("–", text: $text)
                 .keyboardType(.numbersAndPunctuation)
                 .submitLabel(.done)
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 90)
+                .fontWeight(.semibold)
+                .monospacedDigit()
+                .frame(width: width)
                 .focused($isFocused)
                 .accessibilityLabel(title)
-        } label: {
-            Text(title)
-            Text("défaut : \(written(standard))")
+                .accessibilityHint(unit ?? "")
+            if let unit { Text(unit).foregroundStyle(.secondary).accessibilityHidden(true) }
         }
-        .onAppear { text = written(value) }
-        .onChange(of: value) { text = written(value) }
-        .onChange(of: resets) { text = written(value) }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 10))
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.accentColor, lineWidth: isFocused ? 2 : 0) }
+        .contentShape(.rect)
+        .onTapGesture { isFocused = true }
+        .onAppear { text = Self.written(value) }
+        .onChange(of: value) { text = Self.written(value) }
+        .onChange(of: resets) { text = Self.written(value) }
+        .task(id: isFocused) {
+            // Tout le nombre est sélectionné, une fois le curseur posé par le toucher : taper le remplace.
+            guard isFocused, (try? await Task.sleep(for: .milliseconds(100))) != nil else { return }
+            UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+        }
         .onChange(of: isFocused) {
-            guard !isFocused, text != written(value) else { return }
+            guard !isFocused, text != Self.written(value) else { return }
             submit(Double(text.trimmed.replacing(",", with: ".")))
         }
     }
 
-    private func written(_ value: Double) -> String { value.formatted(.number.grouping(.never).precision(.fractionLength(0...2))) }
+    static func written(_ value: Double) -> String { value.formatted(.number.grouping(.never).precision(.fractionLength(0...2))) }
 }

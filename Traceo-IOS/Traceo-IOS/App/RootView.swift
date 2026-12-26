@@ -83,7 +83,8 @@ struct MainTabs: View {
             }
             Tab("Compte", systemImage: "person.crop.circle", value: .account) { AccountScreen(user: user, admin: admin) }
                 .badge(badge)
-            Tab("Rechercher", systemImage: "magnifyingglass", value: .search, role: .search) {
+            // Sur iPhone, iOS laisserait la loupe à part, à droite, même quand la barre est réduite.
+            Tab("Rechercher", systemImage: "magnifyingglass", value: .search, role: UIDevice.current.userInterfaceIdiom == .phone ? nil : .search) {
                 SearchScreen(map: map) { section = .map }
             }
         }
